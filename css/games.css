@@ -1100,3 +1100,14 @@
 .mc-doneline svg { width: 100%; height: auto; display: block; }
 @media (prefers-reduced-motion: reduce) { .mc-line .sl-i { transition: none; } }
 .mc-done h2 { word-break: keep-all; }
+/* 숫자 찾기: 숫자 기차 (수집, 2026-11-29) */
+.nt-train { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.nt-train .nt-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
+.nt-train .nt-i.pop { transform: scale(1.18); }
+.nt-train .nt-i svg { width: 100%; height: 100%; display: block; }
+.nt-train .nt-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
+.nt-train .nt-w { fill: var(--c-pencil); }
+.nt-donetrain { width: 100%; max-width: 400px; }
+.nt-donetrain svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) { .nt-train .nt-i { transition: none; } }
+.nt-done h2 { word-break: keep-all; }
