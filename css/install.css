@@ -40,3 +40,6 @@ body.inst { margin: 0; min-height: 100vh; min-height: 100dvh; }
 .inst-card.pv-link-card a, a.pv-link { color: var(--c-primary-down); font-weight: var(--fw-bold); }
 body.pv { word-break: keep-all; overflow-wrap: anywhere; }
 .pv-table th:nth-child(1) { width: 42%; } .pv-table th:nth-child(2) { width: 26%; }
+/* 시작 안내(start.html) */
+body.start { word-break: keep-all; overflow-wrap: anywhere; }
+.start-go { display: flex; flex-direction: column; gap: var(--sp-3); }
