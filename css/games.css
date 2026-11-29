@@ -957,7 +957,8 @@
 .jn-app h1, .jn-app .ttl { letter-spacing: -0.03em; }
 /* 첫 화면 안내: 아래 풀밭 그림과 겹쳐도 읽히게 */
 .who .note { position: relative; z-index: 2; margin: 6px var(--gutter) 0; padding: 8px 14px; border-radius: 14px;
-  background: rgba(255, 253, 247, .86); color: var(--c-ink-soft); }
+  background: rgba(255, 253, 247, .95); color: var(--c-ink-soft); }
+@media (max-width: 600px) and (min-height: 700px) { .who > .bg { height: 24%; } }
 .who .note + .note { margin-top: 6px; margin-bottom: 14px; }
 /* 놀이 카드의 '가기' 단추: 둥근 잎색 + 살짝 큰 화살표 */
 .gcard .go { width: 58px; height: 58px; }

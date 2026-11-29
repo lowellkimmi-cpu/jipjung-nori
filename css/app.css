@@ -100,7 +100,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--room-deep); isolation: isolate; transform: rotate(-3deg); filter: var(--sh-paper-down); }
 .jn-room .tag::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper), var(--c-surface); clip-path: var(--cut-c); }
 .jn-room .tag.soon { color: var(--c-ink-soft); }
-.jn-room .peek { position: absolute; left: 2px; top: 46%; width: 58px; z-index: 2; transform: translateY(-50%); }
+.jn-room .peek { position: absolute; left: 6px; top: 40%; width: 44px; z-index: 2; }
 .jn-room .peek svg { width: 100%; height: auto; }
 .jn-room .leaves { display: inline-flex; gap: 3px; }
 .jn-room .leaves i { width: 12px; height: 12px; border-radius: 0 100% 0 100%; background: var(--room); border: 1.6px solid var(--room-deep); }
