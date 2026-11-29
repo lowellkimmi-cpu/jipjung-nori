@@ -21,13 +21,13 @@
   const TEXT = '#3B322B';     // 글자·눈동자
   const SHADOW = '#5C5047';   // 그림자 짝
   const C = {
-    cream: '#F5EDDC', white: '#FFFCF5', paper: '#FBF2DD',
-    honey: '#E0A54E', sky: '#8DA9BF', apricot: '#D98B65', lilac: '#B394AE',
-    leaf: '#7F9650', sprout: '#A9BC78', mint: '#86AE9F', pink: '#DDA394', sand: '#D6B88E',
+    cream: '#FBF5E9', white: '#FFFDF7', paper: '#FDF6E6',
+    honey: '#F0AE45', sky: '#82ADD3', apricot: '#EB9468', lilac: '#BC93CC',
+    leaf: '#76A03E', sprout: '#A8C870', mint: '#7DC0A8', pink: '#EF9D8D', sand: '#DDBE8E',
     forest: '#5E6E2E', brown: '#A3734F', gray: '#ABA59B', red: '#C65D48', cheek: '#E39A86',
     // v2 이름
-    olive: '#8C9A4B', oliveDeep: '#5E6B2C', mustard: '#DCA43C', terracotta: '#C2694A',
-    dustyblue: '#8AA6BD', sage: '#A3B795', mauve: '#B08EA8', rose: '#D9A08F', plum: '#7E5C78',
+    olive: '#7FA33A', oliveDeep: '#5E6B2C', mustard: '#F0B23A', terracotta: '#DD7550',
+    dustyblue: '#7FAAD0', sage: '#93C08A', mauve: '#B98FCB', rose: '#EE9A8A', plum: '#8A5C8A',
     moss: '#6F8742', bark: '#7A5A44', night: '#55708A',
   };
   const BELLY = '#FBEFD3';
@@ -215,11 +215,11 @@
       return `<g transform="${tr}">${P(d, BOMI.wing, { s: 2 })}<path d="M${fx} 64 q4 2.4 8 0 M${fx} 72 q4 2.4 8 0 M${fx + 1} 79 q3 2 6 0" ${PEN(1.4, .55)}/></g>`;
     };
     const bodyD = 'M50 15 C75 15 85 37 85 60 C85 83 70 95 50 95 C30 95 15 83 15 60 C15 37 25 15 50 15Z';
-    const maskD = 'M50 33 C41 24 21 27 21 45 C21 60 36 64 50 57 C64 64 79 60 79 45 C79 27 59 24 50 33Z';
+    const maskD = 'M50 33 C41 24 21 27 21 45 C21 61 36 66 50 62 C64 66 79 61 79 45 C79 27 59 24 50 33Z';  // (11-29) 아래를 깊게 → 부리가 얼굴판 선에 안 걸침
     const open = ['웃음', '응원', '놀람'].includes(f);
     const beak = open
-      ? P('M44.5 52 Q50 48.5 55.5 52 L50 55.5Z', BOMI.beak, { lw: 1.6, s: .8 }) + P(`M46.5 56 Q50 ${f === '놀람' ? 64 : 61} 53.5 56Z`, '#A85A3A', { lw: 1.6, s: .6 })
-      : P('M45.5 51.5 L50 58.5 L54.5 51.5 Q50 49 45.5 51.5Z', BOMI.beak, { lw: 1.6, s: .8 });
+      ? P(`M46 54 Q50 ${f === '놀람' ? 62.5 : 60.5} 54 54 Q50 55.4 46 54Z`, '#8E4A2E', { lw: 1.4, s: .5 }) + P('M45 49.5 Q50 46.6 55 49.5 L50 53.6Z', BOMI.beak, { lw: 1.6, s: .8 })
+      : P('M45.5 49.8 L50 56.2 L54.5 49.8 Q50 47.4 45.5 49.8Z', BOMI.beak, { lw: 1.6, s: .8 });
     const extra = pose === '인사' ? `<path d="M95 20 q4 4 0 8 M100 16 q6 8 0 16" ${PEN(1.8, .5)}/>`
       : pose === '만세' ? P(star(11, 16, 6.5, 3), C.mustard, { lw: 1.5, s: 1 }) + P(star(90, 11, 5, 2.3), C.mustard, { lw: 1.5, s: 1 }) + P(star(96, 32, 3.4, 1.6), C.rose, { lw: 1.2, s: .6 })
       : pose === '가리키기' ? `<path d="M93 26 l7 -2 M95 34 l7 1" ${PEN(1.8, .5)}/>` : '';
@@ -274,13 +274,13 @@
      2. 영역 7개 · 놀이 13개 · UI 아이콘
      ========================================================= */
   const AREAS = [
-    { id: 'attention', name: '찾기 놀이', power: '끝까지 찾기 · 기다렸다 톡 누르기', color: '#DCA43C', tint: '#F6E6BF', deep: '#74540F', games: ['숫자찾기', '벌찾기', '달라진그림', '달롱건너기'] },
-    { id: 'memory', name: '기억 놀이',power: '보고 기억하기 · 순서 기억', color: '#B08EA8', tint: '#EEE0EA', deep: '#654662', games: ['짝꿍카드', '불빛순서', '잎아래', '사라진물건'] },
-    { id: 'seeing', name: '비교 놀이', power: '그림 비교하기 · 모양 찾기', color: '#8AA6BD', tint: '#E0E9EF', deep: '#3C5D76', games: ['다른그림', '같은모양'] },
-    { id: 'thinking', name: '규칙 놀이',power: '규칙 찾기 · 순서 · 분류', color: '#93AE87', tint: '#E2EBDB', deep: '#466140', games: ['패턴', '퍼즐', '우체통', '그림순서'] },
-    { id: 'hands', name: '그리기 놀이', power: '그림 그리기 · 선 따라가기', color: '#CC7754', tint: '#F5DFD1', deep: '#8A4127', games: ['반쪽그림', '선긋기미로', '이슬방울'] },
-    { id: 'words', name: '말 놀이', power: '낱말 · 듣고 따라 하기', color: '#D9A08F', tint: '#F6E3DC', deep: '#874A41', games: ['낱말그림', '문장만들기', '감정표정', '심부름', '이럴땐', '소리찾기'] },
-    { id: 'body', name: '몸 놀이', power: '몸 움직이기 · 따라 하기 · 숨 고르기', color: '#A2AD58', tint: '#ECEDD0', deep: '#555D20', games: ['몸따라해요', '같이몸놀이'] },
+    { id: 'attention', name: '찾기 놀이', power: '끝까지 찾기 · 기다렸다 톡 누르기', color: '#F0B23A', tint: '#FCEBC2', deep: '#74540F', games: ['숫자찾기', '벌찾기', '달라진그림', '달롱건너기'] },
+    { id: 'memory', name: '기억 놀이',power: '보고 기억하기 · 순서 기억', color: '#B98FCB', tint: '#F1E3F6', deep: '#654662', games: ['짝꿍카드', '불빛순서', '잎아래'] },
+    { id: 'seeing', name: '비교 놀이', power: '그림 비교하기 · 모양 찾기', color: '#7FAAD0', tint: '#E2EEF8', deep: '#3C5D76', games: ['다른그림', '같은모양'] },
+    { id: 'thinking', name: '규칙 놀이',power: '규칙 찾기 · 순서 · 분류', color: '#86BE7A', tint: '#E3F1DE', deep: '#466140', games: ['패턴', '퍼즐', '우체통'] },
+    { id: 'hands', name: '그리기 놀이', power: '그림 그리기 · 선 따라가기', color: '#E07F57', tint: '#FBE3D6', deep: '#8A4127', games: ['반쪽그림', '선긋기미로'] },
+    { id: 'words', name: '말 놀이', power: '낱말 · 듣고 따라 하기', color: '#EE9A8A', tint: '#FCE6E0', deep: '#874A41', games: ['낱말그림', '문장만들기', '감정표정', '심부름', '이럴땐'] },
+    { id: 'body', name: '몸 놀이', power: '몸 움직이기 · 따라 하기 · 숨 고르기', color: '#A8BB4C', tint: '#EEF2D2', deep: '#555D20', games: ['몸따라해요', '같이몸놀이'] },
   ];
   const CREAM_W = '#FCF4E2';
   const AREA_ICON = {
@@ -339,15 +339,6 @@
     우체통: () => P(rr(44, 66, 12, 28, 3), '#F6E6BF', { s: 1.2, lw: 2 }) + P('M14 70 V44 C14 22 32 12 50 12 C68 12 86 22 86 44 V70 Z', C.terracotta, { s: 2.4, hi: [30, 28, 7, 5] }) +
       `<path d="M30 56 H70" ${PEN(3.4, .9)}/>` + P(circ(50, 36, 9), CREAM_W, { s: 1, lw: 2 }) + P('M86 48 V26 H97 V38 H92 V48Z', C.mustard, { s: .8, lw: 1.8 }) +
       P(rr(60, 70, 26, 22, 5), '#E0E9EF', { s: 1.6 }) + `<path d="M73 70 V92 M60 81 H86" ${PEN(2.2, .8)}/>`,
-    // (2026-11-28 새로) 사라진 물건 찾기: 줄무늬 돗자리 위 사과 · 공, 빈 자리(점선) + 물음표
-    사라진물건: () => P(rr(4, 40, 92, 46, 8), '#F6E6BF', { s: 1.6 }) + `<path d="M22 40 V86 M40 40 V86 M58 40 V86 M76 40 V86" ${PEN(1.6, .25)}/>` +
-      `<g transform="translate(6 30) scale(.4)">${FRUIT_PARTS.사과(FRUIT_COLOR.사과)}</g>` + P(circ(50, 62, 11), C.dustyblue, { s: 1.4, lw: 2, hi: [46, 58, 3, 2] }) +
-      `<rect x="70" y="50" width="22" height="24" rx="5" fill="${SH ? 'none' : '#FFF9EE'}" ${PEN(2.2, .85)} stroke-dasharray="4 4"/>` + T(81, 68, 15, '?') +
-      P('M30 30 C34 14 54 8 66 12 C78 16 82 26 80 32 C66 30 44 30 30 30Z', C.sage, { s: 1.4, lw: 2 }),
-    // (2026-11-28 새로) 그림 순서 맞추기: 번호 붙은 카드 세 장 (씨앗 → 싹 → 꽃)
-    그림순서: () => P(rr(4, 30, 28, 40, 5), CREAM_W, { tr: 'rotate(-6 18 50)', s: 1.6 }) + P(rr(36, 30, 28, 40, 5), CREAM_W, { s: 1.6 }) + P(rr(68, 30, 28, 40, 5), C.mustard, { tr: 'rotate(6 82 50)', s: 1.8 }) +
-      P(elp(18, 58, 4, 3), C.sand, { s: .6, lw: 1.6 }) + `<path d="M50 62 V50 M50 54 q-6 -2 -7 -6 M50 54 q6 -2 7 -6" ${PEN(2.2, .85)}/>` + P(circ(82, 46, 7), C.rose, { s: .8, lw: 1.6 }) + `<path d="M82 53 V64" ${PEN(2.2, .85)}/>` +
-      T(18, 24, 14, '1') + T(50, 24, 14, '2') + T(82, 24, 14, '3'),
     // (2026-11-27 새로) 달롱 집 심부름: 집 단면 + 상자 + 공
     심부름: () => P(rr(14, 40, 72, 48, 6), '#F6E6BF', { s: 2 }) + P('M8 44 L50 12 L92 44Z', C.terracotta, { s: 2.4, hi: [36, 32, 7, 4] }) +
       P(rr(22, 60, 26, 24, 3), '#E4C796', { s: 1.2, lw: 2 }) + `<path d="M28 68 H42" ${PEN(2.4, .8)}/>` + P(circ(68, 72, 11), C.sage, { s: 1.4, lw: 2, hi: [64, 68, 3, 2] }) +
@@ -355,12 +346,6 @@
     // 이럴 땐 어떻게?: 말풍선 안에 두 얼굴
     이럴땐: () => P('M16 21 h68 a9 9 0 0 1 9 9 v33 a9 9 0 0 1 -9 9 h-38 l-17 14 v-14 h-13 a9 9 0 0 1 -9 -9 v-33 a9 9 0 0 1 9 -9Z', '#F7E7E1', { s: 2.6 }) +
       face(35, 44, .5, '웃음', { gap: 9 }) + face(65, 44, .5, '기본', { gap: 9 }),
-    // (2026-11-28 새로) 소리 듣고 찾기: 흉내 말 말풍선 + 소리 물결
-    소리찾기: () => P('M10 22 h52 a9 9 0 0 1 9 9 v26 a9 9 0 0 1 -9 9 h-28 l-15 13 v-13 h-9 a9 9 0 0 1 -9 -9 v-26 a9 9 0 0 1 9 -9Z', '#F7E7E1', { s: 2.6 }) +
-      T(36, 51, 17, '멍멍', C.oliveDeep) + `<path d="M78 34 C84 40 84 50 78 56 M87 27 C97 37 97 53 87 63" ${PEN(3, .8)}/>`,
-    // (2026-11-28 새로) 이슬 방울 나르기: 잎 한 장 위 잎맥 길 + 물방울
-    이슬방울: () => P('M8 78 Q30 18 92 14 Q84 74 8 78Z', C.sage, { s: 2.4, hi: [40, 40, 8, 5] }) + `<path d="M14 72 Q48 50 86 20" ${PEN(2.4, .7)}/>` +
-      P('M62 30 C70 42 76 48 76 56 A14 14 0 0 1 48 56 C48 48 54 42 62 30Z', '#BFDDF0', { s: 1.6, hi: [56, 52, 3, 5] }),
     // (2026-11-22 새로) 말·언어 · 몸·감각 놀이
     낱말그림: () => P('M16 21 h68 a9 9 0 0 1 9 9 v33 a9 9 0 0 1 -9 9 h-38 l-17 14 v-14 h-13 a9 9 0 0 1 -9 -9 v-33 a9 9 0 0 1 9 -9Z', '#F7E7E1', { s: 2.6 }) + `<g transform="translate(29 18) scale(.42)">${FRUIT_PARTS.사과(FRUIT_COLOR.사과)}</g>` + face(50, 46, .5, '웃음', { gap: 9 }),
     문장만들기: () => P('M16 21 h68 a9 9 0 0 1 9 9 v33 a9 9 0 0 1 -9 9 h-38 l-17 14 v-14 h-13 a9 9 0 0 1 -9 -9 v-33 a9 9 0 0 1 9 -9Z', '#F7E7E1', { s: 2.6 }) +
@@ -381,14 +366,10 @@
     { id: '달라진그림', name: '달라진 그림 찾기', area: 'attention' }, { id: '퍼즐', name: '퍼즐 맞추기', area: 'thinking' },
     { id: '달롱건너기', name: '달롱 건너기', area: 'attention' },
     { id: '잎아래', name: '잎 아래 어디?', area: 'memory' },
-    { id: '사라진물건', name: '사라진 물건 찾기', area: 'memory' },
     { id: '우체통', name: '보미 우체통', area: 'thinking' },
-    { id: '그림순서', name: '그림 순서 맞추기', area: 'thinking' },
     { id: '반쪽그림', name: '반쪽 그림', area: 'hands' }, { id: '선긋기미로', name: '선 긋기 미로', area: 'hands' },
-    { id: '이슬방울', name: '이슬 방울 나르기', area: 'hands' },
     { id: '심부름', name: '달롱 집 심부름', area: 'words' },
     { id: '이럴땐', name: '이럴 땐 어떻게?', area: 'words' },
-    { id: '소리찾기', name: '소리 듣고 찾기', area: 'words' },
     { id: '낱말그림', name: '이게 뭐야?', area: 'words' }, { id: '문장만들기', name: '누가 뭐 해요?', area: 'words' }, { id: '감정표정', name: '감정 표정 고르기', area: 'words' },
     { id: '몸따라해요', name: '몸으로 따라 해요!', area: 'body' }, { id: '같이몸놀이', name: '같이 놀아요!', area: 'body' },
   ];
@@ -449,22 +430,37 @@
       case '토끼':
         parts = P(elp(38, 24, 8, 20), '#FBF5EA', { s: 1.6 }) + P(elp(62, 24, 8, 20), '#FBF5EA', { s: 1.6 }) + `<ellipse cx="38" cy="26" rx="3.5" ry="13" fill="${C.cheek}" opacity=".6"/><ellipse cx="62" cy="26" rx="3.5" ry="13" fill="${C.cheek}" opacity=".6"/>` + head('#FBF5EA'); break;
       case '곰':
-        parts = P(circ(29, 34, 10), C.brown, { s: 1.6 }) + P(circ(71, 34, 10), C.brown, { s: 1.6 }) + head(C.brown) + P(elp(50, 66, 12, 9), '#EBD2B0', { line: false, s: 1 }); break;
+        parts = P(circ(29, 34, 10), C.brown, { s: 1.6 }) + P(circ(71, 34, 10), C.brown, { s: 1.6 }) + head(C.brown) + P(elp(50, 67, 11.5, 8.5), '#EBD2B0', { line: false, s: 1 }); break;
       case '고양이':
         parts = P('M28 44 L28 19 L46 34Z', C.gray, { s: 1.4 }) + P('M72 44 L72 19 L54 34Z', C.gray, { s: 1.4 }) + head(C.gray) + `<path d="M17 62 h12 M17 68 h12 M71 62 h12 M71 68 h12" ${PEN(1.6, .7)}/>`; break;
       case '강아지':
-        parts = head(C.sand) + P('M28 40 C16 40 14 62 22 70 C28 66 30 52 32 44Z', C.brown, { s: 1.4 }) + P('M72 40 C84 40 86 62 78 70 C72 66 70 52 68 44Z', C.brown, { s: 1.4 }) + `<ellipse cx="61" cy="48" rx="7" ry="6" fill="${C.brown}" opacity=".45"/>`; break;
+        parts = head(C.sand) + P('M28 40 C16 40 14 62 22 70 C28 66 30 52 32 44Z', C.brown, { s: 1.4 }) + P('M72 40 C84 40 86 62 78 70 C72 66 70 52 68 44Z', C.brown, { s: 1.4 }) + `<ellipse cx="61.5" cy="56.5" rx="7.5" ry="6.5" fill="${C.brown}" opacity=".35"/>`; break;
       case '여우':
-        parts = P('M26 46 L24 17 L46 34Z', C.terracotta, { s: 1.4 }) + P('M74 46 L76 17 L54 34Z', C.terracotta, { s: 1.4 }) + head(C.terracotta) + P('M26 56 Q38 77 50 75 Q62 77 74 56 Q62 64 50 62 Q38 64 26 56Z', '#FBF1E1', { line: false, s: 1 }); break;
+        parts = P('M26 46 L24 17 L46 34Z', C.terracotta, { s: 1.4 }) + P('M74 46 L76 17 L54 34Z', C.terracotta, { s: 1.4 }) + head(C.terracotta) + P('M27 60 Q38 79 50 77 Q62 79 73 60 Q62 67.5 50 65.5 Q38 67.5 27 60Z', '#FBF1E1', { line: false, s: 1 }); break;
       case '펭귄':
-        parts = P(circ(50, 56, 26), '#4E5A63', { s: 3 }) + P('M50 40 C36 36 30 50 32 62 C34 76 66 76 68 62 C70 50 64 36 50 40Z', '#FBF5EA', { line: false, s: 1.4 }) + P('M45 66 L50 70.5 L55 66Z', C.mustard, { lw: 1.6, s: .6 }); break;
+        parts = P(circ(50, 56, 26), '#4E5A63', { s: 3 }) + P('M50 41 C44 35 31 40 31 52 C31 70 40 79 50 79 C60 79 69 70 69 52 C69 40 56 35 50 41Z', '#FBF5EA', { line: false, s: 1.4 }); break;
       case '사자':
         parts = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return P(circ(50 + Math.cos(a) * 28, 56 + Math.sin(a) * 28, 10.5), C.terracotta, { s: 1.6, lw: 1.8 }); }).join('') + head(C.honey); break;
       case '다람쥐':
-        parts = P(circ(32, 32, 7), C.brown, { s: 1 }) + P(circ(68, 32, 7), C.brown, { s: 1 }) + head('#CF9A6C') + P(elp(36, 66, 9, 7), '#F6E5CC', { line: false, s: .8 }) + P(elp(64, 66, 9, 7), '#F6E5CC', { line: false, s: .8 }) + `<path d="M50 34 V44" ${PEN(3.4, .7, C.brown)}/>`; break;
+        parts = P(circ(32, 32, 7), C.brown, { s: 1 }) + P(circ(68, 32, 7), C.brown, { s: 1 }) + head('#CF9A6C') + P(elp(34.5, 69, 7.5, 6), '#F6E5CC', { line: false, s: .8 }) + P(elp(65.5, 69, 7.5, 6), '#F6E5CC', { line: false, s: .8 }) + `<path d="M50 34 V44" ${PEN(3.4, .7, C.brown)}/>`; break;
     }
-    const nose = kind === '펭귄' ? '' : `<ellipse cx="50" cy="${kind === '곰' ? 62 : 63}" rx="3.4" ry="2.6" fill="${TEXT}"/>`;
-    const fc = kind === '펭귄' ? face(50, 52, .95, f, { gap: 9, noCheeks: true }).replace(new RegExp(TEXT, 'g'), '#FFF6E6') : face(50, 52, .95, f, { gap: 10 });
+    // (2026-11-29) 코와 입이 겹치던 것 고침: 눈(50) → 코(57) → 입(59~64) 순서로 띄워서 그림.
+    // 펭귄: 흰 배 위에 밝은 색 눈을 그려서 눈코입이 안 보이던 것 → 진한 눈 + 노란 부리 + 볼.
+    const open = ['웃음', '응원'].includes(FACE_ALIAS[f] || f);
+    // 귀여운 비율: 눈은 머리 가운데보다 살짝 아래(57), 코는 눈 바로 아래(63), 입은 코에 붙여서, 볼은 눈과 입 사이 바깥쪽.
+    const EY = 57;
+    const ny = kind === '펭귄' ? 0 : EY + 6;
+    const nose = kind === '펭귄' ? '' : `<path class="nose" d="M46.6 ${ny - 1.6} Q50 ${ny - 3.2} 53.4 ${ny - 1.6} Q53 ${ny + 1.6} 50 ${ny + 2.2} Q47 ${ny + 1.6} 46.6 ${ny - 1.6}Z" fill="${TEXT}"/><circle cx="48.8" cy="${ny - 1.2}" r=".8" fill="#FFF9EE" opacity=".8"/>`;
+    const mst = `fill="none" stroke="${TEXT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
+    const my = ny + 2.2;
+    const mouth = kind === '펭귄' ? '' : open
+      ? `<path class="mouth" d="M45.4 ${my + 1} Q50 ${my + 7.5} 54.6 ${my + 1} Q50 ${my + 2.4} 45.4 ${my + 1}Z" fill="${TEXT}"/><path d="M47.6 ${my + 4.2} Q50 ${my + 3.2} 52.4 ${my + 4.2} Q50 ${my + 5.8} 47.6 ${my + 4.2}Z" fill="${C.cheek}"/>`
+      : FACE_ALIAS[f] === '시무룩' || f === '시무룩' ? `<path class="mouth" d="M46.5 ${my + 4} Q50 ${my + 1.4} 53.5 ${my + 4}" ${mst}/>`
+      : f === '놀람' ? `<ellipse class="mouth" cx="50" cy="${my + 3}" rx="2.2" ry="2.8" fill="${TEXT}"/>`
+      : `<path class="mouth" d="M50 ${my} v1 M45.6 ${my + 1.2} Q47.8 ${my + 4} 50 ${my + 1} Q52.2 ${my + 4} 54.4 ${my + 1.2}" ${mst}/>`;
+    const fc = kind === '펭귄'
+      ? face(50, EY, .95, f, { gap: 9, noMouth: true, eye: 1.1 }) + `<g class="nose">${P('M45.8 62.4 Q50 60.2 54.2 62.4 L50 66.6Z', C.mustard, { lw: 1.5, s: .6 })}</g>` + (open ? `<path d="M47.4 67.8 Q50 70 52.6 67.8" ${mst}/>` : '')
+      : face(50, EY, .95, f, { gap: 11, noMouth: true, eye: 1.12 }) + mouth;
     const inner = P(circ(50, 50, 47), bg, { s: 4, lw: 1.6, lo: .6, hi: [32, 26, 14, 9] }) + `<g transform="translate(0 4)">${parts}${fc}${nose}</g>`;
     return svg(inner, { size: o.size, label: o.label || `${kind} 프로필` });
   }

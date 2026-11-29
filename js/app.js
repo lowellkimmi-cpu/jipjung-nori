@@ -28,7 +28,6 @@
   function show(id) {
     for (const s of SCREENS) $(s).classList.toggle("on", s === id);
     A.screen = id;
-    if (id !== "scr-who") armBackGuard();   // 앞 화면으로 들어갈 때 '뒤로가기 가드'를 쌓아요(아래 설명)
     if (id !== "scr-play") JN.bgm.stop();
     window.scrollTo(0, 0);
     paintUpdateBtn();
@@ -135,7 +134,7 @@
   }
   function pickToday(rounds, ids, seed) {
     if (!ids.length) return null;
-    const recent = rounds.slice(-Math.max(20, ids.length)), cnt = {}, last = {};   // 놀이가 20개를 넘어도 한 바퀴를 다 보도록 (골고루)
+    const recent = rounds.slice(-20), cnt = {}, last = {};
     recent.forEach((e, i) => { cnt[e.game] = (cnt[e.game] || 0) + 1; last[e.game] = i; });
     const lastGame = recent.length ? recent[recent.length - 1].game : null;
     let pool = ids.filter((g) => g !== lastGame);
@@ -151,7 +150,7 @@
   function paintToday() {
     const box = $("todayBox"), card = $("todayCard"); card.textContent = "";
     const ids = playableIds();
-    const gid = A.kid && !limitReached() ? pickToday(S.history(A.kid.id).rounds, ids, Math.floor(Date.now() / 864e5)) : null;
+    const gid = A.kid && !limitReached() ? pickToday(S.history(A.kid.id).rounds, ids, Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5)) : null;   // 날짜는 이 기기 시간(한국 자정) 기준 (11-29)
     box.hidden = !gid;
     if (!gid) return;
     const def = JN.GAMES[gid], area = areaOf(def.area), si = curStage(A.kid, A.data, gid);
@@ -323,17 +322,10 @@
     timer.reset();
     $("praise").hidden = true; $("rest").hidden = true; $("intro").hidden = true; $("eyeRest").hidden = true;
   }
-  /* 지금 큰 단계 안의 작은 걸음 (0부터). 큰 단계가 바뀌었으면 0 */
-  function curStep(st, idx) { return st.stepAt === idx ? U.clamp(st.step || 0, 0, CFG.STEPS_PER_STAGE - 1) : 0; }
-  function paintStageChip(def, idx, step) {
+  function paintStageChip(def, idx) {
     const chip = $("stageChip"); chip.textContent = T("stage.chip", { n: idx + 1 }) + " ";
     if (def.stages.length <= 10) { chip.appendChild(leaves(def.stages.length, idx)); chip.appendChild(h("span", { class: "of-n", text: "/ " + def.stages.length })); }
     else chip.appendChild(h("span", { class: "of", text: "/ " + def.stages.length }));
-    if (step != null && def.autoNext !== false) {   // 작은 걸음 점: "2단계 / 6  ●●●○○"
-      const sd = leaves(CFG.STEPS_PER_STAGE, step); sd.classList.add("stepdots");
-      sd.setAttribute("title", T("stage.step", { n: step + 1, of: CFG.STEPS_PER_STAGE }));
-      chip.appendChild(document.createTextNode(" ")); chip.appendChild(sd);
-    }
   }
   function mountRound() {
     stopRound();
@@ -347,14 +339,11 @@
     bottom.textContent = ""; $("playStatus").textContent = ""; $("msgLine").textContent = "";
     $("hintBtn").hidden = true; hintFn = null;
     timer.hidden = false; syncTimerBox();
-    const step = curStep(st, idx), stepFrac = CFG.STEPS_PER_STAGE > 1 ? step / (CFG.STEPS_PER_STAGE - 1) : 0;
-    paintStageChip(def, idx, step);
-    let stage = def.stages[idx];
-    if (def.tune) { try { stage = def.tune(Object.assign({}, stage), stepFrac, step) || stage; } catch (e) { console.warn(e); } }
+    paintStageChip(def, idx);
     $("missionIcon").innerHTML = JN.Assets.gameIcon(gid);
     $("sideOwl").innerHTML = JN.Assets.owl("기본", "기본", OWL);
     const ctx = A.ctx = {
-      _alive: true, def, stage, step, stepFrac, stageIdx: idx, stages: def.stages, settings, mem: st.mem,
+      _alive: true, def, stage: def.stages[idx], stageIdx: idx, stages: def.stages, settings, mem: st.mem,
       board, bottom, timer, test: JN.TEST,
       practice: !Object.keys((A.data.firsts && A.data.firsts[gid]) || {}).length,   // 이 놀이를 아직 한 단계도 못 깬 '첫 판'이면 손짓 도우미가 켜져요 (새 놀이 5개)
       firstInVisit: !(A.visitRounds++),   // 놀이를 연 뒤 첫 판인지 (몸놀이 안전 안내를 한 번만 보여 주려고)
@@ -417,22 +406,10 @@
     // 다음 단계
     const advance = r.advance != null ? r.advance : !!r.cleared;
     let next = idx, allDone = false;
-    let stay = false;   // 작은 걸음을 다 올라야 다음 큰 단계로 가요 (config.js STEPS_PER_STAGE)
-    if (data.settings.autoNext && def.autoNext !== false) {
-      const step = curStep(st, idx); st.stepAt = idx;
-      if (advance) {
-        st.missStreak = 0;
-        const helped = struggled && mode !== "always";                        // '늘 힌트 보기' 아이는 힌트 때문에 멈추지 않게
-        st.helpedAt = helped ? (st.helpedAt || 0) + 1 : 0;
-        if (helped && st.helpedAt < 2) { st.step = step; stay = true; }      // 힌트로 깼으면 같은 걸음에서 한 번 더 다지기 (두 번째엔 올라가요)
-        else if (helped) { st.helpedAt = 0; if (step + 1 < CFG.STEPS_PER_STAGE) { st.step = step + 1; stay = true; } else st.step = 0; }
-        else if (step + 1 < CFG.STEPS_PER_STAGE) { st.step = step + 1; stay = true; }
-        else st.step = 0;                                                     // 마지막 걸음을 깨면 다음 큰 단계로
-      } else {
-        st.missStreak = (st.missStreak || 0) + 1;
-        st.step = step;
-        if (st.missStreak >= CFG.STEP_DOWN_AFTER) { st.step = Math.max(0, step - 1); st.missStreak = 0; }   // 조용히 한 걸음 쉽게
-      }
+    let stay = false;   // 한 단계에서 ROUNDS_PER_STAGE 판을 깨야 다음 단계로 가요
+    if (advance && data.settings.autoNext && def.autoNext !== false) {
+      st.wins = st.winsAt === idx ? (st.wins || 0) + 1 : 1; st.winsAt = idx;
+      if (st.wins < CFG.ROUNDS_PER_STAGE) stay = true; else st.wins = 0;
     }
     if (advance && !stay && data.settings.autoNext && def.autoNext !== false) {   // 몸놀이처럼 autoNext:false 인 놀이는 보호자가 단계를 직접 올려요
       let n = idx + 1;
@@ -487,21 +464,20 @@
     const an = $("autoNext"), sg = $("suggest"), ad = $("allDone"), ag = $("againBox");
     an.hidden = true; sg.hidden = true; ad.hidden = true; ag.hidden = true; $("nextRow").hidden = true;
     an.classList.remove("run");
-    A.praiseAt = performance.now();   // 칭찬 화면이 열린 때: 마지막 손가락 탭이 늦게 보내는 click 을 막는 데 써요
     $("praise").hidden = false;
     if (o.allDone) {
       $("praiseTitle").textContent = T("praise.all.title");
       ad.hidden = false;
-      $("allAgain").onclick = () => { if (!praiseReady()) return; gameState(A.data, A.gameId).stage = 0; saveData(); afterPraise(); };
-      $("allSame").onclick = () => { if (praiseReady()) afterPraise(); };
-      $("allRoom").onclick = () => { if (!praiseReady()) return; stopRound(); openRoom(A.room); };
+      $("allAgain").onclick = () => { gameState(A.data, A.gameId).stage = 0; saveData(); afterPraise(); };
+      $("allSame").onclick = () => afterPraise();
+      $("allRoom").onclick = () => { stopRound(); openRoom(A.room); };
       return;
     }
     if (o.suggestIdx >= 0) {
       $("suggestText").textContent = T("praise.suggest.text", { name: subj(OWL), n: o.suggestIdx + 1 });
       $("suggestYes").textContent = T("praise.suggest.yes", { n: o.suggestIdx + 1 });
-      $("suggestYes").onclick = () => { if (!praiseReady()) return; gameState(A.data, A.gameId).stage = o.suggestIdx; saveData(); afterPraise(); };
-      $("suggestNo").onclick = () => { if (praiseReady()) afterPraise(); };
+      $("suggestYes").onclick = () => { gameState(A.data, A.gameId).stage = o.suggestIdx; saveData(); afterPraise(); };
+      $("suggestNo").onclick = () => afterPraise();
       sg.hidden = false;
       return;
     }
@@ -517,15 +493,11 @@
   }
   /* 몸놀이 "한 번 더 할까요?" 단추: U.tap 으로 달아서, 손가락으로 '했어요'를 누른 뒤 브라우저가 늦게 보내는 click 이
      같은 자리에 나타난 이 단추(특히 '그만할래요')를 누르지 않게 해요 (0.6초 안의 click 은 무시) */
-  /* 칭찬 화면 단추는 열리고 CFG.PRAISE_TAP_GUARD_MS(진짜 시간) 동안 눌리지 않아요.
-     놀이 마지막 탭(pointerdown 으로 판이 끝남) 뒤에 브라우저가 같은 자리로 보내는 click 이
-     그 자리에 막 나타난 '다른 놀이'·'쉬기' 단추를 눌러 버리지 않게 해요 (아이가 모르는 사이 홈·쉬는 화면으로 가던 문제) */
-  const praiseReady = () => performance.now() - (A.praiseAt || 0) >= CFG.PRAISE_TAP_GUARD_MS;
-  const againOpen = () => !$("praise").hidden && !$("againBox").hidden && praiseReady();
+  const againOpen = () => !$("praise").hidden && !$("againBox").hidden;
   U.tap($("againYes"), () => { if (againOpen()) afterPraise(); });
   U.tap($("againNo"), () => { if (!againOpen()) return; $("praise").hidden = true; stopRound(); openRoom(A.room); });
   /* 칭찬 화면의 '한 번 더 / 다른 놀이 / 쉬기' (저절로 넘어가기를 기다리지 않고 바로) */
-  const nextOpen = () => !$("praise").hidden && !$("nextRow").hidden && praiseReady();
+  const nextOpen = () => !$("praise").hidden && !$("nextRow").hidden;
   U.tap($("nextAgain"), () => { if (nextOpen()) afterPraise(); });
   U.tap($("nextOther"), () => { if (!nextOpen()) return; $("praise").hidden = true; stopRound(); renderHome(); });
   U.tap($("nextRest"), () => { if (!nextOpen()) return; $("praise").hidden = true; stopRound(); showRest(); });
@@ -765,25 +737,6 @@
     s.addEventListener("change", () => onChange(s.value));
     return h("div", { class: "jn-row" }, h("span", { class: "lbl" }, h("b", { text: label }), sub ? h("small", { text: sub }) : null), s);
   }
-  /* (2026-11-29) 실제 폰 음성 확인 도우미: 지금 이 기기에서 쓰는 음성 종류(JN.voiceKind)를 한 줄로 보여 주고,
-     '들어 보기' 를 누르면 정해진 문장 하나만 읽어요(아이 정보·이름은 읽지 않음). 음성 목록이 늦게 오는 기기는 오면 글을 바꿔요. */
-  function voiceCheckRow() {
-    const kind = () => (JN.voiceKind ? JN.voiceKind() : "none");
-    const lbl = h("small", { id: "voiceKind" });
-    const msg = h("small", { class: "voice-msg", id: "voiceMsg", role: "status", "aria-live": "polite" });
-    const paint = () => { const k = kind(); lbl.textContent = T("parent.voicecheck." + k); lbl.setAttribute("data-kind", k); };
-    paint();
-    const btn = h("button", { class: "jn-btn voice-test", type: "button", id: "voiceTest", onclick: () => {
-      paint();
-      const k = kind();
-      let ok = false;
-      if (k !== "none") { const m = JN.muted; JN.muted = false; ok = JN.speak(T("parent.voicecheck.sample")); JN.muted = m; }
-      msg.textContent = ok ? T("parent.voicecheck.played") : T("parent.voicecheck.cant");
-    } }, h("i", { svg: Art.icon("소리켬") }), T("parent.voicecheck.btn"));
-    const row = h("div", { class: "jn-row col voice-row" }, h("span", { class: "lbl" }, h("b", { text: T("parent.voicecheck") }), lbl, h("small", { text: T("parent.voicecheck.sub") }), msg), btn);
-    if (JN.onVoices) { const off = JN.onVoices(() => { if (!row.isConnected) { off(); return; } paint(); }); }
-    return row;
-  }
   A.ui = { toggleRow, stepperRow, selectRow };
 
   function renderParent() {
@@ -795,7 +748,6 @@
     if (!kid) {
       body.appendChild(h("p", { class: "care", text: T("parent.nokid") }));
       body.appendChild(deviceCard());
-    if (JN.Unlock && JN.Unlock.enabled()) body.appendChild(unlockCard());
       body.appendChild(privacyBox());
       body.appendChild(aboutBox());
       show("scr-parent");
@@ -815,7 +767,6 @@
       toggleRow(T("parent.sound"), T("parent.sound.sub"), s.sound, (v) => { s.sound = v; save(); }, "set-sound"),
       toggleRow(T("parent.bgm"), T("parent.bgm.sub"), s.bgm !== false, (v) => { s.bgm = v; save(); }, "set-bgm"),
       toggleRow(T("parent.voice"), T("parent.voice.sub"), s.voice !== false, (v) => { s.voice = v; save(); }, "set-voice"),
-      voiceCheckRow(),
       toggleRow(T("parent.timer"), null, s.showTimer, (v) => { s.showTimer = v; save(); }, "set-timer"),
       toggleRow(T("parent.autonext"), null, s.autoNext, (v) => { s.autoNext = v; save(); }, "set-autonext"),
       toggleRow(T("parent.suggest"), T("parent.suggest.sub", { n: CFG.HINT_STREAK_SUGGEST }), s.suggestEasier, (v) => { s.suggestEasier = v; save(); }, "set-suggest"),
@@ -834,7 +785,6 @@
     for (const gid of JN.GAME_ORDER) games.appendChild(gameBox(kid, data, gid, save));
     body.appendChild(games);
     body.appendChild(deviceCard());
-    if (JN.Unlock && JN.Unlock.enabled()) body.appendChild(unlockCard());
     body.appendChild(privacyBox());
     body.appendChild(aboutBox());
     show("scr-parent");
@@ -935,46 +885,18 @@
       h("div", { class: "jn-row", id: "onbRow" }, h("span", { class: "lbl" }, h("b", { text: T("device.onb") }), h("small", { text: T("device.onb.sub") })),
         h("button", { class: "jn-btn", type: "button", id: "onbAgain", text: T("device.onb.btn"), onclick: () => A.openOnboarding() })));
   }
-  /* 해제 코드 (뼈대 · CONFIG.UNLOCK.ENABLED 가 켜졌을 때만 보여요). 덧셈 잠금 뒤 보호자 화면에만 있고, 사는 단추·안내는 없어요 */
-  function unlockCard() {
-    const Un = JN.Unlock;
-    const input = h("textarea", { id: "unlockInput", class: "unlock-input", rows: "3", spellcheck: "false", autocomplete: "off", autocapitalize: "characters",
-      placeholder: T("unlock.ph"), "aria-label": T("unlock.title") });
-    const msg = h("p", { id: "unlockMsg", class: "care", role: "status", "aria-live": "polite" });
-    const list = h("div", { id: "unlockList", class: "care" });
-    function fill() {
-      list.textContent = "";
-      const codes = Un.saved();
-      if (!codes.length) return;
-      list.appendChild(h("b", { text: T("unlock.list", { n: codes.length }) }));
-      for (const c of codes) list.appendChild(h("div", { class: "unlock-item", text: T("unlock.item", { tail: String(c.serial).slice(-6), bundle: c.bundle }) }));
-    }
-    const btn = h("button", { class: "jn-btn jn-btn--primary", type: "button", id: "unlockBtn", text: T("unlock.btn"), onclick: async () => {
-      btn.disabled = true;
-      const r = await Un.add(input.value);
-      btn.disabled = false;
-      msg.dataset.result = r.ok ? (r.dup ? "dup" : "ok") : r.why;
-      msg.textContent = r.ok ? (r.dup ? T("unlock.dup") : T("unlock.ok", { bundle: r.bundle })) : r.why === "nocrypto" ? T("unlock.nocrypto") : T("unlock.bad");
-      if (r.ok) input.value = "";
-      fill();
-    } });
-    fill();
-    return h("section", { class: "setcard jn-card", id: "unlockCard" }, h("h2", null, h("i", { svg: Art.icon("설정") }), T("unlock.title")),
-      h("div", { class: "jn-row col" }, h("span", { class: "lbl" }, h("small", { text: T("unlock.sub") })), input, btn), msg, list);
-  }
   /* 앱으로 설치: 브라우저가 설치할 수 있다고 알려 줄 때만 단추가 나와요. 설치 방법 안내 페이지 링크는 늘 있어요. */
   function installRow() {
     const I = JN.Install;
     const sub = h("small", { id: "installSub" });
     const btn = h("button", { class: "jn-btn jn-btn--primary", type: "button", id: "installBtn", hidden: true, onclick: () => I.prompt().then(sync) }, T("install.btn"));
     const help = h("a", { class: "jn-btn", id: "installHelp", href: "install.html" }, T("install.help"));
-    const print = h("a", { class: "jn-btn", id: "printHelp", href: "print.html" }, T("install.print"));   // 인쇄용 활동지(보호자용): 보호자 설정 안에만 있어요
     function sync() {
       btn.hidden = !(I && I.canPrompt() && !I.isStandalone());
       sub.textContent = !I ? "" : I.isStandalone() ? T("install.already") : T("install.sub");
     }
     if (I) { I.onChange(sync); sync(); }
-    return h("div", { class: "jn-row col", id: "installRow" }, h("span", { class: "lbl" }, h("b", { text: T("install.btn") }), sub), btn, help, print);
+    return h("div", { class: "jn-row col", id: "installRow" }, h("span", { class: "lbl" }, h("b", { text: T("install.btn") }), sub), btn, help);
   }
   function isLite() { return !!S.getApp().lite; }
   function setLite(v) { const a = S.getApp(); a.lite = !!v; S.setApp(a); applyLite(); }
@@ -1016,32 +938,13 @@
       default: return false;
     }
   }
-  /* 안드로이드 크롬은 '사람이 누르지 않은 채로' 기록을 쌓은 화면을 뒤로가기 때 건너뛰어요(기록 조작 방지 규칙).
-     예전에는 앱을 열자마자, 그리고 뒤로가기를 받을 때마다 손길 없이 가드를 쌓아서, 놀이에서 뒤로가기를 누르면
-     가드를 건너뛰고 앱이 그냥 닫혔어요(2026-11-28 사용자 제보).
-     이제는 화면을 누르는 그 순간에만 '건너뛰지 않는' 가드를 쌓아요. 뒤로가기를 받은 직후에도 일단 하나 쌓고(혹시 모를 때를 위해),
-     다음에 화면을 누를 때 하나 더 쌓아 그 자리를 단단하게 해요. */
-  var guardOn = false, needFresh = false;   // var: 맨 처음 화면을 그릴 때(이 줄보다 먼저) 불려도 괜찮게
-  function pressedNow() {
-    const ua = navigator.userActivation;
-    return !ua || ua.isActive;   // 이 기능이 없는 브라우저(옛 사파리 등)는 예전처럼 바로 쌓아요
-  }
-  function pushGuard() { try { history.pushState({ jn: "guard" }, ""); } catch (e) { /* 기록을 못 쓰는 브라우저면 원래대로 */ } }
-  function armBackGuard() {
-    if (!pressedNow()) return;
-    if (!guardOn) { pushGuard(); guardOn = true; needFresh = false; }
-    else if (needFresh) { pushGuard(); needFresh = false; }
-  }
-  A.armBackGuard = armBackGuard;
   try {
     history.replaceState({ jn: "base" }, "");
+    history.pushState({ jn: "guard" }, "");
     window.addEventListener("popstate", () => {
-      guardOn = false;
-      if (backOneStep() || A.screen !== "scr-who") { pushGuard(); guardOn = true; needFresh = true; }   // 첫 화면이 아니면 앱을 닫지 않아요
-      else history.back();   // 첫 화면(누가 놀까요)에서는 원래대로 나가요
+      if (backOneStep()) history.pushState({ jn: "guard" }, "");
+      else history.back();
     });
-    ["pointerup", "touchend", "click", "keydown"].forEach((t) =>
-      window.addEventListener(t, (e) => { if (e.isTrusted && A.screen !== "scr-who") armBackGuard(); }, true));
   } catch (e) { /* 기록을 못 쓰는 브라우저면 원래대로 */ }
   document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input,textarea")) e.preventDefault(); });
   let rz = 0;

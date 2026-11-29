@@ -7,10 +7,10 @@
 .qprog::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper), var(--c-surface); clip-path: var(--cut-c); }
 
 /* 종이 타일 공통 (누를 수 있는 그림 칸) */
-.tile, .so-card, .so-slot, .so-flip, .nf-board .num, .lo-board .friend, .ss-card, .pt-choices .choice, .pt-row .cell, .mc-board .face.front, .sd-pic, .mc-compare .box, .mc-compare .pair div {
+.tile, .nf-board .num, .lo-board .friend, .ss-card, .pt-choices .choice, .pt-row .cell, .mc-board .face.front, .sd-pic, .mc-compare .box, .mc-compare .pair div {
   position: relative; isolation: isolate;
 }
-.so-card::before, .so-slot::before, .so-flip::before, .nf-board .num::before, .lo-board .friend::before, .ss-card::before, .pt-choices .choice::before, .pt-row .cell::before, .mc-board .face.front::before,
+.nf-board .num::before, .lo-board .friend::before, .ss-card::before, .pt-choices .choice::before, .pt-row .cell::before, .mc-board .face.front::before,
 .sd-pic::before, .mc-compare .box::before, .mc-compare .pair div::before {
   content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper), var(--paper-bg, var(--c-surface)); clip-path: var(--cut, var(--cut-a));
 }
@@ -146,73 +146,6 @@
 .pt-choices .choice:nth-child(2n+1) { transform: rotate(-1deg); }
 .pt-choices .choice svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .pt-choices .choice.dim { opacity: .5; }
-
-/* 그림 순서 맞추기 (2026-11-28): 위 = 번호 칸, 아래 = 섞인 그림 카드. 틀려도 빨강·흔들림 없이 살짝 들썩이기만 */
-.so-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
-.so-title { font-size: 20px; font-weight: var(--fw-bold); color: var(--c-ink); text-align: center; }
-.so-slots, .so-tray { display: flex; flex-wrap: nowrap; justify-content: center; max-width: 100%; }
-.so-slots { gap: 10px; }
-.so-tray { gap: 12px; min-height: 60px; }
-.so-slot { flex: none; display: grid; place-items: center; padding: 6px; --paper-bg: var(--c-surface); --cut: var(--cut-c); }
-.so-slot::after { content: ""; position: absolute; inset: 4px; border: 2.4px dashed var(--c-dash); border-radius: 8px; pointer-events: none; }
-.so-slot.filled { --paper-bg: var(--c-mustard-tint); }
-.so-slot.filled::after { display: none; }
-.so-slot.now { transform: translateY(-4px); filter: var(--sh-paper-down); }
-.so-slot svg, .so-card svg, .so-flip svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.so-slot svg { grid-area: 1 / 1; }
-.so-num { position: absolute; left: 6px; top: 2px; z-index: 1; font-size: 15px; font-weight: var(--fw-bold); color: var(--c-ink-soft); }
-.so-card { flex: none; padding: 8px; border: 0; background: none; cursor: pointer; filter: var(--sh-paper-down); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
-.so-card:nth-child(2n) { --cut: var(--cut-b); transform: rotate(1deg); }
-.so-card:nth-child(2n+1) { transform: rotate(-1deg); }
-.so-card.used { visibility: hidden; }
-.so-card.odd { opacity: .4; }
-.so-card.nope { transform: translateY(-8px); }
-.so-card.next::after { content: ""; position: absolute; inset: 3px; border: 3px dashed var(--c-olive-deep); border-radius: 10px; pointer-events: none; }
-.so-flip { flex: none; padding: 10px; --paper-bg: var(--c-mustard-tint); filter: var(--sh-paper-down); }
-/* 그림책 책장 · 조약돌 주머니 (아래 줄 상태 칸 + 새로 생길 때 잠깐 보이는 그림) */
-.so-status, .gn-status { display: inline-flex; align-items: center; gap: 10px; }
-.so-shelf, .gn-bag { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.so-shelf .sh-i, .gn-bag .bg-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.so-shelf .sh-i.pop, .gn-bag .bg-i.pop { transform: scale(1.18); }
-.so-shelf .sh-i svg, .gn-bag .bg-i svg { width: 100%; height: 100%; display: block; }
-.so-shelf .sh-b, .gn-bag .bg-t { fill: none; stroke: var(--c-pencil); stroke-width: 2.4; stroke-linecap: round; }
-.so-shelf .sh-k { fill: var(--c-sage-tint); stroke: var(--c-pencil); stroke-width: 2.2; }
-.so-shelf .sh-k2 { fill: var(--c-terracotta-tint); stroke: var(--c-pencil); stroke-width: 2.2; }
-.gn-bag .bg-b { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.so-pop, .gn-pop { position: absolute; right: 3%; top: 3%; width: clamp(56px, 16vmin, 96px); pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity .3s ease-out, transform .3s ease-out; z-index: 4; }
-.so-pop { aspect-ratio: 100 / 124; }
-.gn-pop { aspect-ratio: 1; }
-.so-pop.on, .gn-pop.on { opacity: 1; transform: scale(1); }
-.so-pop svg, .gn-pop svg { width: 100%; height: 100%; display: block; }
-@media (prefers-reduced-motion: reduce) { .so-card, .so-slot { transition: none; } .so-card.nope { transform: none; opacity: .6; }
-  .so-pop, .gn-pop, .so-shelf .sh-i, .gn-bag .bg-i { transition: none; } }
-
-/* 사라진 물건 찾기 (기억 놀이 방, 2026-11-28): 돗자리 위 물건 → 잎이 덮었다 걷힘 → 사라진 것 고르기 */
-.gn-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
-.gn-board.wide { flex-direction: row; gap: 20px; }
-.gn-mat { position: relative; display: grid; gap: 10px; justify-content: center; padding: 8px; overflow: hidden; border-radius: 14px;
-  background: repeating-linear-gradient(90deg, var(--c-mustard-tint) 0 18px, var(--c-surface) 18px 36px); box-shadow: inset 0 0 0 2.4px var(--c-dash); }
-.gn-spot { position: relative; isolation: isolate; display: grid; place-items: center; padding: 6px; }
-.gn-spot svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.gn-spot.mark::after { content: ""; position: absolute; inset: 4px; border: 2.6px dashed var(--c-olive-deep); border-radius: 10px; pointer-events: none; }
-.gn-spot.ghost svg { opacity: .55; }
-.gn-spot.back svg { animation: gn-back .52s var(--ease) both; }
-@keyframes gn-back { 0% { transform: translateY(-40%) scale(.7); opacity: 0; } 60% { transform: translateY(6%) scale(1.04); opacity: 1; } 100% { transform: none; } }
-.gn-cover { position: absolute; inset: -6px; z-index: 3; pointer-events: none; transform: translateX(-115%) rotate(-4deg); transition: transform .65s var(--ease); }
-.gn-cover svg { width: 100%; height: 100%; display: block; }
-.gn-cover.on { transform: none; pointer-events: auto; }
-.gn-cover.off { transform: translateX(115%) rotate(4deg); }
-.gn-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 60px; }
-.gn-picks { display: grid; gap: 10px; justify-content: center; }
-.gn-pick { position: relative; isolation: isolate; flex: none; padding: 8px; border: 0; background: none; cursor: pointer; filter: var(--sh-paper-down); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
-.gn-pick::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper), var(--c-surface); clip-path: var(--cut-a); }
-.gn-pick:nth-child(2n)::before { clip-path: var(--cut-b); }
-.gn-pick svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.gn-pick.nope { opacity: .4; transform: translateY(4px); }
-.gn-pick.got { opacity: .35; }
-.gn-pick.got::after { content: ""; position: absolute; inset: 3px; border: 3px solid var(--c-olive-deep); border-radius: 50%; pointer-events: none; opacity: .8; }
-.gn-ready { min-height: 56px; min-width: 120px; }
-@media (prefers-reduced-motion: reduce) { .gn-cover, .gn-pick { transition: none; } .gn-cover { transform: none; opacity: 0; } .gn-cover.on { opacity: 1; } .gn-cover.off { transform: none; opacity: 0; } .gn-spot.back svg { animation: none; } }
 
 /* 반쪽 그림 */
 .hd-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px; --board-bg: var(--c-surface-2); }
@@ -579,7 +512,7 @@
 /* 달라진 그림 찾기: 그림 한 장 + 10초 막대. 그림이 바뀔 때는 천천히 스르르 (깜빡임 없음) */
 .cg-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .cg-bar { height: 36px; display: flex; align-items: center; gap: 10px; box-sizing: border-box; }
-.cg-bar.off .cg-track, .cg-bar.off .cg-count { visibility: hidden; }
+.cg-bar.off { visibility: hidden; }
 .cg-track { flex: 1; height: 14px; border-radius: 8px; background: var(--c-mustard-tint); border: 2px solid var(--c-pencil); overflow: hidden; box-sizing: border-box; }
 .cg-track i { display: block; height: 100%; background: var(--c-mustard); transition: width .1s linear; }
 .cg-count { min-width: 40px; text-align: right; font-weight: var(--fw-bold); font-size: 18px; font-variant-numeric: tabular-nums; color: var(--c-ink); }
@@ -979,147 +912,53 @@
 }
 @media (prefers-reduced-motion: reduce) { .sit-rib.new { animation: none; } }
 
-/* 소리 듣고 찾기 (말 놀이 방, 2026-11-28): 다시 듣기 단추 + (조용한 모드) 말풍선 + 그림 카드 */
-.sd2-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
-.sd2-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-height: 60px; max-width: 100%; }
-.sd2-again { min-height: 60px; min-width: 140px; display: inline-flex; align-items: center; gap: 8px; }
-.sd2-spk { display: inline-block; width: 30px; height: 30px; }
-.sd2-spk svg { width: 100%; height: 100%; display: block; }
-.sd2-again.ring .sd2-spk { animation: sd2-ring .6s var(--ease) both; }
-@keyframes sd2-ring { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
-.sd2-bubble { display: none; position: relative; padding: 8px 18px; max-width: 100%; border-radius: 18px; background: var(--c-surface); box-shadow: inset 0 0 0 2.4px var(--c-dash);
-  font-size: 28px; font-weight: var(--fw-bold); color: var(--c-ink); overflow-wrap: anywhere; }
-.sd2-bubble.on { display: block; }
-.sd2-seq { display: flex; gap: 6px; }
-.sd2-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-weight: var(--fw-bold); font-size: 16px; color: var(--c-ink-soft); box-shadow: inset 0 0 0 2.4px var(--c-dash); }
-.sd2-dot.now { color: var(--c-ink); box-shadow: inset 0 0 0 3px var(--c-olive-deep); }
-.sd2-dot.done { background: var(--c-mustard-tint); color: var(--c-ink); }
-.sd2-cards { display: grid; gap: 12px; justify-content: center; }
-.sd2-card { position: relative; isolation: isolate; flex: none; padding: 10px; border: 0; background: none; cursor: pointer; filter: var(--sh-paper-down); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
-.sd2-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper), var(--c-surface); clip-path: var(--cut-a); }
-.sd2-card:nth-child(2n)::before { clip-path: var(--cut-b); }
-.sd2-card svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.sd2-card.nope { opacity: .4; transform: translateY(4px); }
-.sd2-card.got::after { content: ""; position: absolute; inset: 3px; border: 3px solid var(--c-olive-deep); border-radius: 50%; pointer-events: none; opacity: .8; }
-.sd2-card[data-n]::after { content: attr(data-n); display: grid; place-items: center; inset: auto 4px 4px auto; width: 30px; height: 30px; border: 0; background: var(--c-olive-deep); color: #fff; font-weight: var(--fw-bold); font-size: 17px; opacity: 1; }
-/* 소리 카드첩 (아래 줄 상태 칸 + 새 카드가 꽂힐 때 잠깐 보이는 카드, 2026-11-28) */
-.sd2-status { display: inline-flex; align-items: center; gap: 10px; }
-.sd2-album { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.sd2-album .al-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.sd2-album .al-i.pop { transform: scale(1.18); }
-.sd2-album .al-i svg { width: 100%; height: 100%; display: block; }
-.sd2-album .al-b { fill: var(--c-sage-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.sd2-album .al-c { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2; }
-.sd2-album .al-c2 { fill: var(--c-terracotta-tint); stroke: var(--c-pencil); stroke-width: 2; }
-.sd2-album .al-l { fill: none; stroke: var(--c-pencil); stroke-width: 2.4; stroke-linecap: round; }
-.sd2-board { position: relative; }
-.sd2-pop { position: absolute; right: 3%; top: 3%; width: clamp(64px, 18vmin, 104px); pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity .3s ease-out, transform .3s ease-out; z-index: 4; }
-.sd2-pop.on { opacity: 1; transform: scale(1); }
-.sd2-cc { position: relative; display: flex; flex-direction: column; align-items: center; aspect-ratio: 100 / 130; padding: 8% 8% 6%; border-radius: 10px; background: var(--c-surface);
-  box-shadow: inset 0 0 0 4px var(--cc, var(--c-sage)), 0 2px 0 var(--c-pencil); color: var(--c-ink); }
-.sd2-cc.f-sage { --cc: var(--c-sage); } .sd2-cc.f-dustyblue { --cc: var(--c-dustyblue); } .sd2-cc.f-terracotta { --cc: var(--c-terracotta); }
-.sd2-cc.shiny { background: var(--c-mustard-tint); }
-.sd2-cc .cc-pic { display: block; width: 100%; aspect-ratio: 1; }
-.sd2-cc .cc-pic svg { width: 100%; height: 100%; display: block; }
-.sd2-cc .cc-w { font-weight: var(--fw-bold); font-size: clamp(11px, 3vmin, 16px); line-height: 1.2; white-space: nowrap; }
-.sd2-cc .cc-n { position: absolute; left: 4px; top: 4px; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; background: var(--c-ink); color: var(--c-surface); }
-.sd2-cc .cc-star { position: absolute; right: 5px; top: 2px; font-style: normal; font-size: 16px; color: var(--c-mustard-deep); }
-@media (prefers-reduced-motion: reduce) { .sd2-card { transition: none; } .sd2-again.ring .sd2-spk { animation: none; } .sd2-pop, .sd2-album .al-i { transition: none; } }
+/* =========================================================
+   v3 "맑은 그림책" (2026-11-29) — 그림책 느낌은 그대로, 더 밝고 또렷하게.
+   1) 종이: 누런 회색빛을 걷어 내고 깨끗한 아이보리로, 종이결은 옅게
+   2) 물감: 방·프로필 색을 한 단계 맑게 (탁한 느낌 줄이기)
+   3) 글자: 한국어 낱말이 중간에서 안 끊기게 (찾/기, 놀/러 → 낱말 단위로)
+   4) 첫 화면 안내 글: 풀밭 그림과 겹쳐도 읽히게 종이 띠 위에
+   ========================================================= */
+:root {
+  --c-bg:        #FBF5E9;
+  --c-surface:   #FFFDF7;
+  --c-surface-2: #F3EAD6;
+  --c-line:      #E6D9BE;
+  --c-ink:       #33291F;
+  --c-ink-soft:  #66574A;
 
-/* 이슬 방울 나르기: 꽃밭(상태 칸) · 꽃밭 완성 카드 (2026-11-28) */
-.dw-garden { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.dw-garden .fl { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.dw-garden .fl.pop { transform: scale(1.18); }
-.dw-garden .fl svg { width: 100%; height: 100%; display: block; }
-.dw-done { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 10px; box-sizing: border-box; background: var(--c-surface-2); overflow: auto; }
-.dw-donecard { display: grid; gap: 8px; justify-items: center; text-align: center; max-width: 560px; width: 100%; padding: 12px; box-sizing: border-box; border: 2px solid var(--c-pencil); border-radius: var(--r-m); background: var(--c-surface); }
-.dw-donecard h2 { margin: 0; font-size: var(--fs-title); }
-.dw-donecard p { margin: 0; }
-.dw-doneflowers { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; max-width: 420px; }
-.dw-doneflowers span { display: block; aspect-ratio: 1; }
-.dw-doneflowers svg { width: 100%; height: 100%; display: block; }
-.dw-done .jn-btn--big { min-height: 56px; min-width: 120px; }
-@media (prefers-reduced-motion: reduce) { .dw-garden .fl { transition: none; } }
+  --c-olive:      #7FA33A;  --c-olive-deep: #4C7420;  --c-olive-tint: #E9F2D3;
+  --c-mustard:    #F0B23A;  --c-mustard-tint: #FCEBC2;
+  --c-terracotta: #DD7550;  --c-terracotta-tint: #FBE3D6;
+  --c-dustyblue:  #7FAAD0;  --c-dustyblue-tint: #E2EEF8;
+  --c-sage:       #93C08A;  --c-sage-tint: #E3F1DE;
 
-/* 달라진 그림 찾기 — 탐정 수첩 (2026-11-29) */
-.cg-book { flex: none; padding: 2px 8px 2px 4px; border-radius: 999px; background: var(--c-surface); border: 1.6px solid var(--c-pencil); display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.cg-book .bk-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.cg-book .bk-i.pop { transform: scale(1.18); }
-.cg-book .bk-i svg { width: 100%; height: 100%; display: block; }
-.cg-book .bk-c { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.cg-book .bk-l { fill: none; stroke: var(--c-pencil); stroke-width: 2.2; stroke-linecap: round; }
-.cg-donestamps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; max-width: 420px; }
-.cg-donestamps span { display: block; aspect-ratio: 1; }
-.cg-donestamps svg { width: 100%; height: 100%; display: block; }
-@media (prefers-reduced-motion: reduce) { .cg-book .bk-i { transition: none; } }
+  --c-primary:      #4C7420;  /* 주요 버튼: 맑은 잎색 (크림 글자 대비 5.4) */
+  --c-primary-down: #3A5A17;
+  --c-primary-soft: #7FA33A;
+  --c-primary-tint: #E9F2D3;
+  --c-honey:        #F0B23A;
 
-/* 패턴 잇기 — 구슬 목걸이 (2026-11-29) */
-.pt-status { display: inline-flex; align-items: center; gap: 10px; }
-.pt-neck { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.pt-neck .nk-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.pt-neck .nk-i.pop { transform: scale(1.18); }
-.pt-neck .nk-i svg { width: 100%; height: 100%; display: block; }
-.pt-neck .nk-l { fill: none; stroke: var(--c-pencil); stroke-width: 2.4; stroke-linecap: round; }
-.pt-neck .nk-b { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.2; }
-.pt-donenecklace { width: 100%; max-width: 420px; }
-.pt-donenecklace svg { width: 100%; height: auto; display: block; }
-@media (prefers-reduced-motion: reduce) { .pt-neck .nk-i { transition: none; } }
-.pt-done h2 { word-break: keep-all; }
+  --area-attention: #F0B23A; --area-attention-tint: #FCEBC2;
+  --area-memory:    #B98FCB; --area-memory-tint:    #F1E3F6;
+  --area-seeing:    #7FAAD0; --area-seeing-tint:    #E2EEF8;
+  --area-thinking:  #86BE7A; --area-thinking-tint:  #E3F1DE;
+  --area-hands:     #E07F57; --area-hands-tint:     #FBE3D6;
+  --area-words:     #EE9A8A; --area-words-tint:     #FCE6E0;
+  --area-body:      #A8BB4C; --area-body-tint:      #EEF2D2;
 
-/* 같은 모양 — 조각 이불 (2026-11-29) */
-.ss-status { display: inline-flex; align-items: center; gap: 10px; }
-.ss-quilt { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.ss-quilt .qt-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.ss-quilt .qt-i.pop { transform: scale(1.18); }
-.ss-quilt .qt-i svg { width: 100%; height: 100%; display: block; }
-.ss-quilt .qt-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; }
-.ss-quilt .qt-l { fill: none; stroke: var(--c-pencil); stroke-width: 1.8; stroke-dasharray: 3 3; }
-.ss-donequilt { width: 100%; max-width: 360px; }
-.ss-donequilt svg { width: 100%; height: auto; display: block; }
-@media (prefers-reduced-motion: reduce) { .ss-quilt .qt-i { transition: none; } }
-.ss-done h2 { word-break: keep-all; }
-
-/* 불빛 순서 — 밤하늘 별자리 (2026-11-29) */
-.lo-sky { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.lo-sky .sk-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.lo-sky .sk-i.pop { transform: scale(1.18); }
-.lo-sky .sk-i svg { width: 100%; height: 100%; display: block; }
-.lo-sky .sk-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.lo-donesky { width: 100%; max-width: 360px; }
-.lo-donesky svg { width: 100%; height: auto; display: block; }
-@media (prefers-reduced-motion: reduce) { .lo-sky .sk-i { transition: none; } }
-.lo-done h2 { word-break: keep-all; }
-
-/* 짝꿍 카드 — 빨랫줄 양말 (2026-11-29) */
-.mc-line { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.mc-line .sl-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.mc-line .sl-i.pop { transform: scale(1.18); }
-.mc-line .sl-i svg { width: 100%; height: 100%; display: block; }
-.mc-line .sl-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.mc-doneline { width: 100%; max-width: 360px; }
-.mc-doneline svg { width: 100%; height: auto; display: block; }
-@media (prefers-reduced-motion: reduce) { .mc-line .sl-i { transition: none; } }
-.mc-done h2 { word-break: keep-all; }
-/* 숫자 찾기: 숫자 기차 (수집, 2026-11-29) */
-.nt-train { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.nt-train .nt-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.nt-train .nt-i.pop { transform: scale(1.18); }
-.nt-train .nt-i svg { width: 100%; height: 100%; display: block; }
-.nt-train .nt-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.nt-train .nt-w { fill: var(--c-pencil); }
-.nt-donetrain { width: 100%; max-width: 400px; }
-.nt-donetrain svg { width: 100%; height: auto; display: block; }
-@media (prefers-reduced-motion: reduce) { .nt-train .nt-i { transition: none; } }
-.nt-done h2 { word-break: keep-all; }
-/* 윙윙 꽃밭: 꿀단지 선반 (수집, 2026-11-29) */
-.bee-status { display: inline-flex; align-items: center; gap: 10px; }
-.bj-shelf { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.bj-shelf .bj-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
-.bj-shelf .bj-i.pop { transform: scale(1.18); }
-.bj-shelf .bj-i svg { width: 100%; height: 100%; display: block; }
-.bj-shelf .bj-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
-.bj-shelf .bj-l { fill: var(--c-pencil); }
-.bj-doneshelf { width: 100%; max-width: 400px; }
-.bj-doneshelf svg { width: 100%; height: auto; display: block; }
-@media (prefers-reduced-motion: reduce) { .bj-shelf .bj-i { transition: none; } }
-.bj-done h2 { word-break: keep-all; }
+  /* 종이결을 옅게: 질감이 진하면 화면이 '때 탄' 느낌이 나서 */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --c-veil: rgba(251, 245, 233, .8);
+}
+/* 한국어는 낱말 단위로 줄 바꿈 (아주 긴 낱말만 어쩔 수 없이 끊음) */
+.jn-app, .jn-app * { word-break: keep-all; overflow-wrap: break-word; }
+@media (max-width: 900px) { .roomgrid .jn-room__name { overflow-wrap: break-word; } }
+.jn-app h1, .jn-app .ttl { letter-spacing: -0.03em; }
+/* 첫 화면 안내: 아래 풀밭 그림과 겹쳐도 읽히게 */
+.who .note { position: relative; z-index: 2; margin: 6px var(--gutter) 0; padding: 8px 14px; border-radius: 14px;
+  background: rgba(255, 253, 247, .86); color: var(--c-ink-soft); }
+.who .note + .note { margin-top: 6px; margin-bottom: 14px; }
+/* 놀이 카드의 '가기' 단추: 둥근 잎색 + 살짝 큰 화살표 */
+.gcard .go { width: 58px; height: 58px; }
+.gcard .go svg { width: 28px; height: 28px; }
