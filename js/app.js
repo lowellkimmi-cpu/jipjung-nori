@@ -981,7 +981,22 @@
       h("b", { text: T("about.title") }), h("br"),
       T("about.free"), h("br"),
       CFG.CONTACT ? h("span", { id: "contactLine", text: T("about.contact", { contact: CFG.CONTACT }) }) : null, CFG.CONTACT ? h("br") : null,
-      T("about.oss"));
+      T("about.oss"),
+      feedbackRow());
+  }
+  /* '의견 보내기' (CONFIG.FEEDBACK_URL 이 https 주소일 때만). 주소에 아이 정보·기록을 붙이지 않고, 누를 때만 새 창 */
+  function feedbackUrl() {
+    const raw = String(CFG.FEEDBACK_URL || "").trim();
+    if (!raw || /[\s"'<>]/.test(raw)) return "";
+    try { const u = new URL(raw); return u.protocol === "https:" && u.hostname ? u.href : ""; } catch (e) { return ""; }
+  }
+  function feedbackRow() {
+    const url = feedbackUrl();
+    if (!url) return null;
+    return h("div", { id: "feedbackRow" },
+      h("a", { class: "pv-link", id: "feedbackLink", href: url, target: "_blank", rel: "noopener noreferrer", referrerpolicy: "no-referrer" }, T("about.feedback")),
+      h("br"),
+      h("small", { id: "feedbackNote", text: T("about.feedback.sub") }));
   }
   /* 이 기기 설정: 그림 질감 줄이기 (느린 기기용, 아이 모두 공통) */
   function deviceCard() {

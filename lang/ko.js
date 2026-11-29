@@ -301,6 +301,8 @@ window.JN_LANGS.ko = {
   "about.title": "이 앱은",
   "about.free": "개인이 만든 무료 비영리 앱이에요.",
   "about.contact": "연락처: {contact}",
+  "about.feedback": "의견 보내기",
+  "about.feedback.sub": "누르면 바깥 설문 페이지가 새 창으로 열려요. 앱은 아이 정보와 기록을 함께 보내지 않아요. 설문에는 아이 이름·나이·사진을 적지 말아 주세요.",
   "about.oss": "사용한 공개 소프트웨어: rough.js, perfect-freehand (MIT 라이선스, vendor 폴더 LICENSE 참고)",
   "device.title": "이 기기",
   "unlock.title": "해제 코드",
