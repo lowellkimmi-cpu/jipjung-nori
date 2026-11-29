@@ -815,6 +815,7 @@
     const s = data.settings;
 
     body.appendChild(todayCard(kid, data, save));
+    body.appendChild(collectCard(kid, data));
     const cols = h("div", { class: "set-cols" });
     body.appendChild(cols);
     cols.appendChild(h("section", { class: "setcard jn-card" }, h("h2", null, h("i", { svg: Art.icon("설정") }), T("parent.way.title", { name: U.withI(kid.nick) })),
@@ -867,6 +868,30 @@
         (v) => { s.dailyLimit = Number(v); save(); }, "set-daylimit"),
       toggleRow(T("today.eye"), T("today.eye.sub", { rounds: CFG.EYE_REST_ROUNDS, minutes: CFG.EYE_REST_MINUTES, name: OWL, sec: CFG.EYE_REST_SECONDS }),
         s.eyeRest !== false, (v) => { s.eyeRest = v; save(); }, "set-eyerest"));
+  }
+  /* 보호자 요약 '모은 것 한눈에': 놀이마다 아이가 끝까지 해 본 판만큼 모인 것(n / 최대)을 작은 칸으로 모아 보여 줘요.
+     읽기만 해요(단추·지우기 없음 — 비우기는 아래 놀이별 설정에서). 이 기기 안 저장값만 쓰고, 점수·순위·다른 아이와 비교는 없어요 */
+  function collectCard(kid, data) {
+    const grid = h("div", { class: "collect-grid", id: "collectGrid", role: "list" });
+    for (const gid of JN.GAME_ORDER) {
+      const def = JN.GAMES[gid];
+      if (!def || !def.memReset) continue;
+      const m = def.memReset, st = data.state && data.state[gid];
+      const n = Math.max(0, Math.min(m.max, (st && st.mem && st.mem[m.key]) | 0));
+      const full = JN.t(m.nowKey || "g.dalrong.reset.now", { n: n, max: m.max });
+      const what = full.replace(/^지금\s*/, "").replace(/\s*:.*$/, "") || full;
+      const area = areaOf(def.area);
+      const pct = Math.round((n / m.max) * 100);
+      grid.appendChild(h("div", { class: "collect-tile" + (n >= m.max ? " full" : ""), role: "listitem", "data-collect": gid,
+        "aria-label": T("collect.aria", { game: def.name, what: what, n: n, max: m.max }) },
+        h("span", { class: "gi", style: "background:" + area.tint, svg: JN.Assets.gameIcon(gid), "aria-hidden": "true" }),
+        h("span", { class: "ct-txt", "aria-hidden": "true" },
+          h("b", { text: def.name }),
+          h("small", null, what + " ", h("span", { class: "ct-n", text: n + " / " + m.max })),
+          h("span", { class: "ct-bar" }, h("i", { style: "width:" + pct + "%" })))));
+    }
+    return h("section", { class: "setcard jn-card", id: "collectCard" }, h("h2", null, h("i", { svg: Art.icon("별") }), T("collect.title", { name: U.withI(kid.nick) })),
+      h("p", { class: "care", text: T("collect.note") }), grid);
   }
   function gameBox(kid, data, gid, save) {
     const def = JN.GAMES[gid], area = areaOf(def.area), gs = gameSet(data, gid);

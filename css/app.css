@@ -439,6 +439,17 @@ table.log td.nw { white-space: nowrap; }
 .today-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 6px 0 8px; }
 .today-grid > div { padding: 10px 8px; text-align: center; font-size: 14px; color: var(--c-ink-soft); background: var(--c-surface-2); border-radius: var(--r-s); }
 .today-grid b { display: block; font-size: 24px; color: var(--c-ink); font-variant-numeric: tabular-nums; }
+/* 보호자 '모은 것 한눈에' (읽기 전용) */
+.collect-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 6px 0 4px; }
+.collect-tile { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; background: var(--c-surface-2); border-radius: var(--r-s); }
+.collect-tile .gi { width: 44px; height: 44px; display: grid; place-items: center; flex: none; clip-path: var(--cut-round); }
+.collect-tile .gi svg, .collect-tile .gi img { width: 36px; height: 36px; }
+.collect-tile .ct-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.collect-tile b { font-size: 15px; line-height: 1.3; color: var(--c-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.collect-tile small { font-size: 13px; line-height: 1.3; color: var(--c-ink-soft); word-break: keep-all; }
+.collect-tile .ct-n { font-weight: var(--fw-bold); color: var(--c-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.collect-tile .ct-bar { display: block; height: 6px; border-radius: 3px; background: var(--c-bg); overflow: hidden; }
+.collect-tile .ct-bar i { display: block; height: 100%; border-radius: 3px; background: var(--c-primary); }
 .safety-note b { color: var(--c-terracotta-deep); }
 
 /* ---------- 작은 화면(폰 360px 안팎) · 큰 글자 · 키보드 (2026-11-28 작은 화면·접근성 점검) ---------- */
