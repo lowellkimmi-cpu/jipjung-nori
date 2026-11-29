@@ -7,7 +7,10 @@
    - 틀려도 벌 없음: 그 카드만 잠깐 흐려지고 "다시 찾아 봐요". 힌트(보호자 설정)와 "다시 읽어 줘요" 단추.
    - 이야기는 무섭거나 슬퍼도 끝에는 꼭 안심이 되게 끝나요.
    - 화면 문구(낱말·이야기 포함)는 lang/ko.js 의 g.emotion.* 에 있어요. 아래 TXT 는 그 문구를 꺼내 쓰는 표예요.
-   - 소리는 JN.speak (기기 안 음성만). 마이크·카메라·바깥 요청 없음. 아이 이름·사진 등 개인정보 없음(이야기 속 이름은 지어낸 이름). */
+   - 소리는 JN.speak (기기 안 음성만). 마이크·카메라·바깥 요청 없음. 아이 이름·사진 등 개인정보 없음(이야기 속 이름은 지어낸 이름).
+   - 쿠키 쟁반(수집, 보충 기획 3-2, 2026-11-29): 한 판(문제 5개)을 끝까지 하면 쟁반에 쿠키가 정해진 순서대로 하나씩 놓여요(무작위 아님, 12개).
+     잘못 누른 횟수와 상관없이 1개(벌 없음). 12개가 다 놓이면 '완성 카드'로 끝이고 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '쿠키 쟁반 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.cookies, 바깥으로 보내지 않아요). 점수·순위 없음. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, shuffle = U.shuffle, pick = U.pick, L = JN.t;   // L: 화면 글자는 lang/ko.js 에서
@@ -62,6 +65,34 @@
     { id: "e6", name: L("g.emotion.e6"), mode: "story", n: 5, pool: ALL, count: 5 },
   ];
   const T = { okMs: 900, missMs: 1200 };
+
+  /* 쿠키 쟁반 12개 (정해진 순서): 무늬 4가지 × 반죽 색 3가지. 색만으로 구별하지 않게 무늬도 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연·액자·보따리·열쇠·말풍선·조개·책장·카드첩…)과 겹치지 않게 '쿠키'예요. 표정은 놀이 문제와 헷갈리지 않게 얼굴·글자 없음 */
+  const CK_MAX = 12;
+  const CK_COLORS = ["#E9C27E", "#C99466", "#F2D9A6"];
+  const CK_DOT = "#7A5A44";
+  function cookieBody(i) {
+    const INK = Art.INK || "#4A3F37", W = (Art.COLORS && Art.COLORS.white) || "#FFFDF7";
+    const c = CK_COLORS[Math.floor(i / 4) % 3], pat = i % 4;
+    let b = `<path d="M30 7 C43 6 54 17 53 31 C52 44 42 53 29 53 C16 52 6 42 7 29 C8 16 18 7 30 7 Z" fill="${c}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    if (pat === 1) b += `<circle cx="22" cy="21" r="3.2" fill="${CK_DOT}"/><circle cx="37" cy="18" r="2.8" fill="${CK_DOT}"/><circle cx="40" cy="33" r="3.2" fill="${CK_DOT}"/><circle cx="25" cy="38" r="2.8" fill="${CK_DOT}"/><circle cx="31" cy="28" r="2.4" fill="${CK_DOT}"/>`;   // 초코 칩
+    else if (pat === 2) b += `<path d="M18 22 H42 M16 31 H44 M18 40 H42 M22 15 V45 M30 13 V47 M38 15 V45" stroke="${CK_DOT}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;   // 격자
+    else if (pat === 3) b += `<path d="M30 17 L33 26 L42 26 L35 32 L38 41 L30 35 L22 41 L25 32 L18 26 L27 26 Z" fill="${W}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;   // 별 설탕
+    return b;
+  }
+  const cookieSvg = (i) => `<svg viewBox="0 0 60 60" aria-hidden="true">${cookieBody(i)}</svg>`;
+  /* 쿠키 쟁반 그림 (가로 260 × 세로 200): 4칸 × 3줄 정해진 자리 */
+  function traySvg() {
+    const C = Art.COLORS || {}, INK = Art.INK || "#4A3F37";
+    let b = `<rect x="4" y="4" width="252" height="192" rx="16" fill="${C.sky || "#82ADD3"}" stroke="${INK}" stroke-width="2.4"/>`;
+    b += `<rect x="12" y="12" width="236" height="176" rx="10" fill="${C.paper || "#FDF6E6"}" stroke="${INK}" stroke-width="1.6"/>`;
+    for (let i = 0; i < CK_MAX; i++) {
+      const col = i % 4, row = Math.floor(i / 4), x = 18 + col * 58, y = 16 + row * 58;
+      b += `<g transform="translate(${x} ${y}) scale(.8)">${cookieBody(i)}</g>`;
+    }
+    return `<svg viewBox="0 0 260 200" aria-hidden="true">${b}</svg>`;
+  }
+  const CK_ICON = `<svg viewBox="0 0 60 60" aria-hidden="true"><path class="ck-o" d="M30 7 C43 6 54 17 53 31 C52 44 42 53 29 53 C16 52 6 42 7 29 C8 16 18 7 30 7 Z"/><circle class="ck-d" cx="22" cy="22" r="3.4"/><circle class="ck-d" cx="38" cy="21" r="3"/><circle class="ck-d" cx="36" cy="37" r="3.4"/><circle class="ck-d" cx="23" cy="38" r="3"/></svg>`;
 
   /* ---------- 표정 그림 (손그림풍, 코드로 직접) ---------- */
   const FILL = { joy: "#EFC25E", sad: "#B9CCDA", angry: "#E8A084", scared: "#CDBFD0", surprised: "#F1D57F" };
@@ -123,16 +154,25 @@
     extraSettings: [{ key: "wordSound", type: "select", label: L("g.word.x.sound"), sub: L("g.sentence.x.sound.sub"),
       def: "tap", options: [["tap", L("g.word.x.sound.tap")], ["off", L("common.off")]], shareWith: ["낱말그림", "문장만들기"] }],
     parentNote: TXT.parentNote,
+    /* 보호자 설정의 '쿠키 쟁반 비우기': 지우는 것은 이 아이의 쿠키 수(mem.cookies)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "cookies", max: CK_MAX, label: L("g.emotion.reset.label"), sub: L("g.emotion.reset.sub"), button: L("g.emotion.reset.btn"), confirm: L("g.emotion.reset.confirm"), done: L("g.emotion.reset.done"), nowKey: "g.emotion.reset.now" },
     chart: { key: "time", label: L("common.time"), unit: L("common.unit.sec") },
     describe: (e) => L("g.emotion.describe", { q: e.questions || 5, time: U.fmtTime(e.time), n: e.mistakes || 0 }) + (e.hints ? L("g.number.describe.hint", { n: e.hints }) : ""),
     intro: (st) => st.mode === "w2f" ? TXT.introW2F : st.mode === "f2w" ? TXT.introF2W : TXT.introStory,
     mount(ctx) {
-      const st = ctx.stage, set = ctx.settings, mode = set.hintMode, board = ctx.board;
+      const st = ctx.stage, set = ctx.settings, mode = set.hintMode, board = ctx.board, mem = ctx.mem;
       board.classList.add("sn-board", "em-board");
       const top = h("div", { class: "em-top", id: "emTop" });
       const area = h("div", { class: "sn-area em-area", id: "emArea" });
       board.append(top, area);
-      const prog = h("span", { class: "qprog" }); ctx.status(prog);
+      const prog = h("span", { class: "qprog" });
+      /* 쿠키 쟁반 (상태 칸): 쿠키 그림 + n/12 */
+      const ckNow = () => Math.max(0, Math.min(CK_MAX, mem.cookies | 0));
+      const ckTxt = h("span", { class: "em-ckn" }), ckIcon = h("i", { class: "ck-i", "aria-hidden": "true", svg: CK_ICON });
+      const ckChip = h("span", { class: "em-ck" }, ckIcon, ckTxt);
+      const paintCK = () => { ckTxt.textContent = ckNow() + "/" + CK_MAX; ckChip.setAttribute("aria-label", L("g.emotion.ck.aria", { n: ckNow(), max: CK_MAX })); };
+      paintCK(); ctx.status(h("span", { class: "em-stat" }, prog, ckChip));
+      let ckGot = 0, completed = false, doneCard = null, ended = false;
       const qs = makeQuestions(st);
       let qi = -1, q = null, step = "face", busy = true, mistakes = 0, hints = 0, heard = 0, hinted = 0, phase = "wait", alive = true, answerK = -1;
       const canSpeak = () => !!set.sound && set.wordSound !== "off" && JN.speakAvailable();
@@ -224,11 +264,34 @@
         if (st.mode === "f2w") step = "word";
         paintCards();
       }
+      function addCookie() {   // 쟁반에 쿠키 하나 (12개가 다 놓였으면 그대로)
+        const n = ckNow();
+        if (n >= CK_MAX) return false;
+        mem.cookies = n + 1; ctx.saveMem(); ckGot++; if (n + 1 >= CK_MAX) completed = true;
+        paintCK(); ckIcon.innerHTML = cookieSvg(n); ckIcon.classList.add("pop");
+        ctx.later(() => { ckIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
       function end() {
-        busy = true; phase = "end"; nudge.stop();
+        if (ended) return;
+        ended = true; busy = true; phase = "end"; nudge.stop();
         const time = ctx.timer.stop();
-        ctx.finish({ cleared: mistakes <= 3, time, mistakes, hints, metrics: { questions: qs.length, heard },
-          title: TXT.title, line: L("g.emotion.line", { n: qs.length }) });
+        const grew = addCookie(), n = ckNow();
+        const ckLine = L(completed ? "g.emotion.ck.line.full" : grew ? "g.emotion.ck.line.got" : "g.emotion.ck.line.again", { n, max: CK_MAX });
+        const fin = () => ctx.finish({ cleared: mistakes <= 3, time, mistakes, hints, metrics: { questions: qs.length, heard },
+          title: TXT.title, line: L("g.emotion.line", { n: qs.length }) + " · " + ckLine });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      /* 쿠키 쟁반 완성 카드: 쿠키 12개가 정해진 자리에 놓인 쟁반 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(nextFn) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "emDoneOk" }, L("g.emotion.done.ok"));
+        doneCard = h("div", { class: "dw-done em-done", id: "emDone", role: "group", "aria-label": L("g.emotion.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: L("g.emotion.done.title") }), h("div", { class: "em-donetray", "aria-hidden": "true", svg: traySvg() }), h("p", { text: L("g.emotion.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; nextFn(); } });
+        ctx.say(L("g.emotion.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => {
         if (busy || !q || phase !== "pick") return;
@@ -244,7 +307,7 @@
         destroy() { alive = false; busy = true; nudge.stop(); unVoices(); JN.speakStop(); },
         test: {
           state: () => ({ mode: st.mode, qi, n: qs.length, busy, phase, step, answer: busy || !q ? -1 : answerK, ans: q ? q.ans : "", mistakes,
-            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
+            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), cookies: ckNow(), ckGot, completed, card: !!(doneCard && doneCard.isConnected) }),
           make: (i) => makeQuestions(STAGES[i]).map((x) => ({ ans: x.ans, cands: x.cands.slice(), wordCands: x.wordCands.slice(), story: x.story ? x.story.text : "" })),
           faceSvg: faceArt,
           stories: () => STORIES.map((s) => ({ k: s.k, text: s.text })),

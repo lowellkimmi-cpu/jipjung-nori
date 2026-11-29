@@ -1112,6 +1112,20 @@
 @media (prefers-reduced-motion: reduce) { .wd-bb .bb-i { transition: none; } }
 .wd-done h2 { word-break: keep-all; }
 @media (max-height: 700px) { .wd-doneboard { max-width: 230px; } }
+/* 누가 뭐 해요? — 조개 상자 · 감정 표정 — 쿠키 쟁반 (수집, 2026-11-29) */
+.sn-stat, .em-stat { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sn-sh, .em-ck { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.sn-sh .sh-i, .em-ck .ck-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
+.sn-sh .sh-i.pop, .em-ck .ck-i.pop { transform: scale(1.18); }
+.sn-sh .sh-i svg, .em-ck .ck-i svg { width: 100%; height: 100%; display: block; }
+.sn-sh .sh-o, .em-ck .ck-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
+.sn-sh .sh-l { fill: none; stroke: var(--c-pencil); stroke-width: 2; stroke-linecap: round; }
+.em-ck .ck-d { fill: var(--c-pencil); }
+.sn-donebox, .em-donetray { width: 100%; max-width: 360px; }
+.sn-donebox svg, .em-donetray svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) { .sn-sh .sh-i, .em-ck .ck-i { transition: none; } }
+.sn-done h2, .em-done h2 { word-break: keep-all; }
+@media (max-height: 700px) { .sn-donebox, .em-donetray { max-width: 230px; } }
 /* 숫자 찾기: 숫자 기차 (수집, 2026-11-29) */
 .nt-train { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .nt-train .nt-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }

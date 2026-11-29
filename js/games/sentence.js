@@ -3,7 +3,10 @@
    다 만들면 말풍선에 문장이 나오고, 아이나 어른이 "말했어요"(또는 작은 "다음")를 눌러요. 말소리는 듣지도 가리지도 않아요.
    - 지금 칸에 맞지 않는 카드를 누르면 그 카드만 잠깐 흐려지고 "다른 카드를 찾아 봐요" (빨간 X·흔들기 없음)
    - 7단계는 거꾸로: 글자 문장(+소리)을 보고 그림 줄 3개 중 고르기. 8단계는 정답 없이 마음대로.
-   - 낱말 그림은 core.js 의 JN.WORDS / JN.wordArt, 조사는 JN.josa, 소리는 JN.speak (기기 안 음성만). */
+   - 낱말 그림은 core.js 의 JN.WORDS / JN.wordArt, 조사는 JN.josa, 소리는 JN.speak (기기 안 음성만).
+   - 조개 상자(수집, 보충 기획 3-2, 2026-11-29): 한 판(문장 5개)을 끝까지 하면 상자에 조개껍데기가 정해진 순서대로 하나씩 들어가요(무작위 아님, 12개).
+     잘못 누른 횟수와 상관없이 1개(벌 없음, 8단계 '마음대로'·'다음'만 눌러도). 12개가 다 모이면 '완성 카드'로 끝이고 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '조개 상자 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.shells, 바깥으로 보내지 않아요). 점수·순위 없음. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, shuffle = U.shuffle, pick = U.pick, josa = U.josa, TX = JN.t;   // TX: 화면 글자는 lang/ko.js 에서 (T 는 아래 시간 표)
@@ -29,6 +32,34 @@
     verb: (v) => Art.action(v, { label: v }),
     state: (s) => Art.face(STATES.find((x) => x.w === s).face, { label: s }),
   };
+  /* 조개 상자 12개 (정해진 순서): 무늬 4가지 × 색 3가지. 색만으로 구별하지 않게 무늬도 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연·액자·보따리·열쇠·말풍선·책장·카드첩…)과 겹치지 않게 '조개껍데기'예요. 얼굴·글자 없음 */
+  const C = Art.COLORS, INK = Art.INK || "#4A3F37", WH = C.white || "#FFFDF7";
+  const SH_MAX = 12;
+  const SH_COLORS = [C.pink || "#EF9D8D", C.honey || "#F0AE45", C.sky || "#82ADD3"];
+  const SH_PATH = "M30 50 Q14 49 8 34 Q4 20 14 12 Q22 6 30 6 Q38 6 46 12 Q56 20 52 34 Q46 49 30 50 Z";
+  const SH_HINGE = "M23 48 H37 L35 55 H25 Z";
+  function shellBody(i) {
+    const c = SH_COLORS[Math.floor(i / 4) % 3], pat = i % 4;
+    let b = `<path d="${SH_HINGE}" fill="${c}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    b += `<path d="${SH_PATH}" fill="${c}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    if (pat === 1) b += `<path d="M30 47 L30 10 M30 47 L19 13 M30 47 L41 13 M30 47 L11 24 M30 47 L49 24" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;   // 골
+    else if (pat === 2) b += `<circle cx="22" cy="22" r="3" fill="${WH}"/><circle cx="38" cy="22" r="3" fill="${WH}"/><circle cx="30" cy="32" r="3" fill="${WH}"/><circle cx="20" cy="36" r="2.4" fill="${WH}"/><circle cx="40" cy="36" r="2.4" fill="${WH}"/>`;   // 점
+    else if (pat === 3) b += `<path d="M10 28 Q30 18 50 28 M13 38 Q30 30 47 38" stroke="${WH}" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;   // 띠
+    return b;
+  }
+  const shellSvg = (i) => `<svg viewBox="0 0 60 60" aria-hidden="true">${shellBody(i)}</svg>`;
+  /* 조개 상자 그림 (가로 260 × 세로 200): 모래 깔린 상자, 4칸 × 3줄 정해진 자리 */
+  function boxSvg() {
+    let b = `<rect x="4" y="4" width="252" height="192" rx="12" fill="${C.brown || "#A3734F"}" stroke="${INK}" stroke-width="2.4"/>`;
+    b += `<rect x="12" y="12" width="236" height="176" rx="8" fill="${C.sand || "#DDBE8E"}" stroke="${INK}" stroke-width="1.6"/>`;
+    for (let i = 0; i < SH_MAX; i++) {
+      const col = i % 4, row = Math.floor(i / 4), x = 18 + col * 58, y = 16 + row * 58;
+      b += `<g transform="translate(${x} ${y}) scale(.8)">${shellBody(i)}</g>`;
+    }
+    return `<svg viewBox="0 0 260 200" aria-hidden="true">${b}</svg>`;
+  }
+  const SH_ICON = `<svg viewBox="0 0 60 60" aria-hidden="true"><path class="sh-o" d="${SH_HINGE}"/><path class="sh-o" d="${SH_PATH}"/><path class="sh-l" d="M30 46 L30 12 M30 46 L19 15 M30 46 L41 15"/></svg>`;
   const wordsOf = (cats) => JN.WORDS.filter((x) => cats.includes(x.cat)).map((x) => x.w);
   /* 후보 카드: 정답 + 다른 것 (n-1개) */
   const cands = (answer, pool, n) => shuffle([answer].concat(shuffle(pool.filter((x) => x !== answer)).slice(0, n - 1)));
@@ -94,17 +125,26 @@
     extraSettings: [{ key: "wordSound", type: "select", label: TX("g.word.x.sound"), sub: TX("g.sentence.x.sound.sub"),
       def: "tap", options: [["tap", TX("g.word.x.sound.tap")], ["off", TX("common.off")]], shareWith: ["낱말그림", "감정표정"] }],
     parentNote: TX("g.sentence.parentNote"),
+    /* 보호자 설정의 '조개 상자 비우기': 지우는 것은 이 아이의 조개 수(mem.shells)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "shells", max: SH_MAX, label: TX("g.sentence.reset.label"), sub: TX("g.sentence.reset.sub"), button: TX("g.sentence.reset.btn"), confirm: TX("g.sentence.reset.confirm"), done: TX("g.sentence.reset.done"), nowKey: "g.sentence.reset.now" },
     chart: { key: "time", label: TX("common.time"), unit: TX("common.unit.sec") },
     describe: (e) => TX("g.sentence.describe", { n: e.sentences || PER_GAME, time: U.fmtTime(e.time) }) + (e.stageNo === 8 ? TX("g.sentence.describe.free") : TX("g.sentence.describe.miss", { n: e.mistakes || 0 })) + (e.hints ? TX("g.number.describe.hint", { n: e.hints }) : ""),
     intro: (st) => st.type === "read" ? TX("g.sentence.intro.read") : st.type === "free" ? TX("g.sentence.free") : TX("g.sentence.intro.make"),
     mount(ctx) {
-      const st = ctx.stage, set = ctx.settings, mode = set.hintMode, board = ctx.board;
+      const st = ctx.stage, set = ctx.settings, mode = set.hintMode, board = ctx.board, mem = ctx.mem;
       board.classList.add("sn-board");
       const picsEl = h("div", { class: "sn-pics", id: "snPics" });
       const slotsEl = h("div", { class: "sn-slots", id: "snSlots" });
       const area = h("div", { class: "sn-area", id: "snArea" });
       board.append(picsEl, slotsEl, area);
-      const prog = h("span", { class: "qprog" }); ctx.status(prog);
+      const prog = h("span", { class: "qprog" });
+      /* 조개 상자 (상태 칸): 조개 그림 + n/12 */
+      const shNow = () => Math.max(0, Math.min(SH_MAX, mem.shells | 0));
+      const shTxt = h("span", { class: "sn-shn" }), shIcon = h("i", { class: "sh-i", "aria-hidden": "true", svg: SH_ICON });
+      const shChip = h("span", { class: "sn-sh" }, shIcon, shTxt);
+      const paintSH = () => { shTxt.textContent = shNow() + "/" + SH_MAX; shChip.setAttribute("aria-label", TX("g.sentence.sh.aria", { n: shNow(), max: SH_MAX })); };
+      paintSH(); ctx.status(h("span", { class: "sn-stat" }, prog, shChip));
+      let shGot = 0, completed = false, doneCard = null, ended = false;
       let qi = -1, S = null, si = 0, picks = [], busy = true, mistakes = 0, hints = 0, said = 0, heard = 0, hinted = 0, read = null, phase = "wait", alive = true;
       /* 첫 판 손짓 도우미: 고를 때는 맞는 카드(마음대로 단계는 첫 카드)·맞는 그림 줄, 다 만들면 '말했어요' 단추를 가리켜요 */
       const nudge = U.nudge(ctx, () => {
@@ -270,11 +310,34 @@
         paintPics(S.pics, picsEl);
         nextSlot();
       }
+      function addShell() {   // 상자에 조개 하나 (12개가 다 모였으면 그대로)
+        const n = shNow();
+        if (n >= SH_MAX) return false;
+        mem.shells = n + 1; ctx.saveMem(); shGot++; if (n + 1 >= SH_MAX) completed = true;
+        paintSH(); shIcon.innerHTML = shellSvg(n); shIcon.classList.add("pop");
+        ctx.later(() => { shIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
       function end() {
-        busy = true; phase = "end"; nudge.stop();
+        if (ended) return;
+        ended = true; busy = true; phase = "end"; nudge.stop();
         const time = ctx.timer.stop();
-        ctx.finish({ cleared: st.type === "free" ? true : mistakes <= 2, time, mistakes, hints, metrics: { said, heard, sentences: PER_GAME },
-          title: TX("g.sentence.title"), line: TX("g.word.line.say", { n: said }) });
+        const grew = addShell(), n = shNow();
+        const shLine = TX(completed ? "g.sentence.sh.line.full" : grew ? "g.sentence.sh.line.got" : "g.sentence.sh.line.again", { n, max: SH_MAX });
+        const fin = () => ctx.finish({ cleared: st.type === "free" ? true : mistakes <= 2, time, mistakes, hints, metrics: { said, heard, sentences: PER_GAME },
+          title: TX("g.sentence.title"), line: TX("g.word.line.say", { n: said }) + " · " + shLine });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      /* 조개 상자 완성 카드: 조개 12개가 정해진 자리에 든 상자 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(nextFn) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "snDoneOk" }, TX("g.sentence.done.ok"));
+        doneCard = h("div", { class: "dw-done sn-done", id: "snDone", role: "group", "aria-label": TX("g.sentence.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: TX("g.sentence.done.title") }), h("div", { class: "sn-donebox", "aria-hidden": "true", svg: boxSvg() }), h("p", { text: TX("g.sentence.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; nextFn(); } });
+        ctx.say(TX("g.sentence.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button" && st.type !== "free", () => {
         if (busy || !S || phase !== "pick") return;
@@ -297,7 +360,7 @@
         test: {
           state: () => ({ type: st.type, qi, n: PER_GAME, busy, phase, si, mistakes, nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(),
             answer: !S || busy ? -1 : st.type === "read" ? (read ? read.answer : -1) : S.slots[si] ? (S.slots[si].free ? 0 : S.slots[si].cards.indexOf(S.slots[si].answer)) : -1,
-            text: S ? sentenceText(S, st.type === "free" ? picks : null) : "" }),
+            text: S ? sentenceText(S, st.type === "free" ? picks : null) : "", shells: shNow(), shGot, completed, card: !!(doneCard && doneCard.isConnected) }),
           make: (i) => { const s = makeSentence(STAGES[i]); return { text: sentenceText(s), slots: s.slots.map((x) => ({ cards: x.cards.slice(), answer: x.answer })) }; },
         },
       };
