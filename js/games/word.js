@@ -2,7 +2,10 @@
    1~2단계: 그림 친구를 보고 입으로 이름을 말한 뒤 "말했어요"(또는 작은 "다음")를 눌러요. 말소리는 듣지도 가리지도 않아요.
    3~8단계: 소리(기기 안 음성)나 글자로 알려 준 그림을 손가락으로 찾아요. 누르는 것만 맞고 틀림을 봐요.
    - 마이크·카메라·녹음 없음. 바깥 요청 없음. 낱말 소리는 JN.speak (기기 안 한국어 음성만) — 없으면 소리 단추를 숨겨요.
-   - 다른 그림을 누르면 그 칸만 잠깐 흐려지고 "다시 찾아 봐요" 쪽지 (빨간 X·흔들기 없음). */
+   - 다른 그림을 누르면 그 칸만 잠깐 흐려지고 "다시 찾아 봐요" 쪽지 (빨간 X·흔들기 없음).
+   - 말풍선 게시판(수집, 보충 기획 3-2, 2026-11-29): 한 판을 끝까지 하면(1~2단계 '말했어요'·'다음' 단계도) 게시판에 말풍선이 정해진 순서대로 하나씩 붙어요(무작위 아님, 12개).
+     잘못 누른 횟수와 상관없이 1개(벌 없음). 12개가 다 붙으면 '완성 카드'로 끝이고 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '게시판 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.bubbles, 바깥으로 보내지 않아요). 점수·순위 없음. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, shuffle = U.shuffle, pick = U.pick, TX = JN.t;   // TX: 화면 글자는 lang/ko.js 에서 (T 는 아래 시간 표)
@@ -21,6 +24,32 @@
   const SOUND_OTHERS = ["사과", "수박", "포도", "토끼", "튤립", "딸기", "오리", "코끼리", "나비", "무당벌레", "해바라기"];
   const T = { okMs: 1100, missMs: 1200 };
   const W = () => JN.WORDS;
+  /* 말풍선 게시판 12개 (정해진 순서): 무늬 4가지 × 색 3가지. 색만으로 구별하지 않게 무늬도 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연·액자·보따리·열쇠·탐정 수첩·책장·카드첩…)과 겹치지 않게 '말풍선'이에요. 얼굴·글자 없음 */
+  const C = Art.COLORS, INK = Art.INK || "#4A3F37", WH = C.white || "#FFFDF7";
+  const BB_MAX = 12;
+  const BB_COLORS = [C.lilac || "#BC93CC", C.honey || "#F0AE45", C.mint || "#7DC0A8"];
+  const BB_PATH = "M18 8 H42 Q54 8 54 20 V30 Q54 42 42 42 H27 L15 53 L18 42 Q6 42 6 30 V20 Q6 8 18 8 Z";
+  function bubbleBody(i) {
+    const c = BB_COLORS[Math.floor(i / 4) % 3], pat = i % 4;
+    let b = `<path d="${BB_PATH}" fill="${c}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    if (pat === 1) b += `<path d="M15 19 H45 M15 25 H45 M15 31 H35" stroke="${WH}" stroke-width="2.8" stroke-linecap="round"/>`;   // 줄
+    else if (pat === 2) b += `<circle cx="20" cy="25" r="3.2" fill="${WH}"/><circle cx="30" cy="25" r="3.2" fill="${WH}"/><circle cx="40" cy="25" r="3.2" fill="${WH}"/>`;   // 점 셋
+    else if (pat === 3) b += `<path d="M30 33 C22 27 20 22 23 19 C26 16 29 18 30 21 C31 18 34 16 37 19 C40 22 38 27 30 33 Z" fill="${WH}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;   // 하트
+    return b;
+  }
+  const bubbleSvg = (i) => `<svg viewBox="0 0 60 60" aria-hidden="true">${bubbleBody(i)}</svg>`;
+  /* 게시판 그림 (가로 260 × 세로 200): 4칸 × 3줄, 정해진 자리에 압정으로 붙여요 */
+  function boardSvg() {
+    let b = `<rect x="4" y="4" width="252" height="192" rx="12" fill="${C.sand || "#DDBE8E"}" stroke="${INK}" stroke-width="2.4"/>`;
+    b += `<rect x="10" y="10" width="240" height="180" rx="8" fill="${C.paper || "#FDF6E6"}" stroke="${INK}" stroke-width="1.6"/>`;
+    for (let i = 0; i < BB_MAX; i++) {
+      const col = i % 4, row = Math.floor(i / 4), x = 16 + col * 59, y = 14 + row * 60;
+      b += `<g transform="translate(${x} ${y}) scale(.8)">${bubbleBody(i)}<circle cx="30" cy="9" r="4" fill="${C.red || "#C65D48"}" stroke="${INK}" stroke-width="1.6"/></g>`;
+    }
+    return `<svg viewBox="0 0 260 200" aria-hidden="true">${b}</svg>`;
+  }
+  const BB_ICON = `<svg viewBox="0 0 60 60" aria-hidden="true"><path class="bb-o" d="${BB_PATH}"/></svg>`;
 
   function makeQuestions(st) {
     const qs = [];
@@ -69,19 +98,28 @@
     extraSettings: [{ key: "wordSound", type: "select", label: TX("g.word.x.sound"), sub: TX("g.word.x.sound.sub"),
       def: "tap", options: [["tap", TX("g.word.x.sound.tap")], ["off", TX("common.off")]], shareWith: ["문장만들기", "감정표정"] }],
     parentNote: TX("g.word.parentNote"),
+    /* 보호자 설정의 '게시판 비우기': 지우는 것은 이 아이의 말풍선 수(mem.bubbles)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "bubbles", max: BB_MAX, label: TX("g.word.reset.label"), sub: TX("g.word.reset.sub"), button: TX("g.word.reset.btn"), confirm: TX("g.word.reset.confirm"), done: TX("g.word.reset.done"), nowKey: "g.word.reset.now" },
     chart: { key: "time", label: TX("common.time"), unit: TX("common.unit.sec") },
     describe: (e) => e.said != null && e.stageNo <= 2
       ? TX("g.word.describe.say", { words: e.words || 0, time: U.fmtTime(e.time), n: e.said || 0 })
       : TX("g.word.describe.find", { words: e.words || 0, time: U.fmtTime(e.time), n: e.mistakes || 0 }) + (e.hints ? TX("g.number.describe.hint", { n: e.hints }) : ""),
     intro: (st) => TX("g.word.intro." + (["say", "read", "sound", "order"].includes(st.mode) ? st.mode : "find")),
     mount(ctx) {
-      const st = ctx.stage, set = ctx.settings, mode = set.hintMode, board = ctx.board;
+      const st = ctx.stage, set = ctx.settings, mode = set.hintMode, board = ctx.board, mem = ctx.mem;
       board.classList.add("wd-board");
       const top = h("div", { class: "wd-top" });
       const main = h("div", { class: "wd-main" });
       const foot = h("div", { class: "wd-foot" });
       board.append(top, main, foot);
-      const prog = h("span", { class: "qprog" }); ctx.status(prog);
+      const prog = h("span", { class: "qprog" });
+      /* 말풍선 게시판 (상태 칸): 말풍선 그림 + n/12 */
+      const bbNow = () => Math.max(0, Math.min(BB_MAX, mem.bubbles | 0));
+      const bbTxt = h("span", { class: "wd-bbn" }), bbIcon = h("i", { class: "bb-i", "aria-hidden": "true", svg: BB_ICON });
+      const bbChip = h("span", { class: "wd-bb" }, bbIcon, bbTxt);
+      const paintBB = () => { bbTxt.textContent = bbNow() + "/" + BB_MAX; bbChip.setAttribute("aria-label", TX("g.word.bb.aria", { n: bbNow(), max: BB_MAX })); };
+      paintBB(); ctx.status(h("span", { class: "wd-stat" }, prog, bbChip));
+      let bbGot = 0, completed = false, doneCard = null;
       const qs = makeQuestions(st);
       let qi = -1, q = null, busy = true, said = 0, heard = 0, mistakes = 0, hints = 0, step = 0, found = [], faded = 0, revealed = false, alive = true;
       let unVoices = () => {};
@@ -259,14 +297,38 @@
         if (st.mode === "say") paintSay(); else paintFind();
         busy = false; nudge.arm();
       }
+      function addBubble() {   // 게시판에 말풍선 하나 (12개가 다 붙었으면 그대로)
+        const n = bbNow();
+        if (n >= BB_MAX) return false;
+        mem.bubbles = n + 1; ctx.saveMem(); bbGot++; if (n + 1 >= BB_MAX) completed = true;
+        paintBB(); bbIcon.innerHTML = bubbleSvg(n); bbIcon.classList.add("pop");
+        ctx.later(() => { bbIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      let ended = false;
       function end() {
-        busy = true; nudge.stop();
+        if (ended) return;
+        ended = true; busy = true; nudge.stop();
         const time = ctx.timer.stop(), say = st.mode === "say";
         const limit = st.mode === "sound" ? 3 : 2;
-        ctx.finish({ cleared: say ? true : mistakes <= limit, time, mistakes, hints,
+        const grew = addBubble(), n = bbNow();
+        const bbLine = TX(completed ? "g.word.bb.line.full" : grew ? "g.word.bb.line.got" : "g.word.bb.line.again", { n, max: BB_MAX });
+        const fin = () => ctx.finish({ cleared: say ? true : mistakes <= limit, time, mistakes, hints,
           metrics: { said, heard, words: qs.length },
           title: say ? TX("g.word.title.say") : TX("g.word.title.find"),
-          line: say ? TX("g.word.line.say", { n: said }) : "" });
+          line: say ? TX("g.word.line.say", { n: said }) + " · " + bbLine : bbLine });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      /* 게시판 완성 카드: 말풍선 12개를 정해진 자리에 붙인 게시판 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(next) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "wdDoneOk" }, TX("g.word.done.ok"));
+        doneCard = h("div", { class: "dw-done wd-done", id: "wdDone", role: "group", "aria-label": TX("g.word.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: TX("g.word.done.title") }), h("div", { class: "wd-doneboard", "aria-hidden": "true", svg: boardSvg() }), h("p", { text: TX("g.word.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; next(); } });
+        ctx.say(TX("g.word.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => {
         if (busy || !q) return;
@@ -292,7 +354,7 @@
         destroy() { alive = false; busy = true; nudge.stop(); unVoices(); JN.speakStop(); },
         test: {
           state: () => ({ mode: st.mode, qi, n: qs.length, busy, phase: !q || busy ? "wait" : st.mode === "say" ? "say" : "find", expected: q ? expectedSet() : [], said, heard, mistakes,
-            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
+            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), bubbles: bbNow(), bbGot, completed, card: !!(doneCard && doneCard.isConnected) }),
           questions: () => qs.map((x) => ({ words: x.words.map((w) => w.w), targets: x.targets, base: x.base ? x.base.w : null })),
           promptText: () => (q ? promptText() : ""),
         },
