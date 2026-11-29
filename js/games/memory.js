@@ -142,10 +142,10 @@
         let best = null;
         for (let cols = 2; cols <= Math.min(n, 6); cols++) {
           const rows = Math.ceil(n / cols);
-          const w = Math.min((W - gap * (cols - 1)) / cols, (H - gap * (rows - 1)) / rows / 1.25, 170);
+          const w = Math.min((W - gap * (cols - 1)) / cols, (H - gap * (rows - 1)) / rows / 1.4, 170)   // 카드 뒷면 그림 비율(100:140)과 맞춰요;
           if (!best || w > best.w) best = { cols, w };
         }
-        const w = Math.max(48, Math.floor(best.w)), ht = Math.floor(w * 1.25);
+        const w = Math.max(48, Math.floor(best.w)), ht = Math.floor(w * 1.4);
         grid.style.gridTemplateColumns = "repeat(" + best.cols + ", " + w + "px)";
         cards.forEach((c) => { c.el.style.width = w + "px"; c.el.style.height = ht + "px"; });
       }
