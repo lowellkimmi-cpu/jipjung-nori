@@ -310,6 +310,7 @@ h1, h2, h3, p { margin: 0; }
 .jn-row .lbl { min-width: 0; }
 .jn-row .lbl b { display: block; font-size: 18px; }
 .jn-row .lbl small, .jn-row small { display: block; font-size: 15px; color: var(--c-ink-soft); line-height: 1.35; margin-top: 2px; font-weight: var(--fw-regular); }
+.jn-row .voice-test { white-space: nowrap; flex: none; align-self: flex-start; }   /* (2026-11-29) 보호자 설정 '들어 보기' 단추가 좁은 폰에서 세로로 꺾이지 않게 */
 .jn-row.col { flex-direction: column; align-items: stretch; }
 .jn-row select { font: inherit; font-size: 16px; min-height: 56px; border-radius: var(--r-s); border: 2px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); padding: 0 8px; max-width: 56vw; }
 .tg { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -322,6 +323,7 @@ h1, h2, h3, p { margin: 0; }
 .care { font-size: 15px; color: var(--c-ink-soft); padding: 12px 14px; line-height: 1.55; margin: 6px 0 14px; --paper-bg: var(--c-surface-2); --cut: var(--cut-c); }
 .care b { color: var(--c-ink); }
 .care ul { margin: 4px 0 0; padding-left: 20px; }
+.care a.pv-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; color: var(--c-primary-down); font-weight: var(--fw-bold); }
 .gameset { margin-bottom: 10px; --paper-bg: var(--c-bg); --cut: var(--cut-b); }
 .gameset > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 64px; cursor: pointer; font-weight: var(--fw-bold); font-size: 18px; }
 .gameset > summary::-webkit-details-marker { display: none; }
@@ -455,3 +457,12 @@ table.log td.nw { white-space: nowrap; }
 /* 폰 폭(400px 이하)에서 방 이름이 긴 "그리기 놀이"가 줄임표로 잘리지 않게 두 줄까지 보여 줘요 */
 /* 태블릿 세로(768px 안팎)에서는 방 카드가 4칸이라 좁아서 같은 문제가 있어요 → 900px 이하면 두 줄까지 */
 @media (max-width: 900px) { .roomgrid .jn-room__name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; overflow-wrap: anywhere; } }
+
+/* 해제 코드 칸 (보호자 설정 · 켜졌을 때만) */
+.unlock-input { width: 100%; box-sizing: border-box; min-height: 72px; padding: 10px 12px; font: inherit; font-size: 15px; letter-spacing: .04em;
+  word-break: break-all; border: 2px solid currentColor; border-radius: 12px; background: transparent; color: inherit; resize: vertical; }
+.unlock-item { font-variant-numeric: tabular-nums; }
+
+/* 작은 걸음 점 (큰 단계 안에서 몇 걸음째인지) — 폰에서도 보이게 */
+.jn-stage .jn-dots.stepdots, .frame-top .jn-stage .jn-dots.stepdots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.jn-stage .jn-dots.stepdots i { width: 7px; height: 7px; }

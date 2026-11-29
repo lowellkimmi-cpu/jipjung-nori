@@ -1,4 +1,9 @@
-/* 윙윙 꽃밭 (옛 '윙윙 꽃밭 손님') — 꿀벌이 나타나면 그때 살짝 누르기 */
+/* 윙윙 꽃밭 (옛 '윙윙 꽃밭 손님') — 꿀벌이 나타나면 그때 살짝 누르기
+   - 꿀단지 선반(수집, 보충 기획 3-2, 2026-11-29): 한 판을 끝낼 때마다 선반에 꿀단지가 정해진 순서대로 하나씩 놓여요(무작위 아님, 12개).
+     꿀벌을 몇 마리 만났든 한 판을 끝까지 하면 1개(벌 없음). 12개가 다 모이면 '완성 카드'로 끝이고 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '선반 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요 (바깥으로 보내지 않아요). 점수·순위 없음.
+   - 첫 판 손짓 도우미(2026-11-29): 이 놀이를 처음 하는 아이에게만, 꿀벌이 왔는데 한참 안 누르거나 두 번 놓치면(다른 곤충을 누르거나 꿀벌이 떠나면)
+     손 그림이 지금 있는 꿀벌을 가리켜요. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, T = JN.t;   // T: 화면 글자는 lang/ko.js 에서
@@ -20,15 +25,49 @@
     flowerKinds: ["동글꽃", "튤립", "해바라기"],
   };
   const NOFLIP = { 나비: 1, 무당벌레: 1, 잠자리: 1 };   // 위에서 본 곤충은 뒤집지 않아요
+  /* 꿀단지 12개 (정해진 순서): 단지 모양 4가지 × 뚜껑 색 3가지 + 이름표 번호. 색만으로 구별하지 않게 모양과 번호가 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불 조각·별·양말·기차 칸…)과 겹치지 않게 '선반 위 꿀단지'예요. 얼굴 없음(새 캐릭터 아님) */
+  const K = Art.COLORS || {}, INK = Art.INK || "#4A3F37", WHITE = K.white || "#FFFCF5", HONEY = K.honey || "#E0A54E";
+  const JAR_MAX = 12;
+  const JAR_SHAPES = [   // 몸통 (꿀색) — 뚜껑은 따로
+    `<path d="M14 22 H46 Q54 22 54 36 Q54 54 30 54 Q6 54 6 36 Q6 22 14 22Z"/>`,          // 둥근 항아리
+    `<rect x="14" y="20" width="32" height="34" rx="5"/>`,                                  // 키 큰 병
+    `<rect x="6" y="26" width="48" height="28" rx="9"/>`,                                   // 넓적한 단지
+    `<path d="M18 22 H42 L46 54 H14Z"/><path d="M44 30 Q54 32 52 42 Q50 48 45 47" fill="none" stroke-width="3"/>`];   // 손잡이 단지
+  const LID_Y = [14, 12, 18, 14], LID_W = [36, 36, 52, 28];
+  const LID_COLORS = [K.sky || "#8DA9BF", K.apricot || "#D98B65", K.leaf || "#7F9650"];
+  function jarBody(i) {
+    const k = i % 4, c = LID_COLORS[Math.floor(i / 4) % 3], w = LID_W[k];
+    return `<g fill="${HONEY}" stroke="${INK}" stroke-width="2" stroke-linejoin="round">${JAR_SHAPES[k]}</g>` +
+      `<rect x="${30 - w / 2}" y="${LID_Y[k]}" width="${w}" height="8" rx="3" fill="${c}" stroke="${INK}" stroke-width="2"/>` +
+      `<rect x="21" y="34" width="18" height="13" rx="3" fill="${WHITE}" stroke="${INK}" stroke-width="1.4"/>` +
+      `<text x="30" y="44.5" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="${INK}">${i + 1}</text>`;
+  }
+  const jarSvg = (i) => `<svg viewBox="0 0 60 60" aria-hidden="true">${jarBody(i)}</svg>`;
+  /* 완성 카드 그림: 나무 선반 두 칸에 꿀단지 6개씩, 차례대로 */
+  function shelfSvg() {
+    let b = `<rect x="2" y="2" width="396" height="176" rx="8" fill="${K.paper || "#FBF2DD"}" stroke="${INK}" stroke-width="2"/>`;
+    for (const row of [0, 1]) {
+      const y = 12 + row * 84;
+      for (let k = 0; k < 6; k++) b += `<g class="bj-jar" transform="translate(${20 + k * 62} ${y})">${jarBody(row * 6 + k)}</g>`;
+      b += `<rect x="6" y="${y + 56}" width="388" height="8" rx="2" fill="${K.brown || "#A3734F"}" stroke="${INK}" stroke-width="2"/>`;
+    }
+    return `<svg viewBox="0 0 400 180" aria-hidden="true">${b}</svg>`;
+  }
+  const JAR_ICON = '<svg viewBox="0 0 60 60" aria-hidden="true"><path class="bj-o" d="M14 22 H46 Q54 22 54 36 Q54 54 30 54 Q6 54 6 36 Q6 22 14 22Z"/><rect class="bj-l" x="12" y="14" width="36" height="8" rx="3"/></svg>';
 
   JN.registerGame({
     id: "벌찾기", stages: STAGES,
+    /* 작은 걸음: 벌이 머무는 시간이 걸음마다 조금씩 짧아져요 (마지막 걸음 = 80%) */
+    tune: (lv, f) => Object.assign(lv, { beeStay: Math.round(lv.beeStay * (1 - 0.2 * f)) }),
     hintHelp: { always: T("g.bee.hh.always"), button: T("g.bee.hh.button"), none: T("g.bee.hh.none") },
     extraSettings: [
       { key: "length", type: "select", label: T("g.bee.x.length"), def: 60, options: [[30, T("common.sec", { n: 30 })], [45, T("common.sec", { n: 45 })], [60, T("g.bee.len.60")], [90, T("g.bee.len.90")]] },
       { key: "moveSpeed", type: "select", label: T("g.bee.x.speed"), def: "normal", options: [["slow", T("g.bee.speed.slow")], ["normal", T("g.bee.speed.normal")], ["fast", T("g.bee.speed.fast")]] },
     ],
     parentNote: T("g.bee.parentNote"),
+    /* 보호자 설정의 '선반 비우기': 지우는 것은 이 아이의 꿀단지 수(mem.jars)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "jars", max: JAR_MAX, label: T("g.bee.reset.label"), sub: T("g.bee.reset.sub"), button: T("g.bee.reset.btn"), confirm: T("g.bee.reset.confirm"), done: T("g.bee.reset.done"), nowKey: "g.bee.reset.now" },
     chart: { key: "caught", label: T("g.bee.chart"), unit: T("g.bee.unit") },
     /* 보호자 화면에는 "만난 꿀벌 / 걸린 시간"만 보여요 (평균 반응 시간은 재지도 저장하지도 않아요) */
     describe: (e) => T("g.bee.describe", { n: e.caught || 0, time: U.fmtTime(e.time) }),
@@ -45,8 +84,18 @@
       ctx.timer.hide();
       // 작은 꽃 시계 (지름 32px, 풀잎색이 줄어들어요. 마지막에도 빨갛게 바꾸지 않아요)
       const clock = h("span", { class: "flowerclock", "aria-hidden": "true", svg: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 18 18)"/></svg>' });
-      ctx.status(clock);
       const fg = clock.querySelector(".fg");
+      /* 꿀단지 선반 (상태 칸, 꽃 시계 옆): 꿀단지 그림 + n/12 */
+      const mem = ctx.mem;
+      const jarsNow = () => Math.max(0, Math.min(JAR_MAX, mem.jars | 0));
+      const jTxt = h("span", { class: "bj-n" }), jIcon = h("i", { class: "bj-i", "aria-hidden": "true", svg: JAR_ICON });
+      const shelf = h("span", { class: "bj-shelf" }, jIcon, jTxt);
+      const paintShelf = () => { jTxt.textContent = jarsNow() + "/" + JAR_MAX; shelf.setAttribute("aria-label", T("g.bee.shelf", { n: jarsNow(), max: JAR_MAX })); };
+      paintShelf(); ctx.status(h("span", { class: "bee-status" }, clock, shelf));
+      let jarGot = 0, completed = false, doneCard = null;
+      /* 첫 판 손짓 도우미: 지금 머무는 꿀벌을 가리켜요 (꿀벌이 없으면 조금 뒤에 다시 봐요) */
+      const nudge = U.nudge(ctx, () => { const b = g.bees.filter((x) => x.state === "hover" && x.alpha > 0.5).pop(); return b ? b.el : null; },
+        { idleMs: Math.max(1200, Math.round(lv.beeStay * 0.4)), showMs: 2400 });
 
       const size = () => ({ w: stage.clientWidth, h: stage.clientHeight });
       function sizes() { const s = size(); const vis = Math.max(56, Math.min(s.w, s.h) * 0.14); return { vis, hit: vis + 24 }; }
@@ -119,8 +168,9 @@
           c.bubble = h("div", { class: "bubble-s", text: U.pick(T("g.bee.found")) });
           c.el.appendChild(c.bubble);
           ctx.tone(660, 0.35, 0.06); ctx.tone(880, 0.4, 0.05, 0.12);
-          queueFollow(c);
+          queueFollow(c); nudge.ok();
         } else if (c.state === "fly") {
+          nudge.wrong();
           c.startle = g.t; c.angle += Math.PI * U.rand(0.6, 1.4);   // 살짝 놀라기만 (기록하지 않아요)
         }
       }
@@ -159,7 +209,7 @@
         if (c.state === "hover") {
           c.alpha = U.clamp((t - c.appearAt) / 350, 0, 1); c.scale = 0.8 + 0.2 * c.alpha;
           if (!c.hiddenNear) wander(c, dt); else clampPos(c);
-          if (t - c.appearAt >= c.stay) { c.state = "leaving"; c.leaveAt = t; g.missed++; c.ring.classList.remove("on"); queueFollow(c); }
+          if (t - c.appearAt >= c.stay) { c.state = "leaving"; c.leaveAt = t; g.missed++; c.ring.classList.remove("on"); queueFollow(c); nudge.wrong(); }
         } else if (c.state === "leaving") {
           const p = U.clamp((t - c.leaveAt) / 900, 0, 1); c.alpha = 1 - p; c.y -= dt * 0.03; clampPos(c); if (p >= 1) c.state = "gone";
         } else if (c.state === "caught") {
@@ -190,12 +240,34 @@
       }
       function end() {
         if (g.ended) return;
-        g.ended = true; g.running = false;
+        g.ended = true; g.running = false; nudge.stop();
         g.bees.forEach((b) => { if (b.state === "hover") g.missed++; });
         const total = g.caught + g.missed, rate = total ? g.caught / total : 0;
-        ctx.finish({ cleared: rate >= CFG.passRate, time: durationMs / 1000, hints: g.hints, metrics: { caught: g.caught },
-          title: T("g.bee.title"), line: T("g.bee.line", { n: g.caught }), showTime: false,
+        const grew = addJar(), n = jarsNow();
+        const extra = T(completed ? "g.bee.line.full" : grew ? "g.bee.line.jar" : "g.bee.line.again", { n, max: JAR_MAX });
+        const fin = () => ctx.finish({ cleared: rate >= CFG.passRate, time: durationMs / 1000, hints: g.hints, metrics: { caught: g.caught },
+          title: T("g.bee.title"), line: T("g.bee.line", { n: g.caught }) + " " + extra, showTime: false,
           bestKey: lv.id, bestValue: g.caught, higherBetter: true });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      function addJar() {   // 선반에 꿀단지 하나 (12개가 다 모였으면 그대로)
+        const n = jarsNow();
+        if (n >= JAR_MAX) return false;
+        mem.jars = n + 1; ctx.saveMem(); jarGot++; if (n + 1 >= JAR_MAX) completed = true;
+        paintShelf(); jIcon.innerHTML = jarSvg(n); jIcon.classList.add("pop");
+        ctx.later(() => { jIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 꿀단지 선반 완성 카드: 선반 두 칸에 꿀단지 12개 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(next) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "bjDoneOk" }, T("g.bee.done.ok"));
+        doneCard = h("div", { class: "dw-done bj-done", id: "bjDone", role: "group", "aria-label": T("g.bee.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.bee.done.title") }), h("div", { class: "bj-doneshelf", "aria-hidden": "true", svg: shelfSvg() }), h("p", { text: T("g.bee.done.body") }), ok));
+        stage.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; next(); } });
+        ctx.say(T("g.bee.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => {
         if (!g.running) return;
@@ -210,11 +282,12 @@
       U.shuffle(kinds).forEach((k) => { const c = makeCreature(k, false); randomPos(c); g.creatures.push(c); render(c, 0); });
       g.nextGlow = lv.glow ? U.rand(lv.glowEvery[0], lv.glowEvery[1]) : Infinity;
       return {
-        start() { g.running = true; last = performance.now(); ctx.say(T("g.bee.say")); raf = requestAnimationFrame(loop); },
+        start() { g.running = true; last = performance.now(); ctx.say(T("g.bee.say")); raf = requestAnimationFrame(loop); nudge.arm(); },
         resize() { const sz = sizes(); g.creatures.concat(g.bees).forEach((c) => { apply(c, sz); clampPos(c); }); layoutFlowers(); },
         visibility(hidden) { if (g.ended || !g.t && !g.running) return; if (hidden) { g.running = false; cancelAnimationFrame(raf); } else if (!g.running) { g.running = true; last = performance.now(); raf = requestAnimationFrame(loop); } },
-        destroy() { g.running = false; g.ended = true; cancelAnimationFrame(raf); },
-        test: { state: () => ({ t: g.t, duration: durationMs, caught: g.caught, missed: g.missed, shown: g.shown, ended: g.ended, active: g.bees.filter((b) => b.state === "hover").length }),
+        destroy() { g.running = false; g.ended = true; cancelAnimationFrame(raf); nudge.stop(); },
+        test: { state: () => ({ t: g.t, duration: durationMs, caught: g.caught, missed: g.missed, shown: g.shown, ended: g.ended, active: g.bees.filter((b) => b.state === "hover").length,
+            jars: jarsNow(), jarGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
           spawnBee: () => spawnBee(0), sizes, flowerCount: () => g.flowers.length },
       };
     },
