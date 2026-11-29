@@ -35,7 +35,15 @@
   }
   /* 새 버전이 준비됐을 때만 '새 놀이가 왔어요' 단추 (놀이·잠금·설정 화면에서는 숨겨요) */
   function paintUpdateBtn() {
-    $("updateBtn").hidden = !(A.updateReady && ["scr-who", "scr-home", "scr-room"].includes(A.screen));
+    const safe = A.updateReady && ["scr-who", "scr-home", "scr-room"].includes(A.screen);
+    $("updateBtn").hidden = !safe;
+    /* 2026-11-29: 단추를 안 누르면 폰에 옛 화면이 계속 남아 '고쳤는데 그대로'가 됐어요.
+       놀이 중이 아닐 때(고르기·홈·방 화면) 새 버전이 준비되면 저절로 바꿔요. 기록은 그대로예요. */
+    let tried = false; try { tried = sessionStorage.getItem("jnAutoUpd") === "1"; } catch (e) { /* 저장 안 되면 한 번만(아래 autoUpdating) */ }
+    if (safe && A.updateWorker && !A.autoUpdating && !tried && "serviceWorker" in navigator && navigator.serviceWorker.controller) {
+      A.autoUpdating = true; try { sessionStorage.setItem("jnAutoUpd", "1"); } catch (e) { /* 괜찮아요 */ }
+      setTimeout(() => $("updateBtn").click(), 400);   // 같은 탭에서는 한 번만 저절로 (계속 새로고침되는 일 없게). 단추는 그대로 남아요
+    }
   }
   A.paintUpdateBtn = paintUpdateBtn;
   A.show = show;

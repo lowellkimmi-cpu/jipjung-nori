@@ -285,5 +285,7 @@
 html { color: var(--c-ink); background-color: var(--c-bg); }
 @media (prefers-color-scheme: dark) {
   html, body { color: var(--c-ink); background-color: var(--c-bg); forced-color-adjust: none; }
-  input, textarea, select, button { color-scheme: light; }
+  /* 주의(2026-11-29): 요소에 'color-scheme: light' 를 주면 크롬 계열 강제 야간 모드가 그 요소만 골라 어둡게 칠해요(놀이 카드·배지가 검게 변하던 원인).
+     'only light' 는 "이 요소는 억지로 어둡게 칠하지 마세요"라는 뜻이라 버튼·글 칸은 이걸로 밝은 기본색(글자 먹색)을 지켜요. */
+  input, textarea, select, button { color-scheme: only light; }
 }
