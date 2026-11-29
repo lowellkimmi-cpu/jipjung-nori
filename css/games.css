@@ -1323,3 +1323,12 @@
 .setcard h2 { font-size: var(--fs-room); }
 .kidtabs button { transform: none; }
 @media (orientation: landscape) and (max-height: 560px) { .rest .dal { margin-bottom: 0; } }
+
+/* 정기 디자인 점검 2026-11-30: ① 문장마다 한 덩어리 — 줄이 문장 사이에서 먼저 바뀜 (JN.sentText)
+   ② 첫 화면 안내 종이를 불투명하게 — 뒤 나무가 희뿌옇게 비치던 것 없앰
+   ③ 놀이 위 작은 걸음 잎이 7px 라 테두리만 보여 회색 얼룩 같던 것 → 조금 크게, 테두리 얇게 */
+.sent { display: inline-block; }
+.who .note { background: #FFFDF7; }
+.jn-stage .jn-dots.stepdots, .frame-top .jn-stage .jn-dots.stepdots { gap: 4px; }
+.jn-stage .jn-dots.stepdots i { width: 10px; height: 10px; border-width: 1.5px; }
+.jn-stage .jn-dots.stepdots i.now { width: 12px; height: 12px; }

@@ -27,11 +27,23 @@ window.JN = window.JN || {};
       else el.appendChild(document.createTextNode(part));
     });
   };
+  /* 문장(. ? ! 뒤)마다 한 덩어리로 넣어 줄이 문장 사이에서 먼저 바뀌게 해요 ("그 / 소리를…"처럼 한 글자만 윗줄에 남지 않게).
+     글자는 텍스트 노드로만 넣고, textContent 는 원래 문구와 똑같아요 */
+  JN.sentText = function (el, s) {
+    s = s == null ? "" : String(s);
+    const parts = s.replace(/([.?!])\s+(?=\S)/g, "$1\u0001").split("\u0001");   // 옛 사파리도 되게 lookbehind 안 씀
+    if (parts.length < 2) { el.textContent = s; return; }
+    el.textContent = "";
+    parts.forEach((part, i) => {
+      if (i) el.appendChild(document.createTextNode(" "));
+      const sp = document.createElement("span"); sp.className = "sent"; sp.textContent = part; el.appendChild(sp);
+    });
+  };
   /* index.html / install.html 의 data-t(글자) · data-t-rich(굵은 글씨 포함) · data-t-aria(aria-label) · data-t-ph(placeholder) · data-t-title(title) 속성에 문구 키를 적어 두면 채워 줘요 */
   JN.applyStatic = function (root) {
     root = root || document;
     const each = (attr, fn) => root.querySelectorAll("[" + attr + "]").forEach((el) => fn(el, JN.t(el.getAttribute(attr))));
-    each("data-t", (el, s) => { el.textContent = s; });
+    each("data-t", (el, s) => { if (el.hasAttribute("data-sent")) JN.sentText(el, s); else el.textContent = s; });
     each("data-t-rich", (el, s) => { JN.rich(el, s); });
     each("data-t-aria", (el, s) => { el.setAttribute("aria-label", s); });
     each("data-t-ph", (el, s) => { el.setAttribute("placeholder", s); });
