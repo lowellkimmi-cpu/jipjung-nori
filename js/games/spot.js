@@ -37,7 +37,7 @@
   const DRAW = {
     sun: c => `<g stroke="${c}" stroke-width="3" stroke-linecap="round">${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<line x1="${(17*Math.cos(a)).toFixed(1)}" y1="${(17*Math.sin(a)).toFixed(1)}" x2="${(23*Math.cos(a)).toFixed(1)}" y2="${(23*Math.sin(a)).toFixed(1)}"/>`}).join('')}</g><circle r="13" fill="${c}"/>`,
     cloud: c => `<g fill="${c}"><ellipse cx="-9" cy="3" rx="13" ry="9"/><ellipse cx="9" cy="3" rx="13" ry="9"/><ellipse cx="0" cy="-4" rx="11" ry="10"/></g>`,
-    tree: c => `<rect x="-4" y="4" width="8" height="18" rx="2" fill="${A}"/><g fill="${c}"><circle cy="-7" r="14"/><circle cx="-10" cy="2" r="9"/><circle cx="10" cy="2" r="9"/></g>`,
+    tree: c => `<rect x="-4" y="4" width="8" height="18" rx="2" fill="${K.bark || "#7A5A44"}"/><g fill="${c}"><circle cy="-7" r="14"/><circle cx="-10" cy="2" r="9"/><circle cx="10" cy="2" r="9"/></g>`,
     flower: c => `<path d="M0 2 V22" stroke="${G}" stroke-width="3"/><g fill="${c}">${[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*2*Math.PI/5;return `<circle cx="${(8*Math.cos(a)).toFixed(1)}" cy="${(-4+8*Math.sin(a)).toFixed(1)}" r="6"/>`}).join('')}</g><circle cy="-4" r="5" fill="${c===Y?A:Y}"/>`,
     ball: c => `<circle r="14" fill="${c}"/><path d="M-14 0 Q0 -10 14 0 M-10 9 Q0 2 10 9" stroke="${W}" stroke-width="3" fill="none"/>`,
     bird: c => `<polygon points="-10,-2 -22,-9 -20,4" fill="${c}"/><ellipse rx="13" ry="9" fill="${c}"/><circle cx="10" cy="-6" r="7" fill="${c}"/><polygon points="16,-8 24,-5 16,-2" fill="${c===Y?A:Y}"/><circle cx="12" cy="-7" r="1.7" fill="${I}"/><path d="M-6 -1 Q-2 -14 7 -2 Z" fill="${W}" opacity=".7" stroke="none"/>`,
@@ -75,18 +75,18 @@
   function spaceDots(){ let s='', seed=7; const r=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
     for (let i=0;i<40;i++) s += `<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*300).toFixed(0)}" r="${(0.8+r()*1.2).toFixed(1)}" fill="#fff" opacity=".5"/>`; return s; }
   const SCENES = [
-    {name:'놀이터', bg:`<rect width="400" height="190" fill="#E4F0F7"/><rect y="190" width="400" height="110" fill="#E2EFE3"/>`,
+    {name:'놀이터', bg:`<rect width="400" height="190" fill="__SKY__"/><path d="M0 178 Q90 150 190 172 T400 162 V200 H0Z" fill="#D6E8CF"/><rect y="190" width="400" height="110" fill="#E2EFD8"/><path d="M0 190 Q100 182 200 192 T400 188" fill="none" stroke="#B9D4A8" stroke-width="3" opacity=".7"/>`, deco:`<path d="M14 296 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M112 214 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M199 292 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M262 216 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M324 294 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M384 226 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/>`,
      items:[['sun',45,45,1,Y],['cloud',140,48,1,W],['kite',245,60,1,A],['cloud',335,45,.9,W],['bird',175,115,.8,P],['tree',345,152,1.5,G],
             ['slide',90,178,1.5,A],['bench',232,205,1.2,S],['ball',160,258,.8,P],['flower',40,262,.8,P],['flower',290,262,.8,A],['butterfly',365,258,.7,Y]]},
-    {name:'바닷가', bg:`<rect width="400" height="130" fill="#E4F0F7"/><rect y="130" width="400" height="75" fill="#BFDBEC"/><path d="M0 132 Q25 124 50 132 T100 132 T150 132 T200 132 T250 132 T300 132 T350 132 T400 132" stroke="#fff" stroke-width="3" fill="none"/><rect y="205" width="400" height="95" fill="#FBEBC4"/>`,
+    {name:'바닷가', bg:`<rect width="400" height="130" fill="__SKY__"/><rect y="130" width="400" height="75" fill="#BFDBEC"/><path d="M0 132 Q25 124 50 132 T100 132 T150 132 T200 132 T250 132 T300 132 T350 132 T400 132" stroke="#fff" stroke-width="3" fill="none"/><rect y="205" width="400" height="95" fill="#FBEBC4"/><path d="M0 207 Q50 200 100 208 T200 207 T300 208 T400 206" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/><g fill="#E8CF9E" opacity=".7"><circle cx="40" cy="290" r="2"/><circle cx="120" cy="248" r="1.6"/><circle cx="228" cy="292" r="2"/><circle cx="330" cy="262" r="1.6"/><circle cx="380" cy="292" r="2"/></g>`,
      items:[['sun',350,45,1,Y],['cloud',90,45,1,W],['cloud',225,38,.8,W],['bird',160,92,.7,P],['boat',275,150,1.3,A],['fish',95,172,.8,Y],
             ['umbrella',60,232,1.5,G],['crab',200,262,.9,A],['shell',300,272,.7,P],['starfish',362,236,.8,Y],['bucket',140,272,.8,S],['ball',250,228,.75,P]]},
     {name:'부엌', bg:`<rect width="400" height="300" fill="#FDF1D8"/><rect x="30" y="20" width="120" height="85" rx="6" fill="#E4F0F7" stroke="#fff" stroke-width="6"/><path d="M90 20 V105 M30 62 H150" stroke="#fff" stroke-width="4"/><rect x="170" y="102" width="220" height="7" rx="3" fill="${A}" opacity=".7"/><rect y="198" width="400" height="12" fill="${A}" opacity=".7"/><rect y="210" width="400" height="90" fill="#F7DCCF"/><path d="M100 215 V300 M200 215 V300 M300 215 V300" stroke="#fff" stroke-width="3"/>`,
      items:[['clock',340,48,1,S],['flower',90,84,.7,A],['cup',198,86,.8,S],['apple',252,88,.7,A],['cup',305,86,.8,Y],
             ['pot',65,178,1.2,G],['kettle',170,176,1.1,P],['plate',262,190,1.05,S],['apple',338,180,.8,G],['ball',125,262,.7,Y],['fish',290,262,.75,S]]},
-    {name:'숲', bg:`<rect width="400" height="150" fill="#E4F0F7"/><ellipse cx="120" cy="160" rx="200" ry="40" fill="#CFE5D3"/><rect y="150" width="400" height="150" fill="#D9EBDC"/>`,
+    {name:'숲', bg:`<rect width="400" height="150" fill="__SKY__"/><path d="M0 140 Q60 105 130 128 Q210 95 290 122 Q350 104 400 120 V160 H0Z" fill="#C2DDB9" opacity=".8"/><ellipse cx="120" cy="160" rx="200" ry="40" fill="#CFE5D3"/><rect y="150" width="400" height="150" fill="#D9EBD2"/>`, deco:`<path d="M14 296 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M112 214 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M199 292 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M262 216 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M324 294 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M384 226 q2 -9 4 -1 q2 -11 4 0 q2 -8 4 1" fill="none" stroke="#6F8742" stroke-width="2" stroke-linecap="round" opacity=".55"/>`,
      items:[['sun',60,45,1,Y],['cloud',200,40,1,W],['bird',320,55,.8,S],['tree',40,150,1.5,G],['tree',330,140,1.6,G],['tree',190,128,1.2,G],
-            ['butterfly',125,178,.7,P],['mushroom',105,245,.9,A],['rabbit',250,232,1.1,W],['flower',45,278,.7,Y],['flower',362,262,.7,P],['rock',305,282,.8,P],['mushroom',190,280,.6,S]]},
+            ['butterfly',125,178,.7,P],['mushroom',105,245,.9,A],['rabbit',250,232,1.1,W],['flower',45,278,.7,Y],['flower',362,262,.7,P],['rock',305,282,.8,K.gray || '#ABA59B'],['mushroom',190,280,.6,S]]},
     {name:'우주', dark:true, bg:`<rect width="400" height="300" fill="${I}"/>${spaceDots()}`,
      items:[['planet',80,72,1.3,A],['star',165,48,.7,Y],['moon',330,60,1.1,Y],['star',262,105,.6,W],['rocket',200,160,1.4,W],['star',48,200,.7,S],
             ['comet',335,190,1,S],['satellite',100,255,1,P],['planet',270,255,.9,G],['star',372,282,.6,Y],['star',185,272,.6,P]]},
@@ -95,6 +95,8 @@
   // 바닥에 놓인 물건 (색면+그림자 그림체에서 그림자를 그려요)
   const GROUNDED = new Set(['tree','flower','slide','bench','umbrella','crab','shell','starfish','bucket','pot','kettle','mushroom','rabbit','rock','ball','cup','apple','plate']);
   const PROP_TYPES = ['star','flower','shell','ball','butterfly','apple'];
+  // 동그란 몸통이 있는 물건 (밝은 터치를 얹어요)
+  const SHINY = new Set(['ball','apple','planet','mushroom','pot','kettle','bucket','tree','fish','rabbit']);
 
   /* ---------- 풍선 다발 12개 (정해진 순서) ----------
      풍선 모양 4가지(둥근·하트·길쭉한·네모난) × 색 3가지 + 가운데 번호. 색만으로 구별하지 않게 모양과 번호가 함께 바뀌어요.
@@ -161,6 +163,8 @@
      - 모든 그림 단계에서 물건마다 굵고 진한 윤곽선(LINE_W, 먹색). 우주처럼 어두운 장면은 밝은 선.
      - 수채화·연필 느낌은 '바탕'에만 번짐/종이결을 주고, 물건은 선이 또렷하게(아주 약한 손떨림만).
      - 단계가 오르면 '흐려서'가 아니라 '물건이 많고 차이가 작아서' 어려워져요. */
+  const SEPIA = "#5E4B3F";   // 윤곽선: 진한 먹색 대신 따뜻한 세피아 (그림책 원화 느낌)
+  let sid = "";
   function itemSvg(it, style, dark) {
     const sx = it.flip ? -it.s : it.s;
     let out = "";
@@ -171,10 +175,25 @@
       body += `<g fill="${pc}" stroke="none"><circle cx="-6" cy="1" r="4.5"/><circle cx="6" cy="-6" r="4.2"/><circle cx="6" cy="7" r="4.2"/></g>`;
     }
     // 윤곽선: 그림 크기와 상관없이 화면에서 같은 굵기 (작은 물건은 조금 가늘게, 최소 2.4)
-    const lw = Math.max(2.4, LINE_W * Math.min(1, 0.55 + it.s * 0.5));
-    // paint-order: 선을 먼저 그리고 색을 위에 → 바깥쪽 절반만 보여서 얇은 모양(초승달 등)도 색이 살아요. 그래서 굵기는 2배로.
-    body = `<g stroke="${dark ? LINE_DARK : LINE}" stroke-width="${(2 * lw / it.s).toFixed(2)}" paint-order="stroke" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
-    return out + `<g transform="translate(${it.x} ${it.y}) scale(${sx} ${it.s})">${body}</g>`;
+    const lw = Math.max(1.5, LINE_W * 0.62 * Math.min(1, 0.5 + it.s * 0.45));
+    /* 그림책 붓 느낌 (2026-11-29 로웰님 "그림이 밤티"): 물건마다 바깥 윤곽 하나만(겹친 동그라미 안쪽 선 없음) +
+       살짝 비낀 물감 그림자 + 왼쪽 위 밝은 터치. 그림 판별(색·크기·모양)은 그대로예요. */
+    const ink = dark ? LINE_DARK : SEPIA, w = (2 * lw / it.s).toFixed(2);
+    const solid = (col) => body.replace(/fill="(?!none)[^"]*"/g, `fill="${col}"`);
+    const soft = it.type === "cloud";   // 구름은 선 없이 폭신하게
+    const outline = soft ? "" : `<g stroke="${ink}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" opacity=".92">${solid(ink)}</g>`;
+    const wash = dark ? "" : `<g transform="translate(${(1.4 / it.s).toFixed(2)} ${(2.2 / it.s).toFixed(2)})" opacity="${soft ? .1 : .16}" stroke="none">${solid(I)}</g>`;
+    // 위는 밝고 아래는 살짝 어두운 물감 결 → 납작한 스티커가 아니라 도톰한 그림책 그림
+    const fill = `<g stroke="none">${body}</g><g stroke="none" opacity="${soft ? .5 : .55}">${solid(`url(#shade-${sid})`)}</g>`;
+    const shine = `<ellipse cx="-6" cy="-8" rx="5.5" ry="3.2" fill="#FFFDF4" opacity=".42" transform="rotate(-25 -6 -8)" stroke="none"/>`;
+    const hasShine = !dark && SHINY.has(it.type) && it.c !== W;
+    return out + `<g transform="translate(${it.x} ${it.y}) scale(${sx} ${it.s})">${outline}${wash}${fill}${hasShine ? shine : ""}</g>`;
+  }
+  /* 모든 그림 단계 공통: 붓 가장자리(아주 살짝 흔들림) + 크레용 종이결 */
+  function brushDefs(id) {
+    return `<filter id="br-${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.28" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>` +
+      `<linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9DFF0"/><stop offset="1" stop-color="#F4F7F2"/></linearGradient>` +
+      `<linearGradient id="shade-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBF0" stop-opacity=".55"/><stop offset=".45" stop-color="#FFFBF0" stop-opacity="0"/><stop offset="1" stop-color="#4A3428" stop-opacity=".32"/></linearGradient>`;
   }
   function styleDefs(id, style) {
     // 바탕(bg)만 번지게 하는 필터
@@ -191,7 +210,9 @@
     const id = svg.id, fx = style === "water" || style === "sketch";
     const bgExtra = (style === "flat2" ? `<rect width="400" height="300" fill="url(#pt-${id})" opacity=".35"/>` : "")
       + (fx ? `<rect width="400" height="300" filter="url(#paper-${id})"/>` : "");
-    svg.innerHTML = `<defs>${styleDefs(id, style)}</defs><g class="scene st-${style}"><g class="bg" ${style === "water" ? `filter="url(#bgfx-${id})"` : ""}>${scene.bg}</g><g class="bgx" pointer-events="none">${bgExtra}</g><g class="items" ${fx ? `filter="url(#fx-${id})"` : ""}>${items.filter((o) => !o.removed).map((o) => itemSvg(o, style, scene.dark)).join("")}</g></g><g class="hintLayer"></g><g class="marks"></g>`;
+    sid = id;
+    const bg = (scene.bg + (scene.deco || "")).replace(/__SKY__/g, `url(#sky-${id})`);
+    svg.innerHTML = `<defs>${brushDefs(id)}${styleDefs(id, style)}</defs><g class="scene st-${style}"><g class="bg" filter="url(#${style === "water" ? "bgfx" : "br"}-${id})">${bg}</g><g class="bgx" pointer-events="none">${bgExtra}</g><g filter="url(#br-${id})"><g class="items" ${fx ? `filter="url(#fx-${id})"` : ""}>${items.filter((o) => !o.removed).map((o) => itemSvg(o, style, scene.dark)).join("")}</g></g></g><g class="hintLayer"></g><g class="marks"></g>`;
   }
   function addProps(base, count) {
     const out = [];
@@ -206,6 +227,7 @@
      - 색 바꾸기: 원래 색과 충분히 다른 색만 (RGB 거리 MIN_COLOR_DIST 이상)
      - 크기 바꾸기: 1.5배 또는 0.6배, 그리고 지름 차이가 화면 MIN_SIZE_DIFF 칸 이상
      - 무늬·뒤집기·옮기기: 작은 물건(s < MIN_S_DETAIL)에는 안 씀 (작으면 눈으로 구분이 어려움) */
+  const WHITE_OK = new Set(['cloud','rabbit','star','moon','shell','plate','clock','boat','satellite','rocket']);
   const MIN_COLOR_DIST = 95, MIN_SIZE_DIFF = 12, MIN_S_DETAIL = 0.75, MIN_S_PATTERN = 1.0;
   const rgb = (hx) => [1, 3, 5].map((i) => parseInt(hx.slice(i, i + 2), 16));
   const colorDist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
@@ -218,7 +240,7 @@
   }
   function applyKind(kind, o, m) {
     if (kind === "color") {
-      const opts = PALETTE.concat(W).filter((c) => c !== o.c).map((c) => [c, colorDist(c, o.c)]).sort((a, b) => b[1] - a[1]);
+      const opts = (WHITE_OK.has(o.type) ? PALETTE.concat(W) : PALETTE).filter((c) => c !== o.c).map((c) => [c, colorDist(c, o.c)]).sort((a, b) => b[1] - a[1]);
       const far = opts.filter(([, d]) => d >= MIN_COLOR_DIST);
       m.c = far.length ? far[rnd(far.length)][0] : opts[0][0];
     }
