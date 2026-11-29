@@ -477,7 +477,7 @@
     JN.sound(ctx.settings.sound, "finish");
     showPraise({
       title: r.title || T("praise.done"),
-      line: [r.line, firstClear ? T("praise.firstclear", { n: idx + 1 }) : "", totalLine].filter(Boolean).join(" · "),
+      line: [r.line, firstClear ? T("praise.firstclear", { n: idx + 1 }) : "", totalLine].filter(Boolean).join("\u00A0· "),
       time: r.showTime === false ? null : time, newBest, next, idx, allDone, suggestIdx, def,
     });
   }
@@ -603,6 +603,7 @@
     const bt = setInterval(() => { if ($("rest").hidden) return clearInterval(bt); inhale = !inhale; $("breathText").textContent = inhale ? T("rest.in") : T("rest.out"); }, 4000);
     A.timers.push(setTimeout(() => { $("restGo").hidden = false; }, JN.ms(CFG.REST_BUTTON_MS)));
   }
+  A.showPraise = showPraise; A.showRest = showRest; A.showEyeRest = showEyeRest; A.showTimeUp = showTimeUp;   // 디자인 점검 사진용(tests/design_sheet.py)
   $("restGo").onclick = () => { $("rest").hidden = true; A.roundsSinceRest = 0; mountRound(); };
   $("restRoom").onclick = () => { $("rest").hidden = true; A.roundsSinceRest = 0; stopRound(); openRoom(A.room); };
 

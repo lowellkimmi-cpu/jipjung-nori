@@ -1298,3 +1298,28 @@
 /* 놀이 카드 기울기도 절반 */
 .game { --tilt: -.3deg; }
 .game:nth-child(2) { --tilt: .35deg; }
+/* =========================================================
+   v4 "고급스러운 그림책" 3부 (2026-11-30) — 칭찬·쉬어요·눈 쉬기·시간 끝·보호자 잠금·보호자 설정.
+   1부와 같은 글자 단계(--fs-hero/title/room/item/small)와 절반 기울기를 이 화면들에도.
+   놀이 규칙·저장 데이터·프로필 저장 색은 건드리지 않아요.
+   ========================================================= */
+/* 설명 글은 줄이 고르게 ('성공!'·'바라봐요.'·'나와요'처럼 한 낱말만 떨어지는 줄 없애기) */
+.praise-line, .rest .card p, .eye-in p, .lockcard p { text-wrap: balance; }   /* 칭찬 문구 사이 점(·)은 앞 낱말에 붙여 줄 맨 앞에 오지 않게 (app.js) */
+.jn-row .lbl small, .jn-row small, .tip p, .care { text-wrap: pretty; }
+.praise h1, .rest h1, .eye-in h1, .lockcard h1 { text-wrap: balance; word-break: keep-all; }
+/* 칭찬: 카드·기록 이름표 기울기 절반 */
+.praise .card { --tilt: var(--tilt-3); }
+.praise .chip { transform: rotate(var(--tilt-1)); }
+.praise .chip.best { transform: rotate(var(--tilt-2)); }
+/* 쉬어요: 제목은 다른 화면 제목과 같은 단계, 카드 기울기 절반, 달롱과 '다 쉬었어요' 단추가 겹치지 않게 */
+.rest h1 { font-size: var(--fs-title); }
+.rest .card { --tilt: var(--tilt-3); }
+.rest .card p { font-size: var(--fs-small); }
+.rest .dal { margin-bottom: 18px; }
+/* 보호자 잠금: 제목·안내 글 단계 맞추기 */
+.lockcard h1 { font-size: var(--fs-title); }
+.lockcard p { font-size: var(--fs-small); }
+/* 보호자 설정: 카드 제목 = 방 이름 단계, 아이 탭 기울기 없음(어른 화면은 반듯하게) */
+.setcard h2 { font-size: var(--fs-room); }
+.kidtabs button { transform: none; }
+@media (orientation: landscape) and (max-height: 560px) { .rest .dal { margin-bottom: 0; } }
