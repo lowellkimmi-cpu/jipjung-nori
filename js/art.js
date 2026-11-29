@@ -276,7 +276,7 @@
   const AREAS = [
     { id: 'attention', name: '찾기 놀이', power: '끝까지 찾기 · 기다렸다 톡 누르기', color: '#F0B23A', tint: '#FCEBC2', deep: '#74540F', games: ['숫자찾기', '벌찾기', '달라진그림', '달롱건너기'] },
     { id: 'memory', name: '기억 놀이',power: '보고 기억하기 · 순서 기억', color: '#B98FCB', tint: '#F1E3F6', deep: '#654662', games: ['짝꿍카드', '불빛순서', '잎아래', '사라진물건'] },
-    { id: 'seeing', name: '비교 놀이', power: '그림 비교하기 · 모양 찾기', color: '#7FAAD0', tint: '#E2EEF8', deep: '#3C5D76', games: ['다른그림', '같은모양'] },
+    { id: 'seeing', name: '비교 놀이', power: '그림 비교하기 · 모양 찾기', color: '#7FAAD0', tint: '#E2EEF8', deep: '#3C5D76', games: ['다른그림', '같은모양', '그림자찾기'] },
     { id: 'thinking', name: '규칙 놀이',power: '규칙 찾기 · 순서 · 분류', color: '#86BE7A', tint: '#E3F1DE', deep: '#466140', games: ['패턴', '퍼즐', '우체통', '그림순서'] },
     { id: 'hands', name: '그리기 놀이', power: '그림 그리기 · 선 따라가기', color: '#E07F57', tint: '#FBE3D6', deep: '#8A4127', games: ['반쪽그림', '선긋기미로', '이슬방울'] },
     { id: 'words', name: '말 놀이', power: '낱말 · 듣고 따라 하기', color: '#EE9A8A', tint: '#FCE6E0', deep: '#874A41', games: ['낱말그림', '문장만들기', '감정표정', '심부름', '이럴땐', '소리찾기'] },
@@ -320,6 +320,8 @@
     선긋기미로: () => P(rr(9, 9, 82, 82, 14), CREAM_W, { s: 2.4 }) + `<path d="M24 24 H76 M24 24 V52 H52 M76 40 V76 H36 M36 76 V64" ${PEN(5, .85)}/>` + brush([[32, 34], [48, 33], [64, 35], [64, 50], [63, 64], [47, 64]], 5, SH ? SHADOW : C.terracotta) + `<circle cx="47" cy="64" r="4.4" fill="${SH ? SHADOW : C.terracotta}"/>`,
     불빛순서: () => P(circ(30, 30, 17), C.mustard, { s: 2, hi: [25, 24, 5, 3.5] }) + P(circ(70, 30, 17), CREAM_W, { s: 2 }) + P(circ(30, 70, 17), CREAM_W, { s: 2 }) + P(circ(70, 70, 17), C.dustyblue, { s: 2 }) +
       T(30, 37, 19, '1') + T(70, 77, 19, '2') + `<path d="M30 6 v-5 M11 13 l-4 -4 M49 13 l4 -4" ${PEN(2.2, .7)}/>`,
+    // (2026-11-29 새로) 그림자 찾기: 토끼 그림 + 뒤에 같은 토끼 그림자
+    그림자찾기: () => `<g transform="translate(30 6) scale(.68)">${animalG('토끼', { shadow: true, dir: 'right' })}</g>` + `<g transform="translate(2 30) scale(.68)">${animalG('토끼', { dir: 'right' })}</g>`,
     같은모양: () => P('M28 11 L46 44 H10 Z', C.mustard, { s: 2 }) + P(circ(72, 28, 16), CREAM_W, { s: 2 }) + P(rr(12, 56, 32, 32, 6), CREAM_W, { s: 2 }) + P('M72 55 L90 88 H54 Z', C.mustard, { s: 2 }) +
       `<path d="M30 50 C40 64 58 64 66 56" ${PEN(2.6, .8, C.oliveDeep)} stroke-dasharray="4 5"/>`,
     패턴: () => P(circ(14, 50, 10), C.sage, { s: 1.4 }) + P(rr(29, 40, 21, 21, 5), C.mustard, { s: 1.6 }) + P(circ(66, 50, 10), C.sage, { s: 1.4 }) +
@@ -377,6 +379,7 @@
     { id: '숫자찾기', name: '숫자 찾기', area: 'attention' }, { id: '벌찾기', name: '윙윙 꽃밭', area: 'attention' },
     { id: '짝꿍카드', name: '짝꿍 카드', area: 'memory' }, { id: '불빛순서', name: '불빛 순서', area: 'memory' },
     { id: '다른그림', name: '다른 그림 찾기', area: 'seeing' }, { id: '같은모양', name: '같은 모양', area: 'seeing' },
+    { id: '그림자찾기', name: '그림자 찾기', area: 'seeing' },
     { id: '패턴', name: '패턴 잇기', area: 'thinking' },
     { id: '달라진그림', name: '달라진 그림 찾기', area: 'attention' }, { id: '퍼즐', name: '퍼즐 맞추기', area: 'thinking' },
     { id: '달롱건너기', name: '달롱 건너기', area: 'attention' },
