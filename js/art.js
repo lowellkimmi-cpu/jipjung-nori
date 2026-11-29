@@ -429,6 +429,7 @@
     시계: `<circle cx="50" cy="54" r="32" ${U}/><path d="M50 36 V54 L62 62 M40 12 H60" ${U}/>`,
     기록: `<path d="M16 16 V84 H86" ${U}/><path d="M28 66 L46 46 L60 56 L82 30" ${U}/>`,
     쉬기: `<path d="M64 14 a34 34 0 1 0 22 52 a28 28 0 0 1 -22 -52Z" ${U}/>`,
+    설치: `<rect x="28" y="10" width="44" height="80" rx="9" ${U}/><path d="M50 30 V62 M38 50 L50 62 L62 50 M42 78 H58" ${U}/>`,
   };
   function icon(name, o = {}) {
     const wash = o.wash ? `<path d="${blob(50, 52, 40, 38, name.length * 7 + 3, .1)}" fill="${named(o.wash)}" opacity=".55"/>` : '';

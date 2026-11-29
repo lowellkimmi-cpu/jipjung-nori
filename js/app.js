@@ -1033,6 +1033,18 @@
     else if (act === "close-soon") $("soon").hidden = true;
   });
   $("soon").addEventListener("click", (e) => { if (e.target.id === "soon") $("soon").hidden = true; });
+  /* 첫 화면 '앱으로 설치하기': 앱으로 열려 있지 않을 때만 보여요.
+     브라우저가 바로 설치를 허락하면(안드로이드 크롬·PC 크롬/엣지) 설치 창, 아니면(아이폰 사파리 등) 설치 방법 안내 페이지로 가요 */
+  (function whoInstall() {
+    const I = JN.Install, box = $("whoInstall"), btn = $("whoInstallBtn");
+    if (!I || !box || !btn) return;
+    const sync = () => { box.hidden = I.isStandalone(); };
+    btn.addEventListener("click", () => {
+      if (I.canPrompt()) I.prompt().then(sync);
+      else location.href = "install.html";
+    });
+    I.onChange(sync); sync();
+  })();
   /* ---------- 폰 '뒤로가기': 앱을 바로 나가지 않고 화면의 뒤로/닫기 단추를 누른 것처럼 한 단계씩 돌아가요 ----------
      '가드' 기록을 하나 쌓아 두고, 뒤로가기가 오면 한 단계 돌아간 뒤 다시 쌓아요. 첫 화면(누가 놀까요)에서는 원래대로 나가요. */
   function backOneStep() {

@@ -310,6 +310,7 @@ window.JN_LANGS.ko = {
   "device.lite": "그림 질감 줄이기",
   "device.lite.sub": "느린 기기에서 켜면 물감 번짐·종이결을 줄여 더 가볍게 그려요",
   "install.btn": "앱으로 설치",
+  "install.who": "앱으로 설치하기",
   "install.help": "설치 방법 보기",
   "install.already": "이미 앱으로 열려 있어요",
   "install.sub": "홈 화면(바탕화면)에 두면 앱처럼 열려요. 아이폰은 설치 방법 안내를 봐 주세요",
