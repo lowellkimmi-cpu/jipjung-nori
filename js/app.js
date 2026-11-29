@@ -389,6 +389,8 @@
     const intro = $("intro");
     const text = def.intro ? def.intro(ctx.stage, settings, ctx) : "";
     $("introText").textContent = T("play.intro.ready") + (text ? " " + text : "");
+    /* 놀이 첫 안내는 그림 먼저 (2026-11-29 고급 디자인 2부): 글을 못 읽어도 어떤 놀이인지 놀이 그림을 맨 앞에 보여 줘요 */
+    { const pic = $("introPic"); if (pic) { let svg = ""; try { svg = JN.Assets.gameIcon(def.id) || ""; } catch (e) { svg = ""; } pic.innerHTML = svg ? '<span class="ip">' + svg + "</span>" : ""; pic.hidden = !svg; } }
     /* 말로 안내: 글을 아직 못 읽는 아이를 위해 할 일을 소리로 읽어 줘요 (보호자 설정에서 끌 수 있어요) */
     if (text && settings.voice !== false) JN.speak(String(text).replace(/ · /g, ", "));
     if (settings.bgm !== false) JN.bgm.start(); else JN.bgm.stop();

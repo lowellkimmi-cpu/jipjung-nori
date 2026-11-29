@@ -497,3 +497,15 @@ table.log td.nw { white-space: nowrap; }
 .jn-row.sel { flex-wrap: wrap; row-gap: 10px; }
 .jn-row.sel .lbl { flex: 1 1 220px; }
 .jn-row.sel select { flex: 1 1 200px; max-width: 100%; min-width: 0; padding: 0 14px; }
+
+/* (2026-11-29 고급 디자인 2부) 놀이 위 막대 통일: 이름이 길든 짧든 놀이 이름 글자 크기를 하나로 (예전엔 8글자 넘으면 작아져서 놀이마다 들쭉날쭉) */
+.frame-top .t b, .frame-top .t b.long { font-size: 20px; letter-spacing: -0.02em; line-height: 1.15; }
+@media (max-width: 400px) { .frame-top .t b, .frame-top .t b.long { font-size: 19px; } }
+/* (2026-11-29 고급 디자인 2부) 놀이 첫 안내: 놀이 그림을 맨 위에 먼저, 그 아래 보미 + 말풍선 */
+#scr-play .intro-in { flex-wrap: wrap; justify-content: center; row-gap: 10px; }
+#scr-play .intro-pic { flex: 0 0 100%; display: flex; justify-content: center; }
+#scr-play .intro-pic[hidden] { display: none; }
+#scr-play .intro-pic > * { width: 92px; height: 92px; padding: 10px; box-sizing: border-box; background: var(--paper), var(--c-surface); clip-path: var(--cut-round); display: block; }
+#scr-play .intro-pic svg, #scr-play .intro-pic img { width: 100%; height: 100%; display: block; }
+@media (orientation: landscape) and (max-height: 560px) { #scr-play .intro-pic > * { width: 64px; height: 64px; padding: 6px; } }
+#scr-play .intro .jn-bubble { flex: 0 1 auto; min-width: 0; max-width: min(480px, calc(100% - 104px)); }
