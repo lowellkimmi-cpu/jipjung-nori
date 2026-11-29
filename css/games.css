@@ -1254,3 +1254,47 @@
 .pf-done h2 { word-break: keep-all; }
 @media (prefers-reduced-motion: reduce) { .pf-wall .pf-i { transition: none; } }
 #pzAgain { white-space: nowrap; }
+/* =========================================================
+   v4 "고급스러운 그림책" 1부 (2026-11-29) — 첫 화면·방 고르기·방 안.
+   방향: 아이답되 유치하지 않게. 기울기·장식은 줄이고, 글자 단계·종이색·간격을 하나로.
+   설명: 결과물/2026-11-29_집중놀이터_고급디자인안.md
+   놀이 규칙·저장 데이터·프로필 저장 색은 건드리지 않아요.
+   ========================================================= */
+:root {
+  /* 기울기 절반으로: 삐뚤빼뚤함은 '손맛' 정도만 */
+  --tilt-1: -.6deg; --tilt-2: .4deg; --tilt-3: -.3deg; --tilt-4: .7deg;
+  /* 글자 단계 (모든 화면 공통) */
+  --fs-room: 20px;      /* 방 카드 이름 */
+  --fs-item: 22px;      /* 놀이 카드 이름 = 단추 글자 */
+  --fs-small: 16px;     /* 카드 보조 글 */
+  /* 꾸밈 종이(테이프·배지) 기울기 */
+  --tilt-tag: -1.5deg;
+}
+/* 종이색 하나로: 예전 크림색(#FCF7EC)이 박혀 있던 곳을 지금 종이색으로 */
+.jn-bubble::after { background: var(--c-surface); }
+.jn-room::before { background: var(--paper), var(--c-surface); }
+/* 말풍선·제목은 두 줄이 고르게 ('해 / 볼까?' 같은 외톨이 줄 없애기) */
+.jn-bubble, .game b, .ttl, .who h1 { text-wrap: balance; }
+/* 글자 단계 맞추기 */
+.who h1 { font-size: var(--fs-hero); }
+.rooms__hello .ttl { font-size: var(--fs-title); }
+.roomgrid .jn-room__name { font-size: var(--fs-room); }
+.game b { font-size: var(--fs-item); }
+.game small { font-size: var(--fs-small); }
+/* 이름표·배지 기울기 줄이기 */
+.kid .name { transform: rotate(-.6deg); }
+.jn-room .tag { transform: rotate(var(--tilt-tag)); }
+/* 첫 화면: '친구 추가'는 진한 원 대신 연필 점선 (아이 이름보다 덜 눈에 띄게) */
+.kid--add .face svg path:not(:last-child) { stroke: var(--c-dash); stroke-dasharray: 8 9; }
+.kid--add .face svg path:last-child { stroke: var(--c-ink-soft); }
+/* 첫 화면: 안내 두 줄을 한 장의 조용한 종이로 */
+.who .note { font-size: 14px; line-height: 1.5; padding: 8px 16px; border: 1px solid var(--c-line); }
+.who .note:has(+ .note) { margin-bottom: 0; border-bottom: 0; border-radius: 14px 14px 0 0; padding-bottom: 2px; }
+.who .note + .note { margin-top: 0; border-top: 0; border-radius: 0 0 14px 14px; padding-top: 2px; }
+/* 방 고르기: 아직 닫힌 방은 한눈에 '나중'으로 (흐리게, 누르는 느낌 없이) */
+.roomgrid .jn-room--soon { opacity: .72; filter: none; transform: none; }
+/* 방 안: 넓은 화면(태블릿)에서만 위 그림 띠를 낮춰 놀이 카드가 첫 화면에 더 보이게 (폰은 그림이 잘려서 그대로) */
+@media (min-width: 700px) { .room .band { aspect-ratio: 16/8; } }
+/* 놀이 카드 기울기도 절반 */
+.game { --tilt: -.3deg; }
+.game:nth-child(2) { --tilt: .35deg; }
