@@ -1346,3 +1346,25 @@
 .jn-stage .jn-dots.stepdots, .frame-top .jn-stage .jn-dots.stepdots { gap: 4px; }
 .jn-stage .jn-dots.stepdots i { width: 10px; height: 10px; border-width: 1.5px; }
 .jn-stage .jn-dots.stepdots i.now { width: 12px; height: 12px; }
+
+/* ===== 점 잇기 (그리기 놀이 방, 2026-11-30) ===== */
+.dt-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; }
+.dt-pad { position: relative; flex: none; background: var(--c-surface); border: 2.4px solid var(--c-pencil); border-radius: 18px; touch-action: none; }
+.dt-pad .dt-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.dt-line { fill: none; stroke: var(--c-pencil); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dt-fill { stroke: none; opacity: 0; animation: dt-fill .6s ease-out forwards; }
+@keyframes dt-fill { to { opacity: .85; } }
+.dt-lab { font-size: 6px; font-weight: 800; fill: var(--c-ink); paint-order: stroke; stroke: var(--c-surface); stroke-width: 1.4px; }
+.dt-lab.got { fill: var(--c-ink-soft); opacity: .55; }
+.dt-dot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; outline: none; }
+.dt-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--c-pencil); box-shadow: 0 0 0 3px var(--c-surface); transition: transform .2s ease-out, background .2s; }
+.dt-dot.got::after { background: var(--c-terracotta); transform: scale(.85); }
+.dt-dot.next::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 3px dashed var(--c-terracotta); }
+.dt-dot:focus-visible::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 3px solid var(--c-focus); }
+.dt-dot.pulse::after { animation: dt-pulse .8s ease-in-out 3; }
+@keyframes dt-pulse { 50% { transform: scale(1.7); background: var(--c-terracotta); } }
+.dt-dot.no::after { animation: dt-no .45s ease-in-out; }
+@keyframes dt-no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.dt-pad.shown .dt-dot::after { transform: scale(.6); }
+.dt-cap { min-height: 1.6em; font-weight: var(--fw-bold); color: var(--c-ink); text-align: center; font-size: 1.15rem; }
+@media (prefers-reduced-motion: reduce) { .dt-fill { animation: none; opacity: .85; } .dt-dot.pulse::after, .dt-dot.no::after { animation: none; } }
