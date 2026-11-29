@@ -488,3 +488,12 @@ table.log td.nw { white-space: nowrap; }
 .wn-list .gcard small { font-size: 15px; line-height: 1.35; word-break: keep-all; white-space: normal; }
 .wn-list .gcard .go { width: 44px; height: 44px; }
 .wn-list .gcard .go svg { width: 20px; height: 20px; }
+
+/* (2026-11-29) 보호자 화면 탭 4개 — 오늘 · 설정 · 놀이별 · 이 기기. 탭 줄은 위에 붙어 따라와요 */
+.ptabs { position: sticky; top: 0; z-index: 5; margin: 4px 0 14px; padding: 8px 0; background: var(--c-bg, var(--c-surface)); }
+.ptabs button { font-size: 17px; font-weight: var(--fw-bold); white-space: nowrap; word-break: keep-all; }
+.ppane[hidden] { display: none !important; }
+/* 고르기 칸 줄: 좁은 폰에서 설명 글이 한 글자씩 세로로 꺾이지 않게, 자리가 모자라면 설명 → 고르기 칸 순서로 두 줄 */
+.jn-row.sel { flex-wrap: wrap; row-gap: 10px; }
+.jn-row.sel .lbl { flex: 1 1 220px; }
+.jn-row.sel select { flex: 1 1 200px; max-width: 100%; min-width: 0; padding: 0 14px; }

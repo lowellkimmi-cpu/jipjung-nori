@@ -721,6 +721,7 @@
       A.backTo = { screen: back, game: gid };
       A.parentKid = A.kid ? A.kid.id : null;
       A.parentFocusGame = gid;
+      A.parentTab = "today";
       renderParent();
     }, () => {
       if (gid) { show("scr-play"); mountRound(); } else show(back);
@@ -772,7 +773,7 @@
     for (const [v, t, dis] of options) { const o = h("option", { value: String(v), disabled: !!dis }, t); s.appendChild(o); }
     s.value = String(value);
     s.addEventListener("change", () => onChange(s.value));
-    return h("div", { class: "jn-row" }, h("span", { class: "lbl" }, h("b", { text: label }), sub ? h("small", { text: sub }) : null), s);
+    return h("div", { class: "jn-row sel" }, h("span", { class: "lbl" }, h("b", { text: label }), sub ? h("small", { text: sub }) : null), s);
   }
   /* (2026-11-29) 실제 폰 음성 확인 도우미: 지금 이 기기에서 쓰는 음성 종류(JN.voiceKind)를 한 줄로 보여 주고,
      '들어 보기' 를 누르면 정해진 문장 하나만 읽어요(아이 정보·이름은 읽지 않음). 음성 목록이 늦게 오는 기기는 오면 글을 바꿔요. */
@@ -795,6 +796,8 @@
   }
   A.ui = { toggleRow, stepperRow, selectRow };
 
+  const PTABS = ["today", "set", "games", "device"];
+  A.showParentTab = (k) => { A.parentTab = k; renderParent(); };   // 시험용(이미 열린 보호자 화면 안에서만). 다른 화면에서 열 땐 꼭 openParent(덧셈 잠금)를 거쳐요
   function renderParent() {
     const list = S.profiles();
     if (!list.some((p) => p.id === A.parentKid)) A.parentKid = list.length ? list[0].id : null;
@@ -814,10 +817,26 @@
     const save = () => { S.saveChild(kid.id, data); if (A.kid && A.kid.id === kid.id) A.data = data; };
     const s = data.settings;
 
-    body.appendChild(todayCard(kid, data, save));
-    body.appendChild(collectCard(kid, data));
+    /* (2026-11-29) 정보·단추가 너무 많아서 보호자 화면을 탭 4개로 나눠요.
+       오늘(오늘의 놀이·모은 것) · 설정(놀이 방법·힌트) · 놀이별(놀이마다 단계·비우기) · 이 기기(기기·개인정보·안내).
+       고른 탭은 설정을 바꿔 화면을 다시 그려도 그대로예요. 놀이 화면에서 들어오면 '놀이별' 탭의 그 놀이가 열려요 */
+    if (A.parentFocusGame) A.parentTab = "games";
+    if (!PTABS.includes(A.parentTab)) A.parentTab = "today";
+    const tabBar = h("div", { class: "jn-seg ptabs", role: "tablist", id: "parentPtabs", "aria-label": T("ptab.aria") });
+    const panes = {};
+    for (const k of PTABS) {
+      const on = k === A.parentTab;
+      tabBar.appendChild(h("button", { type: "button", role: "tab", id: "ptab-" + k, "aria-selected": String(on), "aria-pressed": String(on), "aria-controls": "ppane-" + k,
+        onclick: () => { if (A.parentTab === k) return; A.parentTab = k; renderParent(); const sc = $("scr-parent"); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0); } }, T("ptab." + k)));
+      panes[k] = h("div", { class: "ppane", role: "tabpanel", id: "ppane-" + k, "aria-labelledby": "ptab-" + k, "data-ptab": k });
+      panes[k].hidden = !on;
+    }
+    body.appendChild(tabBar);
+    for (const k of PTABS) body.appendChild(panes[k]);
+    panes.today.appendChild(todayCard(kid, data, save));
+    panes.today.appendChild(collectCard(kid, data));
     const cols = h("div", { class: "set-cols" });
-    body.appendChild(cols);
+    panes.set.appendChild(cols);
     cols.appendChild(h("section", { class: "setcard jn-card" }, h("h2", null, h("i", { svg: Art.icon("설정") }), T("parent.way.title", { name: U.withI(kid.nick) })),
       h("div", { class: "jn-row" }, h("span", { class: "lbl" }, h("b", { text: kid.nick }), h("small", { text: T("parent.kid.meta", { age: kid.age, animal: T("animal." + kid.animal) }) })),
         h("button", { class: "jn-btn", type: "button", id: "editKid", onclick: () => openProfile(kid.id, "parent") }, h("i", { svg: Art.icon("고치기") }), T("parent.edit"))),
@@ -842,11 +861,11 @@
     const games = h("section", { class: "setcard jn-card" }, h("h2", null, h("i", { svg: Art.icon("별") }), T("parent.games.title")),
       h("p", { class: "care", text: T("parent.games.note") }));
     for (const gid of JN.GAME_ORDER) games.appendChild(gameBox(kid, data, gid, save));
-    body.appendChild(games);
-    body.appendChild(deviceCard());
-    if (JN.Unlock && JN.Unlock.enabled()) body.appendChild(unlockCard());
-    body.appendChild(privacyBox());
-    body.appendChild(aboutBox());
+    panes.games.appendChild(games);
+    panes.device.appendChild(deviceCard());
+    if (JN.Unlock && JN.Unlock.enabled()) panes.device.appendChild(unlockCard());
+    panes.device.appendChild(privacyBox());
+    panes.device.appendChild(aboutBox());
     show("scr-parent");
     if (A.parentFocusGame) {
       const d = body.querySelector('[data-gameset="' + A.parentFocusGame + '"]');
