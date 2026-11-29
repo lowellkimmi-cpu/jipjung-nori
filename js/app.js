@@ -123,7 +123,6 @@
     A.kid = p; A.data = S.child(id); A.roundsSinceRest = 0; A.eyeRounds = 0; A.eyeSec = 0;
     const ap = S.getApp(); ap.last = id; S.setApp(ap);
     renderHome();
-    if (A.pendingNew) { const g = A.pendingNew; A.pendingNew = null; if (JN.GAMES[g]) startGame(g); }   // '새로 생긴 놀이'에서 고른 놀이를 바로 열어요
   }
 
   /* ---------- 2. 영역 방 ---------- */
@@ -173,7 +172,7 @@
       /* 닫아 둔 방(JN.CONFIG.CLOSED_AREAS)은 놀이가 있어도 카드를 누르면 "곧 열려요"만 보여요. 놀이 코드는 그대로 둬요 */
       const soon = !games.length || (JN.CONFIG.CLOSED_AREAS || []).includes(a.id);
       const tag = soon ? h("span", { class: "tag soon", text: T("soon.title") })
-        : h("span", { class: "tag" }, T("home.tag.games", { n: games.length }) + " ", h("span", { class: "leaves", "aria-hidden": "true" }, games.map(() => h("i"))));
+        : h("span", { class: "tag" }, T("home.tag.games", { n: games.length }));   // 놀이 수만 (잎 모양 점은 2026-11-29 뺌)
       const art = h("span", { class: "jn-room__art", svg: JN.Assets.roomArt(a.id) }); art.appendChild(tag);
       const el = h("button", { class: "jn-room" + (soon ? " jn-room--soon" : ""), type: "button", "data-area": a.id,
         "aria-label": a.name + (soon ? T("home.room.soon.aria") : T("home.room.games.aria", { n: games.length })), onclick: () => (soon ? showSoon(a) : openRoom(a.id)) },
@@ -1102,7 +1101,6 @@
   }
   let reloading = false;
   $("updateBtn").onclick = () => {
-    { const ap = S.getApp(); ap.showNew = true; S.setApp(ap); }   // 새 버전이 열리면 '새로 생긴 놀이'를 보여 줘요
     const w = A.updateWorker;
     if (!w) { location.reload(); return; }
     $("updateBtn").disabled = true;
@@ -1110,46 +1108,6 @@
     w.postMessage({ type: "SKIP_WAITING" });
     setTimeout(() => { if (!reloading) { reloading = true; location.reload(); } }, 3000);   // 혹시 신호가 안 와도 새로고침
   };
-
-  /* ---------- 새로 생긴 놀이 (2026-11-29 요청) ----------
-     '새 놀이가 왔어요'를 누르면 jnp.app 에 showNew 를 남기고 새로고침해요. 새 버전이 열리면 CONFIG.WHATS_NEW 에서
-     지난번에 본 것(seenNew)보다 새것을 최대 4개 보여 줘요(처음이면 가장 새것 4개). 놀이를 누르면 바로 시작,
-     아이를 아직 안 골랐으면 이름을 고르는 순간 그 놀이가 열려요. 점수·광고·바깥 연결 없음. */
-  function whatsNewItems(seen) {
-    const list = (JN.CONFIG.WHATS_NEW || []).filter((e) => JN.GAMES[e.game]), out = [], used = new Set();
-    for (const e of list) if (e.v > (seen | 0) && !used.has(e.game) && out.length < 4) { out.push(e); used.add(e.game); }
-    return out;
-  }
-  function openWhatsNew(force) {
-    const ap = S.getApp(), items = whatsNewItems(force ? 0 : ap.seenNew);
-    ap.showNew = false;
-    const all = JN.CONFIG.WHATS_NEW || [];
-    if (all.length) ap.seenNew = Math.max(ap.seenNew | 0, ...all.map((e) => e.v));
-    S.setApp(ap);
-    if (!items.length) return false;
-    $("wnSub").textContent = T(A.kid ? "new.sub.kid" : "new.sub.who");
-    const box = $("wnList"); box.textContent = "";
-    for (const e of items) {
-      const def = JN.GAMES[e.game], area = areaOf(def.area);
-      const el = h("button", { class: "gcard game jn-card", type: "button", "data-new": e.game, onclick: () => {
-          $("whatsNew").hidden = true;
-          if (A.kid) startGame(e.game); else { A.pendingNew = e.game; if (A.screen !== "scr-who") renderWho(); }
-        } },
-        h("span", { class: "ic", svg: JN.Assets.gameIcon(e.game) }),
-        h("span", { class: "txt" }, h("b", { text: def.name }), h("small", { class: "meta", text: T(e.key) })),
-        h("span", { class: "go", svg: Art.icon("다음") }));
-      if (area) roomVars(el, area);
-      box.appendChild(el);
-    }
-    $("whatsNew").hidden = false;
-    try { box.firstChild.focus({ preventScroll: true }); } catch (err) { /* 포커스는 없어도 돼요 */ }
-    return true;
-  }
-  function maybeWhatsNew() { const ap = S.getApp(); return ap.showNew ? openWhatsNew() : false; }
-  $("wnLater").onclick = () => { $("whatsNew").hidden = true; A.pendingNew = null; };
-  $("whatsNew").addEventListener("click", (e) => { if (e.target.id === "whatsNew") { $("whatsNew").hidden = true; A.pendingNew = null; } });
-  A.openWhatsNew = openWhatsNew; A.maybeWhatsNew = maybeWhatsNew; A.whatsNewItems = whatsNewItems;
-
 
   /* ---------- 5-5. 처음 안내 (3장) ----------
      처음 여는 기기(아이 목록이 비어 있고 아직 안 봤을 때)에서만 자동으로 떠요. 건너뛰기·끝내기를 하면 jnp.app 의 onboarded 에 true 를 남겨요.
@@ -1190,7 +1148,7 @@
   applyLite();
   fillArt(document.body);
   renderWho();
-  { const rm = takeResumeMark(); if (rm) offerResume(rm); else if (!maybeWhatsNew()) maybeOnboard(); }
+  { const rm = takeResumeMark(); if (rm) offerResume(rm); else maybeOnboard(); }
 
   /* 웹(http/https)으로 열었을 때만: 홈 화면 앱(manifest) + 오프라인 캐시(service worker). 더블클릭(file://)이면 조용히 건너뛰어요. */
   if (/^https?:$/.test(location.protocol)) {
