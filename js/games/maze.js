@@ -1,4 +1,7 @@
-/* 선 긋기 미로 (옛 '길 따라 선 긋기 · 미로') — 넓은 길 따라 선 긋기 → 미로 */
+/* 선 긋기 미로 (옛 '길 따라 선 긋기 · 미로') — 넓은 길 따라 선 긋기 → 미로
+   - 열쇠 걸이(수집, 2026-11-29): 길(미로) 하나를 끝낼 때마다 열쇠가 정해진 순서대로 하나씩 걸이에 걸려요(12개, 벌 없음).
+   - 첫 판 손짓 도우미(2026-11-29): 이 놀이를 처음 하는 아이에게만, 시작점이 아닌 곳을 두 번 누르거나 길 밖으로·벽에 두 번 막히거나
+     한참 가만있으면 손 그림이 이어 그릴 곳(선 긋기: 꿀색 동그라미 자리, 미로: 강아지 다음 칸)을 가리켜요. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, T = JN.t;   // T: 화면 글자는 lang/ko.js 에서
@@ -16,6 +19,45 @@
     hintButtonMs: 3000, mazeHintCells: 3,
   };
   const STEP = 5, M = 24;
+
+  /* ---------- 열쇠 걸이 12개 (수집, 2026-11-29, 정해진 순서) ----------
+     길이나 미로를 하나 끝낼 때마다(벌 없음) 열쇠가 하나씩 걸려요. 12개면 '완성 카드'로 끝, 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '열쇠 걸이 비우기'에서만. 아이별로 이 기기 안에만 저장(바깥으로 보내지 않아요). 점수·순위 없음.
+     강아지가 집에 오는 놀이라 '집 열쇠'예요. 손잡이 모양 4가지(동그라미·네모·세잎·하트) × 색 3가지(톱니 모양도 색마다 달라요) + 손잡이 번호.
+     색만으로 구별하지 않게 모양과 번호가 함께 바뀌어요. 다른 놀이 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연…)과 겹치지 않아요. 얼굴 없음 */
+  const KEY_MAX = 12;
+  const KC = Art.COLORS, KINK = Art.INK;
+  const KEY_BOWS = [
+    `<circle cx="30" cy="17" r="13"/>`,                                                                              // 동그라미
+    `<rect x="17.5" y="4.5" width="25" height="25" rx="5"/>`,                                                         // 네모
+    `<path d="M30 3.5 a7.5 7.5 0 0 1 6.6 11.1 a7.5 7.5 0 1 1 -3.5 13 L30 30 L26.9 27.6 a7.5 7.5 0 1 1 -3.5 -13 A7.5 7.5 0 0 1 30 3.5Z"/>`,   // 세잎
+    `<path d="M30 30 C14 21 14 5 23 5 C27 5 29.3 7.6 30 10 C30.7 7.6 33 5 37 5 C46 5 46 21 30 30Z"/>`];                // 하트
+  const KEY_TEETH = ["M33 46 H40 V50 H33 M33 53 H38 V57 H33", "M33 45 H41 V49 H37 V52 H40 V56 H33", "M33 47 L40 47 L37 51 L40 55 L33 55"];
+  const KEY_COLORS = [KC.honey || "#F0AE45", KC.sky || "#82ADD3", KC.pink || "#EF9D8D"];
+  function keyBody(i) {
+    const c = KEY_COLORS[Math.floor(i / 4) % 3];
+    return `<g fill="${c}" stroke="${KINK}" stroke-width="2" stroke-linejoin="round">` +
+        `<path d="M27 28 H33 V58 Q33 60 31 60 H29 Q27 60 27 58Z"/><path d="${KEY_TEETH[Math.floor(i / 4) % 3]}"/>${KEY_BOWS[i % 4]}</g>` +
+      `<circle cx="30" cy="16.5" r="7.2" fill="${KC.white || "#FFFDF7"}" stroke="${KINK}" stroke-width="1.4"/>` +
+      `<text x="30" y="20" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="${KINK}">${i + 1}</text>`;
+  }
+  const keySvg = (i) => `<svg viewBox="0 0 60 62" aria-hidden="true">${keyBody(i)}</svg>`;
+  /* 완성 카드 그림: 나무 걸이 두 줄에 못 6개씩, 열쇠 12개가 고리로 걸려 있어요 */
+  function rackSvg() {
+    let rows = "", keys = "";
+    for (let r = 0; r < 2; r++) {
+      const y = 14 + r * 96;
+      rows += `<rect x="14" y="${y}" width="412" height="16" rx="5" fill="${KC.sand || "#DDBE8E"}" stroke="${KINK}" stroke-width="1.8"/>`;
+    }
+    for (let i = 0; i < KEY_MAX; i++) {
+      const r = i < 6 ? 0 : 1, k = r ? i - 6 : i, cx = 50 + k * 68, py = 22 + r * 96, SC = 1.15;
+      keys += `<circle cx="${cx}" cy="${py}" r="3.2" fill="${KC.brown || "#A3734F"}" stroke="${KINK}" stroke-width="1.2"/>` +
+        `<path d="M${cx} ${py} L${cx} ${py + 8}" stroke="${KINK}" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<g class="mk-key" transform="translate(${(cx - 30 * SC).toFixed(1)} ${py + 6}) scale(${SC})">${keyBody(i)}</g>`;
+    }
+    return `<svg viewBox="0 0 440 206" aria-hidden="true"><rect x="2" y="2" width="436" height="202" rx="10" fill="#F6EEDD" stroke="${KINK}" stroke-width="2"/>${rows}${keys}</svg>`;
+  }
+  const KEY_ICON = '<svg viewBox="0 0 60 62" aria-hidden="true"><path class="mk-o" d="M27 28 H33 V58 Q33 60 31 60 H29 Q27 60 27 58Z M33 46 H40 V50 H33 M33 53 H38 V57 H33"/><circle class="mk-o" cx="30" cy="17" r="13"/><circle class="mk-h" cx="30" cy="16.5" r="5.5"/></svg>';
 
   function genMaze(n) {
     const R = [], D = [], vis = [];
@@ -60,6 +102,8 @@
     id: "선긋기미로", stages: DATA.stages,
     hintHelp: { always: T("g.maze.hh.always"), button: T("g.maze.hh.button"), none: T("g.maze.hh.none") },
     parentNote: T("g.maze.parentNote"),
+    /* 보호자 설정의 '열쇠 걸이 비우기': 지우는 것은 이 아이의 열쇠 수(mem.keys)뿐이에요. 놀이 기록·길 순서는 그대로 */
+    memReset: { key: "keys", max: KEY_MAX, label: T("g.maze.reset.label"), sub: T("g.maze.reset.sub"), button: T("g.maze.reset.btn"), confirm: T("g.maze.reset.confirm"), done: T("g.maze.reset.done"), nowKey: "g.maze.reset.now" },
     chart: { key: "time", label: T("common.time"), unit: T("common.unit.sec") },
     describe: (e) => U.fmtTime(e.time) + T(e.kind === "maze" ? "g.maze.describe.maze" : "g.maze.describe.line", { n: e.mistakes || 0 }) + (e.course ? " · " + DATA.courseNames[e.course] : ""),
     intro: (st) => st.kind === "line" ? T("g.maze.intro.line") : T("g.maze.intro.maze"),
@@ -79,6 +123,13 @@
       let LW = 1000, LH = 700, portrait = false, path = [], pw = 100, prog = 0, runs = [], drawing = false, last = null, off = false;
       let mz = null, cellSz = 0, route = [], finger = null, done = true, started = false, mistakes = 0, hints = 0, guideUntil = 0, raf = 0;
       const courseName = () => kind === "line" ? DATA.courseNames[st.courses[courseIdx]] : st.name;
+      /* 열쇠 걸이 (상태 칸): 열쇠 그림 + n/12 */
+      const keyNow = () => Math.max(0, Math.min(KEY_MAX, mem.keys | 0));
+      const kTxt = h("span", { class: "mk-n" }), kIcon = h("i", { class: "mk-i", "aria-hidden": "true", svg: KEY_ICON });
+      const keyBox = h("span", { class: "mk-rack" }, kIcon, kTxt);
+      const paintKeys = () => { kTxt.textContent = keyNow() + "/" + KEY_MAX; keyBox.setAttribute("aria-label", T("g.maze.rack", { n: keyNow(), max: KEY_MAX })); };
+      paintKeys(); ctx.status(keyBox);
+      let keyGot = 0, completed = false, doneCard = null;
 
       function layout() {
         const w = Math.max(200, board.clientWidth - 16), hh = Math.max(200, board.clientHeight - 16);
@@ -184,12 +235,12 @@
         const p = toLogical(e);
         if (kind === "line") {
           const [lo, hi] = lineWindow(), [, d] = nearest(p[0], p[1], lo, hi);
-          if (d > pw / 2 + 14) { ctx.say(prog === 0 ? T("g.maze.say.start") : T("g.maze.say.continue")); draw(); return; }
+          if (d > pw / 2 + 14) { ctx.say(prog === 0 ? T("g.maze.say.start") : T("g.maze.say.continue")); nudge.wrong(); draw(); return; }
           runs.push({ ok: true, pts: [p] }); off = false;
         } else {
           const c = cellAt(p[0], p[1]); let idx = -1;
           if (c) for (let i = route.length - 1; i >= 0; i--) if (same(route[i], c)) { idx = i; break; }
-          if (idx < 0) { ctx.say(route.length > 1 ? T("g.maze.say.fromdog") : T("g.maze.say.tapdog")); return; }
+          if (idx < 0) { ctx.say(route.length > 1 ? T("g.maze.say.fromdog") : T("g.maze.say.tapdog")); nudge.wrong(); return; }
           route.length = idx + 1; finger = p;
         }
         try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
@@ -208,8 +259,9 @@
       cv.addEventListener("pointerup", endStroke); cv.addEventListener("pointercancel", endStroke);
       function lineStep(q) {
         const [lo, hi] = lineWindow(), [i, d] = nearest(q[0], q[1], lo, hi), ok = d <= pw / 2;
+        if (ok && i > prog + 8) nudge.ok();   // 길 따라 쭉 나아가면 손은 사라져요
         if (ok) prog = Math.max(prog, i);
-        if (!ok && !off) { mistakes++; ctx.say(T("g.maze.say.back")); }
+        if (!ok && !off) { mistakes++; ctx.say(T("g.maze.say.back")); nudge.wrong(); }
         if (ok && off) ctx.say(T("g.maze.say.go"));
         off = !ok;
         const cur = runs[runs.length - 1];
@@ -221,9 +273,9 @@
         if (c && !same(c, cur)) {
           const prev = route[route.length - 2];
           if (prev && same(c, prev)) route.pop();
-          else if (canMove(mz, cur[0], cur[1], c[0], c[1])) { route.push(c); if (c[0] === mz.n - 1 && c[1] === mz.n - 1) { finger = null; win(); return; } }
+          else if (canMove(mz, cur[0], cur[1], c[0], c[1])) { route.push(c); nudge.ok(); if (c[0] === mz.n - 1 && c[1] === mz.n - 1) { finger = null; win(); return; } }
           else if (Math.abs(c[0] - cur[0]) + Math.abs(c[1] - cur[1]) === 1) {
-            if (!finger || !finger.blocked) { mistakes++; ctx.say(T("g.maze.say.wall")); }
+            if (!finger || !finger.blocked) { mistakes++; ctx.say(T("g.maze.say.wall")); nudge.wrong(); }
             finger = clampToCell(q, route[route.length - 1]); finger.blocked = true; return;
           }
         }
@@ -231,26 +283,63 @@
       }
       function clampToCell(q, c) { const p = cellSz * 0.3, x0 = M + c[0] * cellSz, y0 = M + c[1] * cellSz; return [Math.min(x0 + cellSz - p, Math.max(x0 + p, q[0])), Math.min(y0 + cellSz - p, Math.max(y0 + p, q[1]))]; }
       function win() {
-        done = true; drawing = false;
+        done = true; drawing = false; nudge.stop();
         const time = ctx.timer.stop(), lastCourse = courseIdx + 1 >= total;
         mem[memKey] = lastCourse ? 0 : courseIdx + 1;
         draw();
+        const grew = addKey(), n = keyNow();   // addKey 가 저장(ctx.saveMem)까지 해요
         const metrics = { kind }; if (kind === "line") metrics.course = st.courses[courseIdx];
-        ctx.finish({ cleared: true, advance: lastCourse, time, mistakes, hints, metrics,
-          title: kind === "line" ? T("g.maze.title.line") : T("g.maze.title.maze"), line: courseName() + (lastCourse ? "" : T("g.maze.line.more")),
+        const fin = () => ctx.finish({ cleared: true, advance: lastCourse, time, mistakes, hints, metrics,
+          title: kind === "line" ? T("g.maze.title.line") : T("g.maze.title.maze"),
+          line: courseName() + (lastCourse ? "" : T("g.maze.line.more")) + " " + T(completed ? "g.maze.line.full" : grew ? "g.maze.line.key" : "g.maze.line.again", { n, max: KEY_MAX }),
           bestKey: st.id + (kind === "line" ? ":" + st.courses[courseIdx] : ""), bestValue: U.r1(time) });
+        if (completed) showDone(fin); else fin();
       }
+      function addKey() {   // 걸이에 열쇠 하나 (12개가 다 모였으면 그대로)
+        const n = keyNow();
+        if (n >= KEY_MAX) { ctx.saveMem(); return false; }
+        mem.keys = n + 1; ctx.saveMem(); keyGot++; if (n + 1 >= KEY_MAX) completed = true;
+        paintKeys(); kIcon.innerHTML = keySvg(n); kIcon.classList.add("pop");
+        ctx.later(() => { kIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 열쇠 걸이 완성 카드: 열쇠 12개 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(next) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "mkDoneOk" }, T("g.maze.done.ok"));
+        doneCard = h("div", { class: "dw-done mk-done", id: "mkDone", role: "group", "aria-label": T("g.maze.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.maze.done.title") }), h("div", { class: "mk-donerack", "aria-hidden": "true", svg: rackSvg() }), h("p", { text: T("g.maze.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; next(); } });
+        ctx.say(T("g.maze.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
+      }
+      /* 첫 판 손짓 도우미: 이어 그릴 곳을 화면 좌표로 알려 줘요 (선 긋기: 지금까지 온 자리 조금 앞, 미로: 강아지 다음 칸) */
+      function nextSpot() {
+        if (kind === "line") { const i = Math.min(path.length - 1, prog); return path[i]; }
+        const cur = route[route.length - 1], sol = solve(mz, cur[0], cur[1]);
+        return sol && sol.length > 1 ? cellCenter(sol[1]) : cellCenter(cur);
+      }
+      const drawTarget = () => {
+        if (done || drawing) return null;
+        const p = nextSpot(); if (!p) return null;
+        const r = cv.getBoundingClientRect(), sx = r.width / LW, rr = Math.max(14, (kind === "line" ? pw * 0.3 : cellSz * 0.3) * sx);
+        return { getBoundingClientRect: () => ({ left: r.left + p[0] * sx - rr, top: r.top + p[1] * r.height / LH - rr, width: rr * 2, height: rr * 2 }) };
+      };
+      const nudge = U.nudge(ctx, drawTarget, { idleMs: 12000 });
       ctx.hint(mode === "button", () => { if (done) return; hints++; guideUntil = performance.now() + DATA.hintButtonMs; ctx.later(draw, DATA.hintButtonMs + 30); draw(); });
       layout();
       if (kind === "line") buildLine(); else buildMaze();
       draw();
       return {
-        start() { done = false; ctx.say((kind === "line" ? T("g.maze.say.begin.line") : T("g.maze.intro.maze")) + " (" + (courseIdx + 1) + "/" + total + ")"); draw(); },
+        start() { done = false; ctx.say((kind === "line" ? T("g.maze.say.begin.line") : T("g.maze.intro.maze")) + " (" + (courseIdx + 1) + "/" + total + ")"); draw(); nudge.arm(); },
         resize() { const ch = layout(); if (ch && !done) buildLine(); draw(); },
-        destroy() { done = true; cancelAnimationFrame(raf); },
+        destroy() { done = true; cancelAnimationFrame(raf); nudge.stop(); },
         test: {
           state: () => ({ kind, courseIdx, done, prog, pathLen: path.length, LW, LH, maze: mz, cellSz, M, route: route.slice(), path: path.filter((_, i) => i % 4 === 0 || i === path.length - 1) }),
           solve: () => mz ? solve(mz, 0, 0) : null,
+          next: () => nextSpot(),
+          keys: () => ({ keys: keyNow(), keyGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), done, mistakes }),
           toClient: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + x * r.width / LW, r.top + y * r.height / LH]; },
         },
       };

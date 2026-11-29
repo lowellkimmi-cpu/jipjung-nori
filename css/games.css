@@ -1198,3 +1198,14 @@
 /* 놀이 카드의 '가기' 단추: 둥근 잎색 + 살짝 큰 화살표 */
 .gcard .go { width: 58px; height: 58px; }
 .gcard .go svg { width: 28px; height: 28px; }
+/* 선 긋기 미로: 열쇠 걸이 (수집, 2026-11-29) */
+.mk-rack { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-rack .mk-i { width: 26px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
+.mk-rack .mk-i.pop { transform: scale(1.18); }
+.mk-rack .mk-i svg { width: 100%; height: 100%; display: block; }
+.mk-rack .mk-o { fill: var(--c-dustyblue-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
+.mk-rack .mk-h { fill: var(--c-surface); stroke: var(--c-pencil); stroke-width: 1.6; }
+.mk-donerack { width: 100%; max-width: 420px; }
+.mk-donerack svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) { .mk-rack .mk-i { transition: none; } }
+.mk-done h2 { word-break: keep-all; }
