@@ -1126,6 +1126,20 @@
 @media (prefers-reduced-motion: reduce) { .sn-sh .sh-i, .em-ck .ck-i { transition: none; } }
 .sn-done h2, .em-done h2 { word-break: keep-all; }
 @media (max-height: 700px) { .sn-donebox, .em-donetray { max-width: 230px; } }
+/* 그림자 찾기 등불 줄 (수집, 2026-11-30) */
+.sw-stat { display: inline-flex; align-items: center; gap: 10px; }
+.sw-ln { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.sw-ln .ln-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
+.sw-ln .ln-i.pop { transform: scale(1.18); }
+.sw-ln .ln-i svg { width: 100%; height: 100%; display: block; }
+.sw-ln .ln-o { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
+.sw-ln .ln-r { fill: none; stroke: var(--c-pencil); stroke-width: 1.6; stroke-linecap: round; opacity: .5; }
+.sw-ln .ln-c { fill: var(--c-pencil); }
+.sw-donestring { width: 100%; max-width: 360px; }
+.sw-donestring svg { width: 100%; height: auto; display: block; }
+.sw-done h2 { word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .sw-ln .ln-i { transition: none; } }
+@media (max-height: 700px) { .sw-donestring { max-width: 230px; } }
 /* 숫자 찾기: 숫자 기차 (수집, 2026-11-29) */
 .nt-train { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .nt-train .nt-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
