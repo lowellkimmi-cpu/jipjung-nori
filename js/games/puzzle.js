@@ -1,7 +1,10 @@
 /* 퍼즐 맞추기 — 그림 조각을 제자리에 놓아 그림을 완성해요 (생각·추리 방).
    원본 그림은 왼쪽 위에 늘 보이고, 조각은 4개 → 6개 → 9개로 단계마다 늘어요.
    그림은 spot.js 가 꺼내 둔 손그림풍 장면(JN.spotArt)을 그대로 다시 써요. 새 그림 파일·바깥 요청 없음.
-   조각을 끌어다 놓거나, 조각을 누르고 빈 자리를 눌러도 돼요. 엉뚱한 자리에 놓아도 벌 없이 그냥 다시 해 볼 수 있어요. */
+   조각을 끌어다 놓거나, 조각을 누르고 빈 자리를 눌러도 돼요. 엉뚱한 자리에 놓아도 벌 없이 그냥 다시 해 볼 수 있어요.
+   - 액자 벽(수집, 2026-11-29): 퍼즐을 하나 다 맞출 때마다 작은 액자가 정해진 순서대로 하나씩 벽에 걸려요(12개, 벌 없음).
+   - 첫 판 손짓 도우미(2026-11-29): 이 놀이를 처음 하는 아이에게만, 다른 자리에 두 번 놓거나 한참 가만있으면
+     손 그림이 놓을 조각(조각을 골랐으면 그 조각이 들어갈 자리)을 가리켜요. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, shuffle = U.shuffle, T = JN.t;   // T: 화면 글자는 lang/ko.js 에서
@@ -15,10 +18,57 @@
     { id: "p3", name: T("g.puzzle.p3"), cols: 3, rows: 3 },
   ];
 
+  /* ---------- 액자 벽 12개 (수집, 2026-11-29, 정해진 순서) ----------
+     퍼즐을 하나 다 맞출 때마다(벌 없음) 액자가 하나씩 걸려요. 12개면 '완성 카드'로 끝, 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '액자 벽 비우기'에서만. 아이별로 이 기기 안에만 저장(바깥으로 보내지 않아요). 점수·순위 없음.
+     액자 모양 4가지(네모·동그라미·아치·물결) × 테 색 3가지(안 그림의 해·언덕 모양도 색마다 달라요) + 액자 번호.
+     색만으로 구별하지 않게 모양과 번호가 함께 바뀌어요. 다른 놀이 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연·열쇠·책…)과 겹치지 않아요. 얼굴 없음 */
+  const FRAME_MAX = 12;
+  const FK = Art.COLORS, FINK = Art.INK;
+  const FRAME_OUT = [
+    `<rect x="9" y="12" width="42" height="46" rx="3"/>`,                                                   // 네모
+    `<ellipse cx="30" cy="35" rx="22" ry="23.5"/>`,                                                          // 동그라미
+    `<path d="M8 58 V31 A22 22 0 0 1 52 31 V58 Z"/>`,                                                        // 아치
+    `<path d="M9 16 Q14 10 19.5 16 Q25 10 30 16 Q35 10 40.5 16 Q46 10 51 16 V54 Q46 60 40.5 54 Q35 60 30 54 Q25 60 19.5 54 Q14 60 9 54 Z"/>`];   // 물결
+  const FRAME_IN = [
+    `<rect x="15" y="18" width="30" height="34" rx="1.5"/>`,
+    `<ellipse cx="30" cy="35" rx="15.5" ry="17"/>`,
+    `<path d="M14.5 52 V32 A15.5 15.5 0 0 1 45.5 32 V52 Z"/>`,
+    `<rect x="15" y="19" width="30" height="32" rx="2"/>`];
+  const FRAME_COLORS = [FK.sage || "#93C08A", FK.dustyblue || "#7FAAD0", FK.terracotta || "#DD7550"];
+  const FRAME_HILLS = ["M12 52 Q22 40 32 46 Q40 40 48 46 V56 H12 Z", "M12 50 Q30 36 48 50 V56 H12 Z", "M12 47 L22 39 L30 45 L39 37 L48 46 V56 H12 Z"];
+  let frameUid = 0;   // 같은 액자가 한 화면에 두 번 나와도 잘라 내기(clipPath) 이름이 겹치지 않게
+  function frameBody(i) {
+    const k = Math.floor(i / 4) % 3, sh = i % 4, clip = "pzfc" + i + "_" + (++frameUid);
+    return `<path d="M30 3 L19 13 M30 3 L41 13" fill="none" stroke="${FINK}" stroke-width="1.4" stroke-linecap="round"/><circle cx="30" cy="3.2" r="2.2" fill="${FK.brown || "#A3734F"}" stroke="${FINK}" stroke-width="1"/>` +
+      `<g fill="${FRAME_COLORS[k]}" stroke="${FINK}" stroke-width="2" stroke-linejoin="round">${FRAME_OUT[sh]}</g>` +
+      `<defs><clipPath id="${clip}">${FRAME_IN[sh]}</clipPath></defs>` +
+      `<g fill="#FFFCF5" stroke="none">${FRAME_IN[sh]}</g>` +
+      `<g clip-path="url(#${clip})"><circle cx="${[38, 22, 39][k]}" cy="27" r="4.6" fill="${FK.honey || "#F0AE45"}"/><path d="${FRAME_HILLS[k]}" fill="${FK.sprout || "#A8C870"}" stroke="${FINK}" stroke-width="1.1" stroke-linejoin="round"/></g>` +
+      `<g fill="none" stroke="${FINK}" stroke-width="1.4" stroke-linejoin="round">${FRAME_IN[sh]}</g>` +
+      `<circle cx="30" cy="41" r="6.6" fill="${FK.white || "#FFFDF7"}" stroke="${FINK}" stroke-width="1.2"/>` +
+      `<text x="30" y="44.4" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="${FINK}">${i + 1}</text>`;
+  }
+  const frameSvg = (i) => `<svg viewBox="0 0 60 62" aria-hidden="true">${frameBody(i)}</svg>`;
+  /* 완성 카드 그림: 벽지 위에 두 줄, 한 줄에 액자 6개씩 */
+  function wallSvg() {
+    let fr = "";
+    for (let i = 0; i < FRAME_MAX; i++) {
+      const r = i < 6 ? 0 : 1, k = r ? i - 6 : i, SC = 1.12, x = 50 + k * 68 - 30 * SC, y = 14 + r * 92;
+      fr += `<g class="pf-frame" transform="translate(${x.toFixed(1)} ${y}) scale(${SC})">${frameBody(i)}</g>`;
+    }
+    return `<svg viewBox="0 0 440 200" aria-hidden="true"><rect x="2" y="2" width="436" height="196" rx="10" fill="#F6EEDD" stroke="${FINK}" stroke-width="2"/>` +
+      `<path d="M2 186 H438" stroke="${FK.sand || "#DDBE8E"}" stroke-width="6"/>${fr}</svg>`;
+  }
+  const FRAME_ICON = '<svg viewBox="0 0 60 62" aria-hidden="true"><path class="pf-s" d="M30 4 L18 15 M30 4 L42 15"/><rect class="pf-o" x="9" y="14" width="42" height="44" rx="3"/><rect class="pf-h" x="16" y="21" width="28" height="30" rx="1.5"/></svg>';
+  JN.puzzleFrames = { max: FRAME_MAX, svg: (i) => frameSvg(i) };   // 그림 모아 보기(시험·캡처)용
+
   JN.registerGame({
     id: "퍼즐", stages: STAGES, stageLabel: (st) => st.name,
     hintHelp: { always: T("g.puzzle.hh.always"), button: T("g.puzzle.hh.button"), none: T("g.puzzle.hh.none") },
     parentNote: T("g.puzzle.parentNote"),
+    /* 보호자 설정의 '액자 벽 비우기': 지우는 것은 이 아이의 액자 수(mem.frames)뿐이에요. 놀이 기록·그림 순서는 그대로 */
+    memReset: { key: "frames", max: FRAME_MAX, label: T("g.puzzle.reset.label"), sub: T("g.puzzle.reset.sub"), button: T("g.puzzle.reset.btn"), confirm: T("g.puzzle.reset.confirm"), done: T("g.puzzle.reset.done"), nowKey: "g.puzzle.reset.now" },
     chart: { key: "time", label: T("common.time"), unit: T("common.unit.sec") },
     describe: (e) => U.fmtTime(e.time) + T("g.puzzle.describe", { n: e.pieces || "" }) + (e.restarts ? T("g.puzzle.describe.restart", { n: e.restarts }) : "") + (e.hints ? T("g.number.describe.hint", { n: e.hints }) : ""),
     intro: (st) => T("g.puzzle.intro", { n: st.cols * st.rows }),
@@ -74,7 +124,21 @@
       fillTray();
 
       const status = h("span", { class: "pz-count", text: "" });
-      ctx.status(status);
+      /* 액자 벽 (상태 칸): 액자 그림 + n/12 */
+      const framesNow = () => Math.max(0, Math.min(FRAME_MAX, mem.frames | 0));
+      const fTxt = h("span", { class: "pf-n" }), fIcon = h("i", { class: "pf-i", "aria-hidden": "true", svg: FRAME_ICON });
+      const frameBox = h("span", { class: "pf-wall" }, fIcon, fTxt);
+      const paintFrames = () => { fTxt.textContent = framesNow() + "/" + FRAME_MAX; frameBox.setAttribute("aria-label", T("g.puzzle.wall", { n: framesNow(), max: FRAME_MAX })); };
+      paintFrames();
+      ctx.status(h("span", { class: "pz-status" }, status, frameBox));
+      let frameGot = 0, completed = false, doneCard = null;
+      /* 첫 판 손짓: 조각을 골랐으면 그 조각이 들어갈 자리, 아니면 상자 맨 앞 조각을 가리켜요 */
+      const nudgeTarget = () => {
+        if (done || !active || drag) return null;
+        if (sel >= 0 && !placed[sel]) return cells[sel];
+        return tray.querySelector(".pz-piece:not(.placed)");
+      };
+      const nudge = U.nudge(ctx, nudgeTarget);
       const paintCount = () => { status.textContent = T("g.puzzle.count", { a: placed.filter(Boolean).length, n }); };
       paintCount();
       const againBtn = h("button", { type: "button", class: "jn-btn", id: "pzAgain", text: T("g.puzzle.again") });
@@ -89,23 +153,45 @@
       function place(i, cellIdx) {   // 조각 i 를 cellIdx 번째 자리에 놓기 (맞으면 붙고, 아니면 그대로 남아요)
         if (done || !active || placed[i] || placed[cellIdx]) return false;
         if (i !== cellIdx) {
-          wrong++;   // 벌 없음: 기록에 '다른 자리에 놓아 봄'으로만 남고, 조각은 그대로예요
+          wrong++; nudge.wrong();   // 벌 없음: 기록에 '다른 자리에 놓아 봄'으로만 남고, 조각은 그대로예요
           const c = cells[cellIdx]; c.classList.add("nope"); setTimeout(() => c.classList.remove("nope"), 700);
           ctx.say(T("g.puzzle.say.nope"));
           return false;
         }
-        placed[i] = true; clearHint(); select(-1);
+        placed[i] = true; clearHint(); select(-1); nudge.ok();
         pieces[i].classList.add("placed"); cells[i].classList.add("done");
         ctx.sound("ok"); paintCount();
         if (placed.every(Boolean)) finish(); else ctx.say(placed.filter(Boolean).length === 1 ? T("g.puzzle.say.first") : T("g.puzzle.say.more"));
         return true;
       }
       function finish() {
-        done = true; clearHint();
+        done = true; clearHint(); nudge.stop();
         const time = ctx.timer.stop();
         againBtn.disabled = true;
+        const grew = addFrame(), nf = framesNow();   // addFrame 이 저장(ctx.saveMem)까지 해요
         ctx.say(T("g.puzzle.say.done"));
-        ctx.later(() => ctx.finish({ cleared: true, time, mistakes: wrong, hints, metrics: { pieces: n, restarts }, title: T("g.puzzle.title"), line: T("g.puzzle.line", { n }), bestKey: lv.id, bestValue: U.r1(time) }), JN.ms(900));
+        const fin = () => ctx.finish({ cleared: true, time, mistakes: wrong, hints, metrics: { pieces: n, restarts }, title: T("g.puzzle.title"),
+          line: T("g.puzzle.line", { n }) + " " + T(completed ? "g.puzzle.line.full" : grew ? "g.puzzle.line.frame" : "g.puzzle.line.again", { n: nf, max: FRAME_MAX }), bestKey: lv.id, bestValue: U.r1(time) });
+        ctx.later(() => { if (completed) showDone(fin); else fin(); }, JN.ms(900));
+      }
+      function addFrame() {   // 벽에 액자 하나 (12개가 다 걸렸으면 그대로)
+        const k = framesNow();
+        if (k >= FRAME_MAX) { ctx.saveMem(); return false; }
+        mem.frames = k + 1; ctx.saveMem(); frameGot++; if (k + 1 >= FRAME_MAX) completed = true;
+        paintFrames(); fIcon.innerHTML = frameSvg(k); fIcon.classList.add("pop");
+        ctx.later(() => { fIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 액자 벽 완성 카드: 액자 12개 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(next) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "pfDoneOk" }, T("g.puzzle.done.ok"));
+        doneCard = h("div", { class: "dw-done pf-done", id: "pfDone", role: "group", "aria-label": T("g.puzzle.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.puzzle.done.title") }), h("div", { class: "pf-donewall", "aria-hidden": "true", svg: wallSvg() }), h("p", { text: T("g.puzzle.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; next(); } });
+        ctx.say(T("g.puzzle.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
 
       /* 조각: 끌어다 놓기 · 누르면 고르기 */
@@ -140,7 +226,7 @@
         p.addEventListener("pointercancel", (e) => end(e, true));
         p.addEventListener("click", (e) => { if (e.detail === 0 && active && !done && !placed[i]) select(sel === i ? -1 : i); });   // 키보드(Enter·Space)
       });
-      cells.forEach((c, k) => U.onTap(c, () => { if (sel >= 0) place(sel, k); else if (!placed[k] && active && !done) ctx.say(T("g.puzzle.say.pickfirst")); }));
+      cells.forEach((c, k) => U.onTap(c, () => { if (sel >= 0) place(sel, k); else if (!placed[k] && active && !done) { ctx.say(T("g.puzzle.say.pickfirst")); nudge.wrong(); } }));
 
       U.onTap(againBtn, () => {   // 다시 섞기: 놓은 조각을 모두 거두고 새로 섞어요 (벌 없음)
         if (done || !active) return;
@@ -192,11 +278,12 @@
       }
       layout();
       return {
-        start() { active = true; ctx.timer.start(); ctx.say(T("g.puzzle.say.begin")); },
+        start() { active = true; ctx.timer.start(); ctx.say(T("g.puzzle.say.begin")); nudge.arm(); },
         resize: layout,
-        destroy() { active = false; done = true; clearHint(); if (drag && drag.ghost) drag.ghost.remove(); drag = null; },
+        destroy() { active = false; done = true; clearHint(); nudge.stop(); if (drag && drag.ghost) drag.ghost.remove(); drag = null; },
         test: {
-          state: () => ({ n, placed: placed.filter(Boolean).length, sel, done }),
+          state: () => ({ n, placed: placed.filter(Boolean).length, sel, done, wrong }),
+          frames: () => ({ frames: framesNow(), frameGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), done, wrong }),
           pieces: () => [...tray.querySelectorAll(".pz-piece:not(.placed)")].map((p) => +p.dataset.i),
         },
       };

@@ -1209,3 +1209,17 @@
 .mk-donerack svg { width: 100%; height: auto; display: block; }
 @media (prefers-reduced-motion: reduce) { .mk-rack .mk-i { transition: none; } }
 .mk-done h2 { word-break: keep-all; }
+/* 퍼즐 맞추기 액자 벽 (수집, 2026-11-29) */
+.pz-status { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pf-wall { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-wall .pf-i { width: 26px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
+.pf-wall .pf-i.pop { transform: scale(1.18); }
+.pf-wall .pf-i svg { width: 100%; height: 100%; display: block; }
+.pf-wall .pf-o { fill: var(--c-sage-tint, #DCEBD3); stroke: var(--c-pencil); stroke-width: 2.4; stroke-linejoin: round; }
+.pf-wall .pf-h { fill: var(--c-surface); stroke: var(--c-pencil); stroke-width: 1.6; }
+.pf-wall .pf-s { fill: none; stroke: var(--c-pencil); stroke-width: 2; stroke-linecap: round; }
+.pf-donewall { width: 100%; max-width: 420px; }
+.pf-donewall svg { width: 100%; height: auto; display: block; }
+.pf-done h2 { word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .pf-wall .pf-i { transition: none; } }
+#pzAgain { white-space: nowrap; }
