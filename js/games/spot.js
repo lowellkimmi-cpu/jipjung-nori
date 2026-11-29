@@ -1,6 +1,11 @@
 /* 다른 그림 찾기 — 두 그림에서 다른 곳 찾기.
    단계가 오를수록 그림이 복잡해지고 그림체가 바뀌어요 (굵은 선 → 색면 → 색면+그림자 → 수채화 → 연필 스케치 → 사진).
-   장면 그림은 원래 놀이의 데이터를 그대로 옮겼고, 1~2단계 '굵은 선'은 먹색 테두리를 더했어요. */
+   장면 그림은 원래 놀이의 데이터를 그대로 옮겼고, 1~2단계 '굵은 선'은 먹색 테두리를 더했어요.
+   - 풍선 다발(수집, 보충 기획 3-2, 2026-11-29): 한 판을 끝낼 때마다 풍선이 정해진 순서대로 하나씩 늘어요(무작위 아님, 12개).
+     다른 곳 아닌 데를 몇 번 눌렀든 한 판을 끝까지 하면 1개(벌 없음). 12개가 다 모이면 '완성 카드'로 끝이고 저절로 새로 시작하지 않아요.
+     새로 시작은 보호자 설정의 '풍선 다발 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요 (바깥으로 보내지 않아요). 점수·순위 없음.
+   - 첫 판 손짓 도우미(2026-11-29): 이 놀이를 처음 하는 아이에게만, 다른 곳 아닌 데를 두 번 누르거나 한참 가만있으면
+     손 그림이 아직 못 찾은 다른 곳 하나를 가리켜요. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, rnd = U.rnd, shuffle = U.shuffle, T = JN.t;   // T: 화면 글자는 lang/ko.js 에서
@@ -90,6 +95,40 @@
   // 바닥에 놓인 물건 (색면+그림자 그림체에서 그림자를 그려요)
   const GROUNDED = new Set(['tree','flower','slide','bench','umbrella','crab','shell','starfish','bucket','pot','kettle','mushroom','rabbit','rock','ball','cup','apple','plate']);
   const PROP_TYPES = ['star','flower','shell','ball','butterfly','apple'];
+
+  /* ---------- 풍선 다발 12개 (정해진 순서) ----------
+     풍선 모양 4가지(둥근·하트·길쭉한·네모난) × 색 3가지 + 가운데 번호. 색만으로 구별하지 않게 모양과 번호가 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불 조각·별·양말·기차 칸·꿀단지…)과 겹치지 않게 '풍선'이에요. 얼굴 없음(새 캐릭터 아님) */
+  const BAL_MAX = 12;
+  const BAL_SHAPES = [
+    `<ellipse cx="30" cy="22" rx="15" ry="17"/>`,                                                         // 둥근 풍선
+    `<path d="M30 39 C22 32 13 26 13 16 C13 9 18 5 23 5 C26.5 5 29 7 30 10 C31 7 33.5 5 37 5 C42 5 47 9 47 16 C47 26 38 32 30 39Z"/>`,   // 하트 풍선
+    `<ellipse cx="30" cy="21" rx="10.5" ry="18"/>`,                                                        // 길쭉한 풍선
+    `<path d="M19 6 H41 Q46 6 46 11 V30 Q46 37 37 38 H23 Q14 37 14 30 V11 Q14 6 19 6Z"/>`];                // 네모난 풍선
+  const BAL_COLORS = [K.sky || "#82ADD3", K.apricot || "#EB9468", K.leaf || "#76A03E"];
+  function balloonBody(i, noString) {
+    const k = i % 4, c = BAL_COLORS[Math.floor(i / 4) % 3];
+    return (noString ? "" : `<path d="M30 42 Q25 49 31 53 Q36 57 30 60" fill="none" stroke="${I}" stroke-width="1.6" stroke-linecap="round"/>`) +
+      `<path d="M27.5 43.5 L30 38.5 L32.5 43.5Z" fill="${c}" stroke="${I}" stroke-width="1.6" stroke-linejoin="round"/>` +
+      `<g fill="${c}" stroke="${I}" stroke-width="2" stroke-linejoin="round">${BAL_SHAPES[k]}</g>` +
+      `<circle cx="30" cy="21" r="7.5" fill="${W}" stroke="${I}" stroke-width="1.4"/>` +
+      `<text x="30" y="24.6" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="${I}">${i + 1}</text>`;
+  }
+  const balloonSvg = (i) => `<svg viewBox="0 0 60 62" aria-hidden="true">${balloonBody(i)}</svg>`;
+  /* 완성 카드 그림: 풍선 12개가 두 줄로 떠 있고 줄이 아래 한 점(리본)으로 모여요 */
+  function bunchSvg() {
+    const SC = 1.15;
+    let strings = "", tops = "";
+    for (let i = 0; i < BAL_MAX; i++) {
+      const row = i < 6 ? 0 : 1, k = row ? i - 6 : i, x = 13 + k * 70, y = row ? 66 : 6;
+      const sx = x + 30 * SC, sy = y + 43 * SC;
+      strings += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${((sx + 220) / 2).toFixed(1)} ${(sy + 70).toFixed(1)} 220 186" fill="none" stroke="${I}" stroke-width="1.3" opacity=".7"/>`;
+      tops += `<g class="sb-bal" transform="translate(${x} ${y}) scale(${SC})">${balloonBody(i, true)}</g>`;
+    }
+    return `<svg viewBox="0 0 440 206" aria-hidden="true"><rect x="2" y="2" width="436" height="202" rx="10" fill="${K.paper || "#FDF6E6"}" stroke="${I}" stroke-width="2"/>${strings}${tops}` +
+      `<path d="M206 180 L220 189 L234 180 L230 198 L220 191 L210 198Z" fill="${A}" stroke="${I}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  }
+  const BAL_ICON = '<svg viewBox="0 0 60 62" aria-hidden="true"><path class="sb-s" d="M30 42 Q25 49 31 53 Q36 57 30 60"/><ellipse class="sb-o" cx="30" cy="22" rx="15" ry="17"/></svg>';
 
   /* ---------- 사진 단계: photos/사진목록.js (index.html 이 미리 읽음) → 이미지 크기 확인 → (http 일 때) 정답.json ---------- */
   let PHOTOS = [];
@@ -204,6 +243,8 @@
     hintHelp: { always: T("g.spot.hh.always"), button: T("g.spot.hh.button"), none: T("g.spot.hh.none") },
     extraSettings: [{ key: "hintAfterSec", type: "select", label: T("g.spot.x.after"), def: 30, options: [15, 30, 45, 60].map((n) => [n, T("common.sec", { n })]) }],
     parentNote: T("g.spot.parentNote"),
+    /* 보호자 설정의 '풍선 다발 비우기': 지우는 것은 이 아이의 풍선 수(mem.balloons)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "balloons", max: BAL_MAX, label: T("g.spot.reset.label"), sub: T("g.spot.reset.sub"), button: T("g.spot.reset.btn"), confirm: T("g.spot.reset.confirm"), done: T("g.spot.reset.done"), nowKey: "g.spot.reset.now" },
     chart: { key: "time", label: T("common.time"), unit: T("common.unit.sec") },
     describe: (e) => U.fmtTime(e.time) + T("g.spot.describe", { m: e.mistakes || 0 }) + (e.hints ? T("g.number.describe.hint", { n: e.hints }) : ""),
     intro: (st) => T("g.spot.intro", { n: st.diffs }),
@@ -218,7 +259,21 @@
       const pics = h("div", { class: "sd-pics" }, wrapL, wrapR); board.appendChild(pics);
       let diffs = [], found = 0, done = true, hintShown = false, hints = 0, autoHints = 0, wrong = 0, lastFind = 0, iv = 0;
       const dotsBox = h("span", { class: "sd-dots", "aria-label": T("g.spot.count.aria") });
-      ctx.status(dotsBox);
+      /* 풍선 다발 (상태 칸, 찾은 개수 옆): 풍선 그림 + n/12 */
+      const balNow = () => Math.max(0, Math.min(BAL_MAX, mem.balloons | 0));
+      const bTxt = h("span", { class: "sb-n" }), bIcon = h("i", { class: "sb-i", "aria-hidden": "true", svg: BAL_ICON });
+      const bunch = h("span", { class: "sb-bunch" }, bIcon, bTxt);
+      const paintBunch = () => { bTxt.textContent = balNow() + "/" + BAL_MAX; bunch.setAttribute("aria-label", T("g.spot.bunch", { n: balNow(), max: BAL_MAX })); };
+      paintBunch(); ctx.status(h("span", { class: "sd-status" }, dotsBox, bunch));
+      let balGot = 0, completed = false, doneCard = null;
+      /* 첫 판 손짓 도우미: 아직 못 찾은 다른 곳 하나를 '가' 그림 위 화면 좌표로 알려 줘요 */
+      const diffTarget = () => {
+        if (done) return null;
+        const d = diffs.find((x) => !x.found), m = d && left.getScreenCTM(); if (!m) return null;
+        const r = hitR(d.left) * Math.abs(m.a);
+        return { getBoundingClientRect: () => ({ left: m.a * d.left.x + m.e - r, top: m.d * d.left.y + m.f - r, width: r * 2, height: r * 2 }) };
+      };
+      const nudge = U.nudge(ctx, diffTarget, { idleMs: 15000 });
 
       function makeDrawing() {
         const sceneIdx = (mem.scene | 0) % SCENES.length, scene = SCENES[sceneIdx], style = scene.style || lv.style;
@@ -312,10 +367,10 @@
         if (best) {
           best.found = true; found++; lastFind = Date.now(); clearHint();
           circle(left, "mark", best.left.x, best.left.y, hitR(best.left) - 4); circle(right, "mark", best.right.x, best.right.y, hitR(best.right) - 4);
-          ctx.sound("ok"); paintDots();
+          ctx.sound("ok"); paintDots(); nudge.ok();
           if (found === diffs.length) finish(); else ctx.say(found === 1 ? T("g.spot.say.first") : T("g.spot.say.more"));
         } else {
-          wrong++;
+          wrong++; nudge.wrong();   // 벌은 없어요. 물결만 살짝 (처음 하는 아이는 두 번째부터 손이 도와줘요)
           const r = circle(svg, "ripple", p[0], p[1], 22); setTimeout(() => r.remove(), 800);
         }
       }
@@ -333,24 +388,47 @@
         });
       }
       function finish() {
-        done = true; clearHint(); clearInterval(iv);
+        done = true; clearHint(); clearInterval(iv); nudge.stop();
         const time = ctx.timer.stop();
-        ctx.finish({ cleared: true, time, mistakes: wrong, hints, metrics: { autoHints }, title: T("g.spot.title"), line: T("g.spot.line", { n: diffs.length }),
+        const grew = addBalloon(), n = balNow();
+        const fin = () => ctx.finish({ cleared: true, time, mistakes: wrong, hints, metrics: { autoHints }, title: T("g.spot.title"),
+          line: T("g.spot.line", { n: diffs.length }) + " " + T(completed ? "g.spot.line.full" : grew ? "g.spot.line.bal" : "g.spot.line.again", { n, max: BAL_MAX }),
           bestKey: lv.id, bestValue: U.r1(time) });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      function addBalloon() {   // 풍선 다발에 풍선 하나 (12개가 다 모였으면 그대로)
+        const n = balNow();
+        if (n >= BAL_MAX) return false;
+        mem.balloons = n + 1; ctx.saveMem(); balGot++; if (n + 1 >= BAL_MAX) completed = true;
+        paintBunch(); bIcon.innerHTML = balloonSvg(n); bIcon.classList.add("pop");
+        ctx.later(() => { bIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 풍선 다발 완성 카드: 풍선 12개 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(next) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "sbDoneOk" }, T("g.spot.done.ok"));
+        doneCard = h("div", { class: "dw-done sb-done", id: "sbDone", role: "group", "aria-label": T("g.spot.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.spot.done.title") }), h("div", { class: "sb-donebunch", "aria-hidden": "true", svg: bunchSvg() }), h("p", { text: T("g.spot.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; next(); } });
+        ctx.say(T("g.spot.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => { if (!done && !hintShown) { hints++; showHint(); } });
       diffs = lv.style === "photo" && PHOTOS.length ? makePhoto() : makeDrawing();
       paintDots(); layout();
       return {
         start() {
-          done = false; lastFind = Date.now(); ctx.timer.start(); ctx.say(T("g.spot.say.begin"));
+          done = false; lastFind = Date.now(); ctx.timer.start(); ctx.say(T("g.spot.say.begin")); nudge.arm();
           iv = setInterval(() => {
             if (!done && mode === "always" && !hintShown && Date.now() - lastFind >= (Number(set.hintAfterSec) || 30) * 1000 / JN.TIME_SCALE) { autoHints++; showHint(); }
           }, 500);
         },
         resize: layout,
-        destroy() { done = true; clearInterval(iv); },
-        test: { diffs: () => diffs.map((d) => ({ x: d.left.x, y: d.left.y, found: d.found })), toClient: (x, y) => { const r = left.getBoundingClientRect(); return [r.left + x * r.width / 400, r.top + y * r.height / 300]; } },
+        destroy() { done = true; clearInterval(iv); nudge.stop(); },
+        test: { state: () => ({ found, wrong, done, balloons: balNow(), balGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
+          diffs: () => diffs.map((d) => ({ x: d.left.x, y: d.left.y, found: d.found })), toClient: (x, y) => { const r = left.getBoundingClientRect(); return [r.left + x * r.width / 400, r.top + y * r.height / 300]; } },
       };
     },
   });
