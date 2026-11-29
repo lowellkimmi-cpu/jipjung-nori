@@ -106,6 +106,15 @@
       board.append(picsEl, slotsEl, area);
       const prog = h("span", { class: "qprog" }); ctx.status(prog);
       let qi = -1, S = null, si = 0, picks = [], busy = true, mistakes = 0, hints = 0, said = 0, heard = 0, hinted = 0, read = null, phase = "wait", alive = true;
+      /* 첫 판 손짓 도우미: 고를 때는 맞는 카드(마음대로 단계는 첫 카드)·맞는 그림 줄, 다 만들면 '말했어요' 단추를 가리켜요 */
+      const nudge = U.nudge(ctx, () => {
+        if (!alive || !S) return null;
+        if (phase === "said") return area.querySelector("#snSaid");
+        if (busy || phase !== "pick") return null;
+        if (st.type === "read") return read ? area.querySelector('.sn-rowbtn[data-k="' + read.answer + '"]') : null;
+        const s = S.slots[si]; if (!s) return null;
+        return area.querySelector('.sn-card[data-k="' + (s.free ? 0 : s.cards.indexOf(s.answer)) + '"]');
+      });
       const canSpeak = () => !!set.sound && set.wordSound !== "off" && JN.speakAvailable();
       const wantSpeak = () => !!set.sound && set.wordSound !== "off";
       function speakSlot(text) {
@@ -162,20 +171,20 @@
         paintSlots();
         if (si >= S.slots.length) return complete();
         paintCards();
-        busy = false;
+        busy = false; nudge.arm();
       }
       function choose(k) {
         if (busy) return;
         const s = S.slots[si], b = area.querySelector('[data-k="' + k + '"]');
         if (!b || b.classList.contains("miss")) return;
         if (s.free || s.cards[k] === s.answer) {
-          picks[si] = s.cards[k]; si++; busy = true;
+          picks[si] = s.cards[k]; si++; busy = true; nudge.ok();
           ctx.sound("tap");
           b.classList.add("picked");
           ctx.later(() => { busy = false; nextSlot(); }, 250 / JN.TIME_SCALE);
           return;
         }
-        mistakes++;
+        mistakes++; nudge.wrong();
         b.classList.add("miss");
         const note = h("span", { class: "again-note", text: TX("g.sentence.again.card") });
         b.appendChild(note);
@@ -199,6 +208,7 @@
           st.type === "free" ? h("p", { class: "sn-fun", text: TX("g.sentence.fun") }) : null,
           h("div", { class: "sn-btns" }, sayBtn, skip)].filter(Boolean));
         ctx.say(st.type === "free" ? TX("g.sentence.say.free.done") : TX("g.sentence.say.done"));
+        nudge.arm();
       }
       /* 7단계: 글자 문장 → 그림 줄 고르기 */
       function paintRead() {
@@ -215,7 +225,7 @@
           list.appendChild(b);
         });
         area.appendChild(list);
-        phase = "pick"; busy = false;
+        phase = "pick"; busy = false; nudge.arm();
         ctx.say(TX("g.sentence.say.read"));
       }
       function chooseRow(k) {
@@ -223,11 +233,11 @@
         const b = area.querySelector('[data-k="' + k + '"]');
         if (!b || b.classList.contains("miss")) return;
         if (k === read.answer) {
-          busy = true; b.classList.add("right"); JN.markRight(b); ctx.sound("ok");
+          busy = true; b.classList.add("right"); JN.markRight(b); ctx.sound("ok"); nudge.ok();
           ctx.later(() => { picsEl.hidden = false; paintPics(S.pics, picsEl); slotsEl.textContent = ""; complete(); }, T.okMs / JN.TIME_SCALE);
           return;
         }
-        mistakes++;
+        mistakes++; nudge.wrong();
         b.classList.add("miss");
         const note = h("span", { class: "again-note", text: TX("g.word.again") });
         b.appendChild(note);
@@ -261,7 +271,7 @@
         nextSlot();
       }
       function end() {
-        busy = true; phase = "end";
+        busy = true; phase = "end"; nudge.stop();
         const time = ctx.timer.stop();
         ctx.finish({ cleared: st.type === "free" ? true : mistakes <= 2, time, mistakes, hints, metrics: { said, heard, sentences: PER_GAME },
           title: TX("g.sentence.title"), line: TX("g.word.line.say", { n: said }) });
@@ -283,9 +293,9 @@
         start() { ctx.timer.start(); next(); },
         resize: layout,
         soundChanged() { if (alive) refreshSpeak(); },
-        destroy() { alive = false; busy = true; unVoices(); JN.speakStop(); },
+        destroy() { alive = false; busy = true; nudge.stop(); unVoices(); JN.speakStop(); },
         test: {
-          state: () => ({ type: st.type, qi, n: PER_GAME, busy, phase, si,
+          state: () => ({ type: st.type, qi, n: PER_GAME, busy, phase, si, mistakes, nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(),
             answer: !S || busy ? -1 : st.type === "read" ? (read ? read.answer : -1) : S.slots[si] ? (S.slots[si].free ? 0 : S.slots[si].cards.indexOf(S.slots[si].answer)) : -1,
             text: S ? sentenceText(S, st.type === "free" ? picks : null) : "" }),
           make: (i) => { const s = makeSentence(STAGES[i]); return { text: sentenceText(s), slots: s.slots.map((x) => ({ cards: x.cards.slice(), answer: x.answer })) }; },

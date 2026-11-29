@@ -85,6 +85,13 @@
       const qs = makeQuestions(st);
       let qi = -1, q = null, busy = true, said = 0, heard = 0, mistakes = 0, hints = 0, step = 0, found = [], faded = 0, revealed = false, alive = true;
       let unVoices = () => {};
+      /* 첫 판 손짓 도우미: 보고 말하기는 '말했어요' 단추, 찾기는 지금 누를 낱말 카드를 가리켜요 */
+      const nudge = U.nudge(ctx, () => {
+        if (busy || !q || !alive) return null;
+        if (st.mode === "say") return foot.querySelector("#wdSaid");
+        const grid = main.querySelector(".wd-grid"), e = expectedSet()[0];
+        return grid && e != null ? grid.children[e] || null : null;
+      });
 
       const canSpeak = () => !!set.sound && set.wordSound !== "off" && JN.speakAvailable();
       const wantSpeak = () => !!set.sound && set.wordSound !== "off";
@@ -194,12 +201,12 @@
         const grid = main.querySelector(".wd-grid"), b = grid.children[k];
         if (!b || b.classList.contains("right") || b.classList.contains("miss")) return;
         if (expectedSet().includes(k)) {
-          right(b, k);
+          right(b, k); nudge.ok();
           if (st.mode === "order") { step++; paintSlots(); if (step >= q.targets.length) return doneQ(); markExpected(); ctx.say(TX("g.word.say.next")); return; }
           if (st.mode === "sound") { found.push(k); paintSlots(); if (found.length >= q.targets.length) return doneQ(); ctx.say(TX("g.word.say.more")); return; }
           return doneQ();
         }
-        mistakes++;
+        mistakes++; nudge.wrong();
         b.classList.add("miss");
         const note = h("span", { class: "wd-again", text: TX("g.word.again") });
         b.appendChild(note);
@@ -250,10 +257,10 @@
         q = qs[qi]; step = 0; found = []; faded = 0; revealed = false;
         paintProg();
         if (st.mode === "say") paintSay(); else paintFind();
-        busy = false;
+        busy = false; nudge.arm();
       }
       function end() {
-        busy = true;
+        busy = true; nudge.stop();
         const time = ctx.timer.stop(), say = st.mode === "say";
         const limit = st.mode === "sound" ? 3 : 2;
         ctx.finish({ cleared: say ? true : mistakes <= limit, time, mistakes, hints,
@@ -282,9 +289,10 @@
         start() { ctx.timer.start(); next(); },
         resize: layout,
         soundChanged() { if (alive) refreshSpeak(); },
-        destroy() { alive = false; busy = true; unVoices(); JN.speakStop(); },
+        destroy() { alive = false; busy = true; nudge.stop(); unVoices(); JN.speakStop(); },
         test: {
-          state: () => ({ mode: st.mode, qi, n: qs.length, busy, phase: !q || busy ? "wait" : st.mode === "say" ? "say" : "find", expected: q ? expectedSet() : [], said, heard }),
+          state: () => ({ mode: st.mode, qi, n: qs.length, busy, phase: !q || busy ? "wait" : st.mode === "say" ? "say" : "find", expected: q ? expectedSet() : [], said, heard, mistakes,
+            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
           questions: () => qs.map((x) => ({ words: x.words.map((w) => w.w), targets: x.targets, base: x.base ? x.base.w : null })),
           promptText: () => (q ? promptText() : ""),
         },

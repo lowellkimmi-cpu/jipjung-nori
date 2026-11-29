@@ -137,6 +137,8 @@
       let qi = -1, q = null, step = "face", busy = true, mistakes = 0, hints = 0, heard = 0, hinted = 0, phase = "wait", alive = true, answerK = -1;
       const canSpeak = () => !!set.sound && set.wordSound !== "off" && JN.speakAvailable();
       const wantSpeak = () => !!set.sound && set.wordSound !== "off";
+      /* 첫 판 손짓 도우미: 맞는 표정 카드·낱말 카드를 가리켜요 */
+      const nudge = U.nudge(ctx, () => (alive && !busy && q && phase === "pick" ? area.querySelector('.em-card[data-k="' + answerK + '"]') : null));
 
       function speakSlot(text) {
         const slot = h("span", { class: "wd-spk" }); slot.dataset.text = text; fillSpeak(slot); return slot;
@@ -192,7 +194,7 @@
         });
         area.appendChild(grid);
         if (mode === "always") { const b = grid.children[answerK]; if (b) b.classList.add("big"); }
-        phase = "pick"; busy = false; hinted = 0;
+        phase = "pick"; busy = false; hinted = 0; nudge.arm();
         ctx.say(st.mode === "w2f" ? TXT.sayW2F : st.mode === "f2w" ? TXT.sayF2W : step === "face" ? TXT.sayStoryFace : TXT.sayStoryWord);
       }
       function choose(i, keys) {
@@ -200,14 +202,14 @@
         const b = area.querySelector('[data-k="' + i + '"]');
         if (!b || b.classList.contains("miss") || b.classList.contains("faded")) return;
         if (keys[i] === q.ans) {
-          busy = true; b.classList.add("right"); JN.markRight(b); ctx.sound("ok");
+          busy = true; b.classList.add("right"); JN.markRight(b); ctx.sound("ok"); nudge.ok();
           if (st.mode === "story" && step === "face") {
             ctx.say(TXT.good);
             ctx.later(() => { step = "word"; paintTop(); paintCards(); }, T.okMs / JN.TIME_SCALE);
           } else ctx.later(next, T.okMs / JN.TIME_SCALE);
           return;
         }
-        mistakes++;   // 벌은 없어요: 그 카드만 잠깐 흐려지고 다시 고를 수 있어요
+        mistakes++; nudge.wrong();   // 벌은 없어요: 그 카드만 잠깐 흐려지고 다시 고를 수 있어요
         b.classList.add("miss");
         const note = h("span", { class: "again-note", text: TXT.again });
         b.appendChild(note);
@@ -223,7 +225,7 @@
         paintCards();
       }
       function end() {
-        busy = true; phase = "end";
+        busy = true; phase = "end"; nudge.stop();
         const time = ctx.timer.stop();
         ctx.finish({ cleared: mistakes <= 3, time, mistakes, hints, metrics: { questions: qs.length, heard },
           title: TXT.title, line: L("g.emotion.line", { n: qs.length }) });
@@ -239,9 +241,10 @@
         start() { ctx.timer.start(); next(); },
         resize() {},
         soundChanged() { if (alive) refreshSpeak(); },
-        destroy() { alive = false; busy = true; unVoices(); JN.speakStop(); },
+        destroy() { alive = false; busy = true; nudge.stop(); unVoices(); JN.speakStop(); },
         test: {
-          state: () => ({ mode: st.mode, qi, n: qs.length, busy, phase, step, answer: busy || !q ? -1 : answerK, ans: q ? q.ans : "" }),
+          state: () => ({ mode: st.mode, qi, n: qs.length, busy, phase, step, answer: busy || !q ? -1 : answerK, ans: q ? q.ans : "", mistakes,
+            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
           make: (i) => makeQuestions(STAGES[i]).map((x) => ({ ans: x.ans, cands: x.cands.slice(), wordCands: x.wordCands.slice(), story: x.story ? x.story.text : "" })),
           faceSvg: faceArt,
           stories: () => STORIES.map((s) => ({ k: s.k, text: s.text })),
