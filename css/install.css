@@ -1,9 +1,11 @@
 /* 설치 안내 페이지 (tokens.css 의 변수와 .jn-btn / .jn-card 만 써요. 색을 직접 쓰지 않아요) */
 html { background: var(--c-bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body.inst { margin: 0; min-height: 100vh; min-height: 100dvh; }
+body.inst { margin: 0; min-height: 100vh; min-height: 100dvh; word-break: keep-all; overflow-wrap: anywhere; }
+/* 단추에 display:flex 가 붙어 있어도 hidden 이면 꼭 숨겨요 (전에는 설치가 안 되는 기기에도 '앱으로 설치' 단추가 보였어요, 2026-12-01) */
+[hidden] { display: none !important; }
 .inst-wrap {
   max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sp-5);
-  padding: calc(var(--sp-5) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) calc(var(--sp-6) + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  padding: calc(var(--sp-5) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) calc(var(--sp-6) + 72px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
 }
 .inst-back { align-self: flex-start; }
 .inst-head { display: grid; justify-items: center; gap: var(--sp-2); text-align: center; }

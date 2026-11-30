@@ -22,10 +22,27 @@
     if (/Android/i.test(ua)) return "android";
     return "pc";
   }
+  /* 카카오톡·네이버·인스타 같은 앱 안의 화면(인앱 브라우저)은 '앱으로 설치'를 아예 못 해요 (2026-12-01 갤럭시 폴드 카카오톡에서 확인) */
+  function inApp() {
+    const ua = navigator.userAgent || "";
+    if (/KAKAOTALK/i.test(ua)) return "kakao";
+    if (/NAVER\(inapp|NAVER\/|Whale\/.*NAVER/i.test(ua)) return "naver";
+    if (/Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|BAND\//i.test(ua)) return "other";
+    return "";
+  }
+  function isSamsung() { return /SamsungBrowser/i.test(navigator.userAgent || ""); }
+  /* 바깥 브라우저(크롬·사파리)로 다시 여는 주소. 누를 때만 써요. 웹 주소(https)일 때만 만들어요 */
+  function externalUrl() {
+    if (!/^https:$/.test(location.protocol)) return "";
+    const app = inApp(), dev = device(), here = location.origin + location.pathname;   // # 과 ? 는 빼요(남이 붙인 #Intent; 가 끼어들지 않게)
+    if (app === "kakao") return "kakaotalk://web/openExternal?url=" + encodeURIComponent(here);
+    if (app && dev === "android") return "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+    return "";
+  }
   function canWork() { return /^https?:$/.test(location.protocol) && window.isSecureContext; }
 
   window.JN.Install = {
-    device, isStandalone,
+    device, isStandalone, inApp, isSamsung, externalUrl,
     canPrompt() { return !!deferred; },
     /* 웹 주소(https)로 열었는지: file:// 이나 http(내 PC 밖) 에서는 설치가 안 돼요 */
     canWork,

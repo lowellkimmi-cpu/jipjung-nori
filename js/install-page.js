@@ -3,7 +3,8 @@
   "use strict";
   const I = window.JN.Install;
   const $ = (id) => document.getElementById(id);
-  const btn = $("installBtn"), text = $("stateText"), result = $("installResult");
+  const btn = $("installBtn"), text = $("stateText"), result = $("installResult"), ext = $("openExternal");
+  let waited = false;   // 설치 단추를 몇 초 기다려도 안 오면 '메뉴로 설치' 안내로 바꿔요
 
   function render() {
     const dev = I.device();
@@ -14,9 +15,14 @@
       if (tag) tag.hidden = !mine;
     }
     btn.hidden = true;
+    if (ext) ext.hidden = true;
     const T = window.JN.t;   // 글자는 lang/ko.js 에서
     if (I.isStandalone()) {
       text.textContent = T("inst.state.standalone");
+    } else if (I.inApp()) {
+      text.textContent = T(I.inApp() === "kakao" ? "inst.state.kakao" : "inst.state.inapp");
+      const url = I.externalUrl();
+      if (ext && url) { ext.href = url; ext.hidden = false; }
     } else if (!I.canWork()) {
       text.textContent = T("inst.state.nowork");
     } else if (I.canPrompt()) {
@@ -24,8 +30,10 @@
       btn.hidden = false;
     } else if (dev === "ios") {
       text.textContent = T("inst.state.ios");
-    } else {
+    } else if (!waited) {
       text.textContent = T("inst.state.wait");
+    } else {
+      text.textContent = T(I.isSamsung() ? "inst.state.samsung" : dev === "android" ? "inst.state.menu" : "inst.state.menuPc");
     }
   }
 
@@ -35,4 +43,5 @@
   });
   I.onChange(render);
   render();
+  setTimeout(() => { waited = true; render(); }, 4000);
 })();
