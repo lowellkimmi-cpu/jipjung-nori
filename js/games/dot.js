@@ -4,7 +4,8 @@
    - 한 판 = 그림 3장. 벌 없음: 순서가 아닌 점을 누르면 그 점만 살짝 흔들리고, 다시 고르면 돼요.
    - 이미 이은 점을 다시 누르는 건 틀린 것으로 세지 않아요. 마지막 점을 이으면 첫 점으로 저절로 닫히고 그림에 색이 칠해져요.
    - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 다음 점을 가리켜요.
-   - 모으기(수집) 장치는 아직 없어요 → 업무목록 '(이어서)' 줄. 점수·순위 없음. */
+   - 크레용 상자(수집, 2026-12-01): 한 판(그림 3장)을 끝까지 하면 잘못 누른 점이 있어도 크레용이 정해진 순서대로 하나씩 상자에 들어가요(무작위 아님, 12개).
+     12개가 다 모이면 완성 카드. 새로 시작은 보호자 설정의 '크레용 상자 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.crayons). 점수·순위 없음. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, pick = U.pick, shuffle = U.shuffle, T = JN.t;
@@ -37,6 +38,46 @@
     ],
     picsPerGame: 3, passMistakes: 3, timing: { showPicMs: 1500 },
   };
+  /* 크레용 상자 12개 (정해진 순서): 크레용 색 12가지 + 겉종이 무늬 4가지(줄·물결·점·톱니). 색만으로 구별하지 않게 무늬도 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연·액자·보따리·열쇠·말풍선·조개·쿠키·등불·도장…)과 겹치지 않게 '크레용'이에요.
+     그리기 놀이 방과 어울리는 그림 도구. 얼굴·글자 없음 */
+  const CR_MAX = 12;
+  const CR_COLORS = ["#E9827A", "#F2A65E", "#F2CF5B", "#9CC97A", "#6FB3A8", "#7FA8D8", "#A493D2", "#E59AB8", "#B98A63", "#8EC5E8", "#C9D96A", "#F0B49A"];
+  function crayonBody(i) {
+    const INK = Art.INK || "#4A3F37", W = (Art.COLORS && Art.COLORS.white) || "#FFFDF7";
+    const c = CR_COLORS[i % CR_MAX], pat = i % 4;
+    let b = `<path d="M7 20 L12 6 L17 20 Z" fill="${c}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;   // 뾰족한 끝
+    b += `<rect x="5" y="19" width="14" height="50" rx="2.5" fill="${c}" stroke="${INK}" stroke-width="1.8"/>`;
+    b += `<rect x="5" y="30" width="14" height="28" fill="${W}" stroke="${INK}" stroke-width="1.4"/>`;                    // 겉종이
+    const marks = [
+      `<path d="M5 37 H19 M5 44 H19 M5 51 H19" stroke="${c}" stroke-width="2.6"/>`,                                    // 줄
+      `<path d="M5 40 Q8.5 36 12 40 T19 40 M5 49 Q8.5 45 12 49 T19 49" fill="none" stroke="${c}" stroke-width="2.4"/>`,  // 물결
+      `<circle cx="9" cy="37" r="2" fill="${c}"/><circle cx="15" cy="44" r="2" fill="${c}"/><circle cx="9" cy="51" r="2" fill="${c}"/>`,   // 점
+      `<path d="M5 41 L8.5 37 L12 41 L15.5 37 L19 41 M5 50 L8.5 46 L12 50 L15.5 46 L19 50" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`,   // 톱니
+    ];
+    b += marks[pat];
+    return b;
+  }
+  const crayonSvg = (i) => `<svg viewBox="0 0 24 74" aria-hidden="true">${crayonBody(i)}</svg>`;
+  /* 크레용 상자 그림 (가로 260 × 세로 220): 두 칸 상자에 6개씩 정해진 자리 */
+  function boxSvg() {
+    const C2 = Art.COLORS || {}, INK = Art.INK || "#4A3F37";
+    let b = `<rect x="4" y="4" width="252" height="212" rx="16" fill="${C2.paper || "#FDF6E6"}" stroke="${INK}" stroke-width="2.4"/>`;
+    for (let r = 0; r < 2; r++) {
+      const y = 14 + r * 102;
+      b += `<rect x="18" y="${y + 58}" width="224" height="30" rx="6" fill="${C2.sky || "#82ADD3"}" stroke="${INK}" stroke-width="2.2"/>`;   // 상자 앞판
+    }
+    for (let i = 0; i < CR_MAX; i++) {
+      const col = i % 6, row = Math.floor(i / 6), x = 30 + col * 35, y = 14 + row * 102 + (col % 2 ? 4 : 0);
+      b += `<g transform="translate(${x} ${y}) scale(1.1)">${crayonBody(i)}</g>`;
+    }
+    for (let r = 0; r < 2; r++) {   // 앞판을 크레용 앞에 한 번 더 (크레용 아래쪽이 상자 안에 들어간 것처럼)
+      const y = 14 + r * 102;
+      b += `<rect x="18" y="${y + 66}" width="224" height="22" rx="6" fill="${C2.sky || "#82ADD3"}" stroke="${INK}" stroke-width="2.2"/>`;
+    }
+    return `<svg viewBox="0 0 260 220" aria-hidden="true">${b}</svg>`;
+  }
+  const CR_ICON = `<svg viewBox="0 0 24 74" aria-hidden="true"><path class="cr-o" d="M7 20 L12 6 L17 20 Z"/><rect class="cr-o" x="5" y="19" width="14" height="50" rx="2.5"/><rect class="cr-w" x="5" y="30" width="14" height="28"/></svg>`;
   const minDist = (p) => { let m = 1e9; for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) m = Math.min(m, Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1])); return m; };
   /* 숫자·글자 자리: 꼭짓점의 바깥쪽(두 변 사이를 반으로 나눈 방향)으로 조금, 안으로 꺾인 점은 그림 안쪽으로.
      앞 글자와 겹치면 반대쪽 → 옆쪽 순서로 옮겨요 */
@@ -62,11 +103,13 @@
     id: "점잇기", stages: DATA.stages,
     hintHelp: { always: T("g.dot.hh.always"), button: T("g.dot.hh.button"), none: T("g.dot.hh.none") },
     parentNote: T("g.dot.parentNote"),
+    /* 보호자 설정의 '크레용 상자 비우기': 지우는 것은 이 아이의 크레용 수(mem.crayons)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "crayons", max: CR_MAX, label: T("g.dot.reset.label"), sub: T("g.dot.reset.sub"), button: T("g.dot.reset.btn"), confirm: T("g.dot.reset.confirm"), done: T("g.dot.reset.done"), nowKey: "g.dot.reset.now" },
     chart: { key: "pics", label: T("g.dot.chart"), unit: T("g.dot.unit") },
     describe: (e) => T("g.dot.describe", { n: e.pics || DATA.picsPerGame, m: e.mistakes || 0, time: U.fmtTime(e.time) }),
     intro: () => T("g.dot.intro"),
     mount(ctx) {
-      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board;
+      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board, mem = ctx.mem;
       board.classList.add("dt-board");
       const pad = h("div", { class: "dt-pad", role: "group", "aria-label": T("g.dot.pad.aria") });
       const caption = h("div", { class: "dt-cap", "aria-live": "polite" });
@@ -75,7 +118,13 @@
       while (order.length < DATA.picsPerGame) order.push(pick(st.pool));
       let picNo = 0, pic = null, nextI = 0, mistakes = 0, hints = 0, busy = true, ended = false, dots = [], hit = 40;
       const prog = h("span", { class: "qprog" });
-      ctx.status(prog);
+      /* 크레용 상자 (상태 칸): 크레용 그림 + n/12 */
+      const crNow = () => Math.max(0, Math.min(CR_MAX, mem.crayons | 0));
+      const crTxt = h("span", { class: "dt-crn" }), crIcon = h("i", { class: "cr-i", "aria-hidden": "true", svg: CR_ICON });
+      const crChip = h("span", { class: "dt-cr" }, crIcon, crTxt);
+      const paintCR = () => { crTxt.textContent = crNow() + "/" + CR_MAX; crChip.setAttribute("aria-label", T("g.dot.cr.aria", { n: crNow(), max: CR_MAX })); };
+      paintCR(); ctx.status(h("span", { class: "dt-stat" }, prog, crChip));
+      let crGot = 0, completed = false, doneCard = null;
       const nudge = U.nudge(ctx, () => (!busy && dots[nextI] ? dots[nextI] : null),
         { side: () => { const sp = pic && labelSpots(pic.pts)[nextI]; return sp && sp[1] > pic.pts[nextI][1] + 2 ? "up" : "down"; } });   // 숫자가 점 아래에 있으면 손은 위에서 와요
       const lab = (i) => (st.ganada ? GANADA[i] : String(i + 1));
@@ -149,13 +198,35 @@
         caption.textContent = T("g.dot.cap.next", { l: lab(nextI) });
         paint();
       }
+      function addCrayon() {   // 상자에 크레용 하나 (12개가 다 모였으면 그대로)
+        const n = crNow();
+        if (n >= CR_MAX) return false;
+        mem.crayons = n + 1; ctx.saveMem(); crGot++; if (n + 1 >= CR_MAX) completed = true;
+        paintCR(); crIcon.innerHTML = crayonSvg(n); crIcon.classList.add("pop");
+        ctx.later(() => { crIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
       function end() {
         if (ended) return;
         ended = true; busy = true; nudge.stop();
         const time = ctx.timer.stop();
-        ctx.finish({ cleared: mistakes <= DATA.passMistakes, time, mistakes, hints, metrics: { pics: DATA.picsPerGame, mistakes },
-          title: T("g.dot.title", { n: DATA.picsPerGame }), line: T("g.dot.line"),
+        const grew = addCrayon(), n = crNow();
+        const crLine = T(completed ? "g.dot.cr.line.full" : grew ? "g.dot.cr.line.got" : "g.dot.cr.line.again", { n, max: CR_MAX });
+        const fin = () => ctx.finish({ cleared: mistakes <= DATA.passMistakes, time, mistakes, hints, metrics: { pics: DATA.picsPerGame, mistakes },
+          title: T("g.dot.title", { n: DATA.picsPerGame }), line: T("g.dot.line") + " · " + crLine,
           bestKey: st.id, bestValue: time, higherBetter: false });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      /* 크레용 상자 완성 카드: 크레용 12개가 정해진 자리에 꽂힌 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(nextFn) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "dtDoneOk" }, T("g.dot.done.ok"));
+        doneCard = h("div", { class: "dw-done dt-done", id: "dtDone", role: "group", "aria-label": T("g.dot.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.dot.done.title") }), h("div", { class: "dt-donebox", "aria-hidden": "true", svg: boxSvg() }), h("p", { text: T("g.dot.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; nextFn(); } });
+        ctx.say(T("g.dot.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => {
         if (busy || !dots[nextI]) return;
@@ -170,7 +241,7 @@
         destroy() { busy = true; nudge.stop(); },
         test: {
           state: () => ({ picNo, next: nextI, n: pic ? pic.pts.length : 0, name: pic ? pic.name : "", busy, mistakes, hints, hit, ganada: !!st.ganada,
-            phase: ended ? "end" : busy ? "wait" : "tap", nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
+            phase: ended ? "end" : busy ? "wait" : "tap", crayons: crNow(), crGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
           minDists: () => Object.keys(PICS).map((k) => [k, Math.round(minDist(PICS[k].pts) * 10) / 10, PICS[k].pts.length]),
         },
       };

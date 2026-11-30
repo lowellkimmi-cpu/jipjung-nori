@@ -1141,6 +1141,19 @@
 .sw-done h2 { word-break: keep-all; }
 @media (prefers-reduced-motion: reduce) { .sw-ln .ln-i { transition: none; } }
 @media (max-height: 700px) { .sw-donestring { max-width: 230px; } }
+/* 점 잇기 크레용 상자 (수집, 2026-12-01) */
+.dt-stat { display: inline-flex; align-items: center; gap: 10px; }
+.dt-cr { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.dt-cr .cr-i { width: 12px; height: 34px; display: inline-block; transition: transform .5s ease-out; }
+.dt-cr .cr-i.pop { transform: scale(1.18); }
+.dt-cr .cr-i svg { width: 100%; height: 100%; display: block; }
+.dt-cr .cr-o { fill: var(--c-terracotta-tint); stroke: var(--c-pencil); stroke-width: 1.8; stroke-linejoin: round; }
+.dt-cr .cr-w { fill: var(--c-surface); stroke: var(--c-pencil); stroke-width: 1.4; }
+.dt-donebox { width: 100%; max-width: 360px; }
+.dt-donebox svg { width: 100%; height: auto; display: block; }
+.dt-done h2 { word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .dt-cr .cr-i { transition: none; } }
+@media (max-height: 700px) { .dt-donebox { max-width: 230px; } }
 /* 숫자 찾기: 숫자 기차 (수집, 2026-11-29) */
 .nt-train { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .nt-train .nt-i { width: 28px; height: 28px; display: inline-block; transition: transform .5s ease-out; }
