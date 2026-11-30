@@ -106,7 +106,11 @@
       if (!el || !r || r.width < 4) { arm(wrongs >= wrongAt ? 1200 : null); return; }   // 지금 가리킬 곳이 없으면 조금 뒤에 다시 봐요
       hide();
       hand = U.h("span", { class: "jn-hand", "aria-hidden": "true", svg: HAND_SVG });
-      hand.style.left = (r.left + r.width / 2) + "px"; hand.style.top = (r.top + r.height * 0.55) + "px";
+      /* 손끝이 가리킬 칸의 그림·글자를 덮지 않게: 큰 칸은 아래쪽을, o.side(el)==="up" 이면 위에서 거꾸로 내려와 가리켜요 */
+      const up = o.side && o.side(el) === "up";
+      if (up) hand.classList.add("up");
+      hand.style.left = (r.left + r.width / 2) + "px";
+      hand.style.top = (up ? r.top + r.height * 0.45 - 70 : r.top + r.height * (r.height > 90 ? 0.8 : 0.55)) + "px";
       document.body.appendChild(hand); shown++;
       idleT = ctx.later(() => { hide(); arm(); }, Math.max(JN.ms(showMs), 60));
     }

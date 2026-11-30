@@ -76,7 +76,8 @@
       let picNo = 0, pic = null, nextI = 0, mistakes = 0, hints = 0, busy = true, ended = false, dots = [], hit = 40;
       const prog = h("span", { class: "qprog" });
       ctx.status(prog);
-      const nudge = U.nudge(ctx, () => (!busy && dots[nextI] ? dots[nextI] : null));
+      const nudge = U.nudge(ctx, () => (!busy && dots[nextI] ? dots[nextI] : null),
+        { side: () => { const sp = pic && labelSpots(pic.pts)[nextI]; return sp && sp[1] > pic.pts[nextI][1] + 2 ? "up" : "down"; } });   // 숫자가 점 아래에 있으면 손은 위에서 와요
       const lab = (i) => (st.ganada ? GANADA[i] : String(i + 1));
 
       function svgFor() {

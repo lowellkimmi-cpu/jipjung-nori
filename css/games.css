@@ -26,6 +26,7 @@
 /* 첫 판 손짓 (core.js U.nudge): 손 그림이 가리키는 곳 아래에서 천천히 위아래로. 눌러도 아무 일 없어요(pointer-events 없음) */
 .jn-hand { position: fixed; z-index: 40; width: 52px; height: 73px; margin-left: -26px; pointer-events: none; animation: jn-hand-bob 1.8s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(60, 45, 30, .25)); }
 .jn-hand svg { display: block; width: 100%; height: 100%; }
+.jn-hand.up svg { transform: rotate(180deg); }
 .jn-hand .hd-ol rect { fill: var(--c-mustard-deep, #8A6A1E); stroke: var(--c-mustard-deep, #8A6A1E); stroke-width: 6; stroke-linejoin: round; }
 .jn-hand .hd-in rect { fill: #FFF3DC; }
 @keyframes jn-hand-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
