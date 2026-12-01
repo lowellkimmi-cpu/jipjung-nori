@@ -1535,3 +1535,8 @@
 .gm-done h2 { word-break: keep-all; }
 @media (prefers-reduced-motion: reduce) { .gm-fl .fl-i { transition: none; } }
 @media (max-height: 700px) { .gm-donebanner { max-width: 240px; } }
+
+/* 2026-12-02 정기 디자인 점검: 방 카드 '놀이 N' 표가 그림(말 놀이 오리·찾기 놀이 꽃 등)을 가리지 않게 그림 아래 가장자리에 걸쳐요 */
+.jn-room__artwrap { position: relative; display: block; }
+.jn-room__artwrap > .jn-room__art { display: block; }
+.jn-room__artwrap > .tag { bottom: -13px; right: 6px; padding: 3px 9px; font-size: 14px; }

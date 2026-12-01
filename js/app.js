@@ -182,7 +182,8 @@
       const soon = !games.length || (JN.CONFIG.CLOSED_AREAS || []).includes(a.id);
       const tag = soon ? h("span", { class: "tag soon", text: T("soon.title") })
         : h("span", { class: "tag" }, T("home.tag.games", { n: games.length }));   // 놀이 수만 (잎 모양 점은 2026-11-29 뺌)
-      const art = h("span", { class: "jn-room__art", svg: JN.Assets.roomArt(a.id) }); art.appendChild(tag);
+      /* '놀이 N' 표는 그림 밖 감싸개에 붙여 그림 아래 가장자리에 걸치게 (그림 속 오리·꽃을 가리지 않게, 2026-12-02) */
+      const art = h("span", { class: "jn-room__artwrap" }, h("span", { class: "jn-room__art", svg: JN.Assets.roomArt(a.id) }), tag);
       const el = h("button", { class: "jn-room" + (soon ? " jn-room--soon" : ""), type: "button", "data-area": a.id,
         "aria-label": a.name + (soon ? T("home.room.soon.aria") : T("home.room.games.aria", { n: games.length })), onclick: () => (soon ? showSoon(a) : openRoom(a.id)) },
         art, soon ? h("span", { class: "peek", svg: JN.Assets.snail("기본", "인사", SNAIL) }) : null,

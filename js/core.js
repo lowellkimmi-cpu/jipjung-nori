@@ -102,6 +102,18 @@
     } catch (e) { return top; }
     return low < 0 ? top : Math.min(Math.max(top, low + 2), r.bottom - 2);
   }
+  /* 손(폭 52·높이 73)을 top 에 두면 가리킬 칸이 아닌 다른 단추를 덮는지 */
+  function handHits(el, r, top) {
+    const cx = r.left + r.width / 2;
+    const pts = [[0, 12], [0, 36], [0, 62], [-18, 50], [18, 50]];
+    for (const [dx, dy] of pts) {
+      let t = null;
+      try { t = document.elementFromPoint(cx + dx, top + dy); } catch (e) { return false; }
+      const b = t && t.closest && t.closest("button, [role=button]");
+      if (b && b !== el && !b.contains(el) && !el.contains(b)) return true;
+    }
+    return false;
+  }
   U.nudge = function (ctx, getTarget, o) {
     o = o || {};
     const idleMs = o.idleMs == null ? 8000 : o.idleMs, wrongAt = o.wrongAt || 2, showMs = o.showMs || 4000;
@@ -123,11 +135,19 @@
       hide();
       hand = U.h("span", { class: "jn-hand", "aria-hidden": "true", svg: HAND_SVG });
       /* 손끝이 가리킬 칸의 그림·글자를 덮지 않게: 큰 칸은 아래쪽을, o.side(el)==="up" 이면 위에서 거꾸로 내려와 가리켜요 */
-      const up = o.side && o.side(el) === "up";
+      let up = o.side && o.side(el) === "up";
+      const br0 = ctx.board.getBoundingClientRect();
+      /* 손이 아래로 내려가면 다른 단추(옆 숫자 '12'·'지우기'·다음 보기 글자 등)를 덮을 때는, 위쪽이 비어 있으면 위에서 거꾸로 내려와 가리켜요 */
+      let upTip = 0;
+      if (!up && !o.side) {
+        const downTop = r.top + r.height * (r.height > 90 ? 0.8 : 0.85);
+        const upTop = r.top + Math.min(r.height * 0.45, 14) - 70;
+        if (handHits(el, r, downTop) && upTop >= br0.top - 20 && !handHits(el, r, upTop)) { up = true; upTip = upTop; }
+      }
       if (up) hand.classList.add("up");
       hand.style.left = (r.left + r.width / 2) + "px";
       /* 작은 단추(기차 갈림길 화살표 등)는 손끝이 아래 가장자리에 닿게, 손이 놀이판 아래로 삐져나오면 칸 아래쪽 그림(우체통 점 등)은 가리지 않는 데까지만 올려요 */
-      let top = up ? r.top + r.height * 0.45 - 70 : r.top + r.height * (r.height > 90 ? 0.8 : 0.85);
+      let top = up ? (upTip || r.top + r.height * 0.45 - 70) : r.top + r.height * (r.height > 90 ? 0.8 : 0.85);
       const br = ctx.board.getBoundingClientRect();
       if (!up && br.height > 0 && top + 73 > br.bottom - 4) top = Math.max(r.top + r.height * 0.72, br.bottom - 77);
       /* 칸 아래쪽에 글자(낱말 카드 '코끼리가' 등)가 있으면 손끝이 글자를 덮지 않게 글자 바로 아래(칸 아래 가장자리)를 가리켜요 */
