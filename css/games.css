@@ -1387,3 +1387,17 @@
 .sj-row .cell.blank::after { display: none; }
 .sj-row .cell svg, .sj-choices .choice svg { overflow: visible; }
 .sj-choices .choice.faded { opacity: .35; }
+/* 수 징검다리 종이배 냇물 (수집, 2026-12-01) */
+.sj-stat { display: inline-flex; align-items: center; gap: 10px; }
+.sj-bt { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.sj-bt .bt-i { width: 30px; height: 27px; display: inline-block; transition: transform .5s ease-out; }
+.sj-bt .bt-i.pop { transform: scale(1.18); }
+.sj-bt .bt-i svg { width: 100%; height: 100%; display: block; }
+.sj-bt .bt-o { fill: var(--c-sky-tint, #DCE9F5); stroke: var(--c-pencil); stroke-width: 1.8; stroke-linejoin: round; }
+.sj-bt .bt-w { fill: var(--c-surface); stroke: var(--c-pencil); stroke-width: 1.6; stroke-linejoin: round; }
+.sj-bt .bt-m { fill: none; stroke: var(--c-pencil); stroke-width: 1.8; stroke-linecap: round; }
+.sj-donestream { width: 100%; max-width: 380px; }
+.sj-donestream svg { width: 100%; height: auto; display: block; }
+.sj-done h2 { word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .sj-bt .bt-i { transition: none; } }
+@media (max-height: 700px) { .sj-donestream { max-width: 240px; } }
