@@ -110,7 +110,11 @@
       const up = o.side && o.side(el) === "up";
       if (up) hand.classList.add("up");
       hand.style.left = (r.left + r.width / 2) + "px";
-      hand.style.top = (up ? r.top + r.height * 0.45 - 70 : r.top + r.height * (r.height > 90 ? 0.8 : 0.55)) + "px";
+      /* 작은 단추(기차 갈림길 화살표 등)는 손끝이 아래 가장자리에 닿게, 손이 놀이판 아래로 삐져나오면 칸 아래쪽 그림(우체통 점 등)은 가리지 않는 데까지만 올려요 */
+      let top = up ? r.top + r.height * 0.45 - 70 : r.top + r.height * (r.height > 90 ? 0.8 : 0.85);
+      const br = ctx.board.getBoundingClientRect();
+      if (!up && br.height > 0 && top + 73 > br.bottom - 4) top = Math.max(r.top + r.height * 0.72, br.bottom - 77);
+      hand.style.top = top + "px";
       document.body.appendChild(hand); shown++;
       idleT = ctx.later(() => { hide(); arm(); }, Math.max(JN.ms(showMs), 60));
     }

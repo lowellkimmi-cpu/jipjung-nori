@@ -13,9 +13,9 @@
   const W = 400, H = 240;   // 지도 크기 (SVG 좌표)
   /* 지도: start → 갈림길(sw: [위, 아래]) → 역(st: 역 번호). 역 번호 = 색·모양 번호 */
   const MAPS = {
-    one: { start: [18, 120], nodes: { A: { x: 150, y: 120, sw: ["s0", "s1"] }, s0: { x: 350, y: 56, st: 0 }, s1: { x: 350, y: 184, st: 1 } }, first: "A" },
-    two: { start: [18, 120], nodes: { A: { x: 112, y: 128, sw: ["B", "s2"] }, B: { x: 236, y: 76, sw: ["s0", "s1"] }, s0: { x: 350, y: 34, st: 0 }, s1: { x: 350, y: 118, st: 1 }, s2: { x: 350, y: 200, st: 2 } }, first: "A" },
-    three: { start: [18, 120], nodes: { A: { x: 104, y: 120, sw: ["B", "C"] }, B: { x: 228, y: 62, sw: ["s0", "s1"] }, C: { x: 228, y: 178, sw: ["s2", "s3"] },
+    one: { start: [30, 120], nodes: { A: { x: 150, y: 120, sw: ["s0", "s1"] }, s0: { x: 350, y: 56, st: 0 }, s1: { x: 350, y: 184, st: 1 } }, first: "A" },
+    two: { start: [30, 120], nodes: { A: { x: 112, y: 128, sw: ["B", "s2"] }, B: { x: 236, y: 76, sw: ["s0", "s1"] }, s0: { x: 350, y: 34, st: 0 }, s1: { x: 350, y: 118, st: 1 }, s2: { x: 350, y: 200, st: 2 } }, first: "A" },
+    three: { start: [30, 120], nodes: { A: { x: 104, y: 120, sw: ["B", "C"] }, B: { x: 228, y: 62, sw: ["s0", "s1"] }, C: { x: 228, y: 178, sw: ["s2", "s3"] },
       s0: { x: 350, y: 28, st: 0 }, s1: { x: 350, y: 92, st: 1 }, s2: { x: 350, y: 148, st: 2 }, s3: { x: 350, y: 212, st: 3 } }, first: "A" },
   };
   const DATA = {
@@ -105,7 +105,7 @@
           `<rect x="-3" y="-15" width="26" height="24" rx="3" fill="${C2.white || "#FFFDF7"}" stroke="${INK}" stroke-width="2"/>` +
           shapeSvg(n.st, 10, -3, 6.6, c, INK) + `<path d="M-14 12 H30" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/></g>`;
       }
-      svg.innerHTML = bg + tracks + `<g class="kc-start"><path d="M6 100 h22 a6 6 0 0 1 6 6 v28 h-34 v-28 a6 6 0 0 1 6 -6z" fill="#C9B79C" stroke="${INK}" stroke-width="2"/><path d="M8 134 v-16 a9 9 0 0 1 18 0 v16" fill="#6B5D52" opacity=".55"/></g>` +
+      svg.innerHTML = bg + tracks + `<g class="kc-start"><path d="M18 100 h22 a6 6 0 0 1 6 6 v28 h-34 v-28 a6 6 0 0 1 6 -6z" fill="#C9B79C" stroke="${INK}" stroke-width="2"/><path d="M20 134 v-16 a9 9 0 0 1 18 0 v16" fill="#6B5D52" opacity=".55"/></g>` +
         stations + `<g class="kc-train" id="kcTrain"></g>`;
       wrap.appendChild(svg);
       const trainG = svg.querySelector("#kcTrain"), hintG = svg.querySelector("#kcHintPath");
