@@ -29,6 +29,7 @@ JN.CONFIG = {
      위가 가장 새것. v = sw.js VERSION 숫자(jn-v84 → 84), game = 놀이 id, 글자는 key 의 문구(lang/ko.js).
      집중놀이터에 아이가 볼 만한 것을 새로 올리면 맨 위에 한 줄 더해요(없으면 그냥 두어도 돼요). */
   WHATS_NEW: [
+    { v: 122, game: "모양조각", key: "new.v122" },
     { v: 120, game: "길만들기", key: "new.v120" },
     { v: 117, game: "심부름", key: "new.v117" },
     { v: 116, game: "이슬방울", key: "new.v116" },
@@ -149,6 +150,7 @@ JN.AGE_START = {
 (function () {
   const p = null;   // 배포본: 주소에서 시험 설정을 읽지 않아요
   JN.TEST = false;
+  JN.TEST_HOW = false;   // 시험 중에도 '처음 하는 놀이 설명'을 보고 싶을 때 (?test=1&how=1). 기본 시험은 바로 시작해요
   JN.TEST_EYE = false;   // 시험 중에도 '눈 쉬기'를 보고 싶을 때 (?test=1&eye=1). 기본 시험에서는 놀이 흐름을 끊지 않게 꺼 둠
   JN.TIME_SCALE = 1;
   JN.ms = (ms) => ms / JN.TIME_SCALE;

@@ -516,3 +516,19 @@ html.in-app .screen:not(#scr-play) { padding-bottom: calc(72px + env(safe-area-i
 /* 폴드 접은 화면처럼 아주 좁을 때(2026-12-01): 단계 띠가 소리 단추 밑으로 들어가 가려지지 않게 제목 칸 안에서 줄여요 */
 @media (max-width: 400px) { .frame-top .t .jn-stage { padding: 4px 10px; } .frame-top { gap: 6px; padding-left: 8px; padding-right: 8px; }
   .frame-top .jn-stage .jn-dots.stepdots { gap: 2px; } .frame-top .jn-stage .jn-dots.stepdots i { width: 7px; height: 7px; } .frame-top .jn-stage .jn-dots.stepdots i.now { width: 9px; height: 9px; } }
+
+/* ---------- 처음 하는 놀이 설명 카드 (2026-12-01) — 놀이판 위에 종이 한 장, '알았어요, 시작!'을 눌러야 시작 ---------- */
+#scr-play .how { position: absolute; inset: 0 12px; display: grid; place-items: center; background: var(--c-veil); z-index: 6; padding: 12px; overflow-y: auto; }
+#scr-play .how-in { width: min(460px, 100%); padding: 20px 20px 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; animation: jn-pop var(--dur-slow) var(--ease) both; }
+#scr-play .how-head { display: flex; align-items: center; gap: 14px; align-self: stretch; }
+#scr-play .how-pic { width: 76px; height: 76px; flex: none; }
+#scr-play .how-pic svg { width: 100%; height: 100%; display: block; }
+#scr-play .how-head small { display: block; color: var(--c-ink-soft); font-size: 15px; font-weight: var(--fw-bold); }
+#scr-play .how-head h2 { font-size: 26px; line-height: 1.25; word-break: keep-all; }
+#scr-play .how-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; align-self: stretch; }
+#scr-play .how-steps li { display: flex; align-items: flex-start; gap: 12px; font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: 1.45; word-break: keep-all; }
+#scr-play .how-n { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c-honey-tint); border: 2px solid var(--c-pencil); font-size: 16px; line-height: 1; }
+#scr-play .how-t { padding-top: 3px; }
+#scr-play .how .jn-btn { min-width: 200px; }
+@media (max-height: 460px) { #scr-play .how-in { gap: 10px; padding: 14px 16px; } #scr-play .how-pic { width: 56px; height: 56px; } #scr-play .how-steps { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { #scr-play .how-in { animation: none; } }

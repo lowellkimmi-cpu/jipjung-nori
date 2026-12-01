@@ -331,6 +331,7 @@
     A.inst = null; A.ctx = null;
     timer.reset();
     $("praise").hidden = true; $("rest").hidden = true; $("intro").hidden = true; $("eyeRest").hidden = true;
+    { const hc = $("howCard"); if (hc) hc.remove(); }   // 처음 하는 놀이 설명 카드도 닫아요
   }
   /* 지금 큰 단계 안의 작은 걸음 (0부터). 큰 단계가 바뀌었으면 0 */
   function curStep(st, idx) { return st.stepAt === idx ? U.clamp(st.step || 0, 0, CFG.STEPS_PER_STAGE - 1) : 0; }
@@ -394,10 +395,35 @@
     /* 말로 안내: 글을 아직 못 읽는 아이를 위해 할 일을 소리로 읽어 줘요 (보호자 설정에서 끌 수 있어요) */
     if (text && settings.voice !== false) JN.speak(String(text).replace(/ · /g, ", "));
     if (settings.bgm !== false) JN.bgm.start(); else JN.bgm.stop();
-    intro.hidden = false;
     const go = () => { if (!ctx._alive || intro.hidden) return; intro.hidden = true; if (inst.start) inst.start(); };
+    /* 처음 하는 놀이 설명 (2026-12-01 요청): 이 아이가 처음 여는 놀이면 '준비~' 대신 그림 + 놀이 방법 2~3줄 카드를 먼저 보여 주고,
+       '알았어요, 시작!'을 눌러야 시작해요(저절로 넘어가지 않음). 한 번 보면 이 아이·이 놀이는 다음부터 바로 '준비~'. */
+    const howRaw = (window.JN_LANGS && JN_LANGS[JN.LANG] && JN_LANGS[JN.LANG]["how." + gid]) || (window.JN_LANGS && JN_LANGS.ko && JN_LANGS.ko["how." + gid]) || "";
+    if (howRaw && !st.howSeen && (!JN.TEST || JN.TEST_HOW)) {
+      showHow(ctx, def, howRaw.split("|"), () => { st.howSeen = true; saveData(); intro.hidden = false; go(); });
+      return;
+    }
+    intro.hidden = false;
     intro.onpointerdown = (e) => { e.preventDefault(); go(); };
     ctx.later(go, JN.ms(CFG.INTRO_MS));
+  }
+  function showHow(ctx, def, lines, done) {
+    const intro = $("intro");
+    let card = $("howCard");
+    if (card) card.remove();
+    const ok = h("button", { type: "button", class: "jn-btn jn-btn--primary jn-btn--big", id: "howGo" }, T("how.start"));
+    const list = h("ol", { class: "how-steps" });
+    lines.forEach((t, i) => list.appendChild(h("li", null, h("span", { class: "how-n", "aria-hidden": "true", text: String(i + 1) }), h("span", { class: "how-t", text: t }))));
+    let pic = ""; try { pic = JN.Assets.gameIcon(def.id) || ""; } catch (e) { pic = ""; }
+    card = h("div", { class: "how", id: "howCard", role: "dialog", "aria-modal": "true", "aria-labelledby": "howTitle" },
+      h("div", { class: "how-in jn-paper" },
+        h("div", { class: "how-head" }, h("span", { class: "how-pic", "aria-hidden": "true", svg: pic }),
+          h("div", null, h("small", { text: T("how.title") }), h("h2", { id: "howTitle", text: def.name }))),
+        list, ok));
+    intro.parentNode.appendChild(card);
+    if (ctx.settings.voice !== false) JN.speak(def.name + ". " + lines.join(". "));
+    U.onTap(ok, () => { if (!ctx._alive || !card.isConnected) return; card.remove(); done(); });
+    try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
   }
 
   function onFinish(ctx, r) {

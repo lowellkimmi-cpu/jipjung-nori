@@ -150,11 +150,10 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${b}</svg>`;
   }
   /* 조각 카드 SVG: 한 문제의 카드는 모두 같은 눈금(가장 큰 조각이 꽉 차게)이라 크기를 서로 견줄 수 있어요 */
-  const span = (p) => Math.max(p.w, p.h);   // 돌려도 가장 긴 변은 같아요
-  const trayScale = (tray) => Math.max(40, Math.max(...tray.map((it) => span(it.p))) + 10);
-  function pieceSvg(it, vb) {
-    const INK = Art.INK || "#4A3F37", c = vb / 2;
-    return `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true"><path d="${shapeD(it.p)}" ${at(it.p, c, c)} fill="${it.col}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  /* 조각 카드 SVG: 그림판과 같은 눈금(1칸 = 같은 px)이라 조각이 빈자리와 똑같은 크기로 보여요. vw·vh = 카드 크기(칸 단위) */
+  function pieceSvg(it, vw, vh) {
+    const INK = Art.INK || "#4A3F37";
+    return `<svg viewBox="${(-vw / 2).toFixed(2)} ${(-vh / 2).toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" aria-hidden="true"><path d="${shapeD(it.p)}" ${at(it.p, 0, 0)} fill="${it.col}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
   }
   const shapeName = (p) => T("g.blocks.shape." + p.s);
   /* 모양 조각 아이콘 (방 카드·새 소식에 쓰는 GAME_ICON 은 art.js 에 있어요) */
@@ -192,19 +191,31 @@
       };
       const nudge = U.nudge(ctx, () => { const k = busy ? -1 : answerK(); return k >= 0 ? tray.children[k] || null : null; });
 
+      /* 판 크기 맞추기 (2026-12-01 고침): 아래 조각을 그림판과 '같은 크기 비율'로 그려요 — 조각이 빈자리와 똑같은 크기로 보여요.
+         조각 카드는 조각 모양에 맞춘 크기(손가락용 최소 60px)로 줄지어 놓고, 다 안 들어가면 그림판을 조금씩 줄여요. */
       function layout() {
-        const W = board.clientWidth - 24, H = board.clientHeight - 24, n = prob ? prob.tray.length : 4;
+        if (!prob) return;
+        const W = board.clientWidth - 24, H = board.clientHeight - 24;
         const side = W > H * 1.05;
         board.classList.toggle("side", side);
-        const fSize = Math.max(140, Math.min(side ? H * 0.82 : H * (n > 4 ? 0.42 : 0.48), side ? W * 0.46 : W * 0.8, 340));
-        fig.style.width = fig.style.height = fSize + "px";
-        const leftH = left.offsetHeight || fSize + 30;
-        const cw = side ? W - fSize - 30 : W, ch = side ? H : H - leftH - 12;
-        let best = { cols: 1, s: 0 };
-        for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols); const s = Math.min((cw - 10 * (cols - 1)) / cols, (ch - 10 * (rows - 1)) / rows, 140); if (s > best.s) best = { cols, s }; }
-        const s = Math.max(60, Math.floor(best.s));
-        tray.style.gridTemplateColumns = "repeat(" + best.cols + ", " + s + "px)";
-        for (const b of tray.children) b.style.width = b.style.height = s + "px";
+        let fSize = Math.max(140, Math.min(side ? H * 0.86 : H * 0.5, side ? W * 0.5 : W * 0.86, 340));
+        for (let t = 0; t < 14; t++) {
+          fig.style.width = fig.style.height = fSize + "px";
+          const k = fSize * 0.9 / 100;   // 그림판 안쪽(5% 여백 빼고) 1칸 = k px
+          const leftH = left.offsetHeight || fSize + 30;
+          const cw = side ? W - fSize - 30 : W, ch = side ? H : H - leftH - 12;
+          tray.style.maxWidth = cw + "px";
+          prob.tray.forEach((it, i) => {
+            const b = tray.children[i]; if (!b) return;
+            const r = ((it.p.r % 180) + 180) % 180, pw = r === 90 ? it.p.h : it.p.w, ph = r === 90 ? it.p.w : it.p.h;
+            const bw = Math.max(60, pw * k + 18), bh = Math.max(60, ph * k + 18);
+            b.style.width = bw + "px"; b.style.height = bh + "px";
+            b.innerHTML = pieceSvg(it, bw / k, bh / k);
+          });
+          if (tray.scrollHeight <= ch + 1 && tray.scrollWidth <= cw + 1) break;
+          if (fSize <= 140) break;
+          fSize = Math.max(140, fSize * 0.9);
+        }
       }
       function paintFig() { fig.innerHTML = figSvg(prob, st.outline); fig.setAttribute("aria-label", T("g.blocks.fig.aria", { name: prob.fig.name, n: prob.slots.filter((s) => !s.filled).length })); }
       function next() {
@@ -215,9 +226,8 @@
         fig.classList.remove("done");
         paintFig();
         tray.textContent = "";
-        const vb = trayScale(prob.tray);
         prob.tray.forEach((it, k) => {
-          const b = h("button", { type: "button", class: "ss-card jz-piece", "data-k": String(k), "aria-label": T("g.blocks.piece.aria", { n: k + 1, shape: shapeName(it.p) }), svg: pieceSvg(it, vb) });
+          const b = h("button", { type: "button", class: "ss-card jz-piece", "data-k": String(k), "aria-label": T("g.blocks.piece.aria", { n: k + 1, shape: shapeName(it.p) }) });
           b.addEventListener("click", () => choose(k));
           tray.appendChild(b);
         });
