@@ -1371,6 +1371,8 @@
 .dt-line { fill: none; stroke: var(--c-pencil); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .dt-fill { stroke: none; opacity: 0; animation: dt-fill .6s ease-out forwards; }
 @keyframes dt-fill { to { opacity: .85; } }
+.dt-deco { opacity: 0; animation: dt-fill .6s ease-out .25s forwards; }
+@media (prefers-reduced-motion: reduce) { .dt-fill, .dt-deco { animation: none; opacity: .85; } }
 .dt-lab { font-size: 6px; font-weight: 800; fill: var(--c-ink); paint-order: stroke; stroke: var(--c-surface); stroke-width: 1.4px; }
 .dt-lab.got { fill: var(--c-ink-soft); opacity: .55; }
 .dt-dot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; outline: none; }
