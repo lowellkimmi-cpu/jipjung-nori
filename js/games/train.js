@@ -5,6 +5,8 @@
    - 역은 색 + 모양(동그라미·네모·세모·하트)이 같이 달라서 색을 몰라도 모양으로 찾을 수 있어요. 기차 깃발에 같은 색·모양이 있어요.
    - 한 판 = 기차 6대. 벌 없음: 다른 역에 가면 "다시 가 볼까?"만 하고 기차가 처음 자리로 돌아와요(갈림길은 그대로라 고쳐서 다시).
      달리는 단계에서 같은 기차로 두 번 막히면 그 기차는 '출발!'을 눌러 떠나요(서두르지 않아도 되게).
+   - 역 우산 걸이(수집, 2026-12-01): 한 판(기차 6대)을 끝까지 하면 몇 대를 한 번에 보냈든 우산이 정해진 순서대로 하나씩 걸려요(무작위 아님, 12개).
+     12개가 다 모이면 완성 카드. 새로 시작은 보호자 설정의 '우산 걸이 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.umbrellas). 점수·순위 없음.
    - 한 번에 맞게 보낸 기차가 4대 이상이면 다음 판은 한 단계 위. 점수·순위·반응 시간 저장 없음(한 번에 간 기차 수·걸린 시간만).
    - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 바꿔야 할 갈림길(다 맞으면 '출발!')을 가리켜요. */
 "use strict";
@@ -28,6 +30,46 @@
     ],
     trainsPerGame: 6, passScore: 4, timing: { okMs: 1300, backMs: 1500, autoGoMs: 1600 },
   };
+  /* 우산 12개 (정해진 순서): 우산 색 12가지 + 무늬 4가지(줄·점·물결·반쪽). 색만으로 구별하지 않게 무늬도 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·숫자 기차·꿀단지·풍선·연·액자·보따리·열쇠·말풍선·조개·쿠키·등불·크레용·종이배…)과 겹치지 않게 '우산'이에요.
+     역 승강장에 어울리는 그림. 얼굴·글자 없음 */
+  const UM_MAX = 12;
+  const UM_COLORS = ["#E9827A", "#7FA8D8", "#F2CF5B", "#9CC97A", "#A493D2", "#F2A65E", "#6FB3A8", "#E59AB8", "#8EC5E8", "#C9D96A", "#B98A63", "#F0B49A"];
+  const UM_TOP = "M4 22 Q4 5 20 4 Q36 5 36 22 Q32 18 28 22 Q24 18 20 22 Q16 18 12 22 Q8 18 4 22 Z";   // 우산 덮개 (아래 가장자리는 물결)
+  function umbrellaBody(i) {
+    const INK = Art.INK || "#4A3F37", Wt = (Art.COLORS && Art.COLORS.white) || "#FFFDF7";
+    const c = UM_COLORS[i % UM_MAX], pat = i % 4;
+    let b = `<path d="M20 20 V37 Q20 42 16 42 Q13 42 13 39" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;   // 손잡이
+    b += `<path d="${UM_TOP}" fill="${c}" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>`;                               // 덮개
+    const marks = [
+      `<path d="M20 5 Q14 10 12 21 M20 5 Q26 10 28 21" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>`,             // 줄
+      `<circle cx="13" cy="15" r="1.6" fill="${Wt}"/><circle cx="20" cy="11" r="1.6" fill="${Wt}"/><circle cx="27" cy="15" r="1.6" fill="${Wt}"/>`,     // 점
+      `<path d="M7.5 15 Q11 12.5 14 15 T20.5 15 T27 15 T32.5 15" fill="none" stroke="${Wt}" stroke-width="1.8" stroke-linecap="round"/>`,                // 물결
+      `<path d="M20 5 Q14 10 12 21 Q16 18 20 21 Z M20 5 Q26 10 28 21 Q32 18 36 21.5 Q35 7 20 5 Z" fill="${Wt}" opacity=".75"/>`,                       // 반쪽
+    ];
+    b += marks[pat];
+    b += `<circle cx="20" cy="3" r="1.7" fill="${INK}"/>`;   // 꼭지
+    return b;
+  }
+  const umbrellaSvg = (i) => `<svg viewBox="0 0 40 44" aria-hidden="true">${umbrellaBody(i)}</svg>`;
+  /* 우산 걸이 그림 (가로 300 × 세로 220): 승강장 지붕 아래 걸이 두 줄에 6개씩 정해진 자리 */
+  function rackSvg() {
+    const C2 = Art.COLORS || {}, INK = Art.INK || "#4A3F37";
+    let b = `<rect x="4" y="4" width="292" height="212" rx="16" fill="${C2.paper || "#FDF6E6"}" stroke="${INK}" stroke-width="2.4"/>`;
+    b += `<path d="M14 28 L40 12 H260 L286 28 Z" fill="${C2.sky || "#82ADD3"}" opacity=".55" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;   // 승강장 지붕
+    for (let r = 0; r < 2; r++) {
+      const y = 46 + r * 88;
+      b += `<path d="M18 ${y} H282" stroke="#B98A63" stroke-width="5" stroke-linecap="round"/>`;   // 나무 걸이
+    }
+    b += `<path d="M14 202 H286" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>`;   // 승강장 바닥
+    for (let i = 0; i < UM_MAX; i++) {
+      const col = i % 6, row = Math.floor(i / 6), x = 22 + col * 44, y = 50 + row * 88;
+      b += `<path d="M${x + 22} ${y - 4} V${y + 3}" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;   // 걸이 끈
+      b += `<g transform="translate(${x} ${y}) scale(1.1)">${umbrellaBody(i)}</g>`;
+    }
+    return `<svg viewBox="0 0 300 220" aria-hidden="true">${b}</svg>`;
+  }
+  const UM_ICON = `<svg viewBox="0 0 40 44" aria-hidden="true"><path class="um-h" d="M20 20 V37 Q20 42 16 42 Q13 42 13 39"/><path class="um-o" d="${UM_TOP}"/></svg>`;
   /* 역 색과 모양: 색만으로 구별하지 않게 모양을 늘 같이 (0 동그라미 · 1 네모 · 2 세모 · 3 하트) */
   const ST_COLORS = ["#DD7550", "#7FAAD0", "#F0B23A", "#93C08A"];
   const ST_NAMES = () => T("g.train.names");
@@ -65,11 +107,13 @@
     id: "기차길", stages: DATA.stages,
     hintHelp: { always: T("g.train.hh.always"), button: T("g.train.hh.button"), none: T("g.train.hh.none") },
     parentNote: T("g.train.parentNote"),
+    /* 보호자 설정의 '우산 걸이 비우기': 지우는 것은 이 아이의 우산 수(mem.umbrellas)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "umbrellas", max: UM_MAX, label: T("g.train.reset.label"), sub: T("g.train.reset.sub"), button: T("g.train.reset.btn"), confirm: T("g.train.reset.confirm"), done: T("g.train.reset.done"), nowKey: "g.train.reset.now" },
     chart: { key: "first", label: T("g.train.chart"), unit: T("g.train.unit") },
     describe: (e) => T("g.train.describe", { total: e.total || DATA.trainsPerGame, n: e.first || 0, time: U.fmtTime(e.time) }),
     intro: (st) => T(st && st.run ? "g.train.intro.run" : "g.train.intro"),
     mount(ctx) {
-      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board, M = MAPS[st.map];
+      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board, M = MAPS[st.map], mem = ctx.mem;
       const INK = Art.INK || "#4A3F37", C2 = Art.COLORS || {};
       board.classList.add("kc-board");
       const wrap = h("div", { class: "kc-wrap" });
@@ -126,7 +170,13 @@
         wrap.appendChild(b); swBtn[k] = b;
       }
       const prog = h("span", { class: "qprog" });
-      ctx.status(prog);
+      /* 역 우산 걸이 (상태 칸): 우산 그림 + n/12 */
+      const umNow = () => Math.max(0, Math.min(UM_MAX, mem.umbrellas | 0));
+      const umTxt = h("span", { class: "kc-um-n" }), umIcon = h("i", { class: "um-i", "aria-hidden": "true", svg: UM_ICON });
+      const umChip = h("span", { class: "kc-um" }, umIcon, umTxt);
+      const paintUM = () => { umTxt.textContent = umNow() + "/" + UM_MAX; umChip.setAttribute("aria-label", T("g.train.um.aria", { n: umNow(), max: UM_MAX })); };
+      paintUM(); ctx.status(h("span", { class: "kc-stat" }, prog, umChip));
+      let umGot = 0, completed = false, doneCard = null;
       let target = 0, tNo = 0, first = 0, mistakes = 0, hints = 0, triesThis = 0, phase = "wait", ended = false, hinted = false;
       let tr = null;   // 달리는 기차: { at, edge, d }
       const passed = new Set();
@@ -248,9 +298,31 @@
         ended = true; phase = "end"; go.hidden = true;
         const time = ctx.timer.stop();
         nudge.stop(); paintTracks();
-        ctx.finish({ cleared: first >= DATA.passScore, time, mistakes, hints, metrics: { first, total: DATA.trainsPerGame },
-          title: T("g.train.title", { n: DATA.trainsPerGame }), line: T("g.train.line", { n: first }),
+        const grew = addUmbrella(), n = umNow();
+        const umLine = T(completed ? "g.train.um.line.full" : grew ? "g.train.um.line.got" : "g.train.um.line.again", { n, max: UM_MAX });
+        const fin = () => ctx.finish({ cleared: first >= DATA.passScore, time, mistakes, hints, metrics: { first, total: DATA.trainsPerGame },
+          title: T("g.train.title", { n: DATA.trainsPerGame }), line: T("g.train.line", { n: first }) + " · " + umLine,
           bestKey: st.id, bestValue: first, higherBetter: true });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      function addUmbrella() {   // 걸이에 우산 하나 (12개가 다 모였으면 그대로)
+        const n = umNow();
+        if (n >= UM_MAX) return false;
+        mem.umbrellas = n + 1; ctx.saveMem(); umGot++; if (n + 1 >= UM_MAX) completed = true;
+        paintUM(); umIcon.innerHTML = umbrellaSvg(n); umIcon.classList.add("pop");
+        ctx.later(() => { umIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 우산 걸이 완성 카드: 우산 12개가 정해진 자리에 걸린 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(nextFn) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "kcDoneOk" }, T("g.train.done.ok"));
+        doneCard = h("div", { class: "dw-done kc-done", id: "kcDone", role: "group", "aria-label": T("g.train.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.train.done.title") }), h("div", { class: "kc-donerack", "aria-hidden": "true", svg: rackSvg() }), h("p", { text: T("g.train.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; nextFn(); } });
+        ctx.say(T("g.train.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       U.onTap(go, () => depart(false));
       function layout() {
@@ -272,7 +344,7 @@
         destroy() { ended = true; nudge.stop(); },
         test: {
           state: () => ({ phase, tNo, first, mistakes, hints, target, need: needFlip(), dir: Object.assign({}, dir), passed: [...passed], go: !go.hidden, run: !!st.run,
-            route: routeTo(target).path, nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
+            route: routeTo(target).path, umbrellas: umNow(), umGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible() }),
           routeTo: (k) => routeTo(k),
         },
       };

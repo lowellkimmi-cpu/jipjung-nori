@@ -1425,3 +1425,16 @@
 .kc-go { min-width: 160px; }
 .kc-go[hidden] { display: inline-flex; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .kc-sw svg, .kc-edge, .kc-train { transition: none; } }
+/* 기차 길 안내 역 우산 걸이 (수집, 2026-12-01) */
+.kc-stat { display: inline-flex; align-items: center; gap: 10px; }
+.kc-um { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.kc-um .um-i { width: 26px; height: 29px; display: inline-block; transition: transform .5s ease-out; }
+.kc-um .um-i.pop { transform: scale(1.18); }
+.kc-um .um-i svg { width: 100%; height: 100%; display: block; }
+.kc-um .um-o { fill: var(--c-sky-tint, #DCE9F5); stroke: var(--c-pencil); stroke-width: 1.9; stroke-linejoin: round; }
+.kc-um .um-h { fill: none; stroke: var(--c-pencil); stroke-width: 2; stroke-linecap: round; }
+.kc-donerack { width: 100%; max-width: 380px; }
+.kc-donerack svg { width: 100%; height: auto; display: block; }
+.kc-done h2 { word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .kc-um .um-i { transition: none; } }
+@media (max-height: 700px) { .kc-donerack { max-width: 240px; } }
