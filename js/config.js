@@ -29,7 +29,7 @@ JN.CONFIG = {
      위가 가장 새것. v = sw.js VERSION 숫자(jn-v84 → 84), game = 놀이 id, 글자는 key 의 문구(lang/ko.js).
      집중놀이터에 아이가 볼 만한 것을 새로 올리면 맨 위에 한 줄 더해요(없으면 그냥 두어도 돼요). */
   WHATS_NEW: [
-    { v: 122, game: "모양조각", key: "new.v122" },
+    { v: 123, game: "모양조각", key: "new.v123" },
     { v: 120, game: "길만들기", key: "new.v120" },
     { v: 117, game: "심부름", key: "new.v117" },
     { v: 116, game: "이슬방울", key: "new.v116" },

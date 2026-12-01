@@ -4,7 +4,9 @@
    - 단계: 한 칸씩 바로 움직여요(누르면 바로 한 칸) → 화살표 미리 놓기(지나갈 자리가 점으로 보여요) → 돌 피해 가요 → 긴 길(점 없이 머릿속으로) → 넓은 지도
    - 벌 없음: 돌이나 울타리에 막히면 다람쥐가 처음 자리로 돌아오고, 막힌 화살표부터 뒤는 치워져요(앞은 그대로). 도토리까지 모자라면 화살표는 그대로 두고 처음 자리로.
    - 한 판 = 도토리 5개. 한 번에(처음 '출발!'로) 간 길이 4개 이상이면 다음 판은 한 단계 위. 점수·순위·반응 시간 저장 없음(한 번에 간 길 수·걸린 시간만).
-   - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 다음에 놓을 화살표(다 놓았으면 '출발!', 막히는 화살표가 있으면 '지우기')를 가리켜요. */
+   - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 다음에 놓을 화살표(다 놓았으면 '출발!', 막히는 화살표가 있으면 '지우기')를 가리켜요.
+   - 깃발 줄(수집, 2026-12-01): 한 판(도토리 5개)을 끝까지 하면 한 번에 간 길이 몇 개든 깃발이 정해진 순서대로 하나씩 걸려요(무작위 아님, 12개).
+     12개가 다 모이면 완성 카드. 새로 시작은 보호자 설정의 '깃발 줄 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.flags). 점수·순위 없음. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, pick = U.pick, rnd = U.rnd, T = JN.t;
@@ -21,6 +23,44 @@
     ],
     questionsPerGame: 5, passScore: 4, timing: { stepMs: 430, okMs: 1300, backMs: 900 },
   };
+  /* 깃발 12개 (정해진 순서): 깃발 색 12가지 × 모양 4가지(세모·제비꼬리·네모·둥근 끝) × 무늬 3가지(민무늬·줄·점).
+     색만으로 구별하지 않게 모양과 무늬도 함께 바뀌어요. 다른 놀이 모음(꽃·구슬·우표·조약돌·이불·별·양말·숫자 기차·꿀단지·풍선·연·액자·보따리·열쇠·
+     말풍선·조개·쿠키·등불·크레용·종이배·우산·단추…)과 겹치지 않게 '깃발'이에요. 길 찾기 놀이에 어울리는 길 깃발. 얼굴·글자 없음 */
+  const FL_MAX = 12;
+  const FL_COLORS = ["#E9827A", "#7FA8D8", "#F2CF5B", "#9CC97A", "#A493D2", "#F2A65E", "#6FB3A8", "#E59AB8", "#8EC5E8", "#C9D96A", "#B98A63", "#F0B49A"];
+  const FL_SHAPES = [
+    "M6 6 H34 L20 36 Z",                                          // 세모
+    "M8 6 H32 V35 L20 26 L8 35 Z",                                // 제비꼬리
+    "M8 6 H32 V29 Q32 32 29 32 H11 Q8 32 8 29 Z",                 // 네모
+    "M7 6 H33 V20 Q33 35 20 35 Q7 35 7 20 Z",                     // 둥근 끝
+  ];
+  function flagBody(i) {
+    const I = Art.INK || "#4A3F37", Wt = (Art.COLORS && Art.COLORS.white) || "#FFFDF7";
+    const c = FL_COLORS[i % FL_MAX], sh = i % 4, pat = Math.floor(i / 4) % 3;
+    let b = `<path d="${FL_SHAPES[sh]}" fill="${c}" stroke="${I}" stroke-width="2" stroke-linejoin="round"/>`;
+    if (pat === 1) b += `<path d="M13.5 12.5 H26.5 M15 18 H25" stroke="${Wt}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;   // 줄무늬
+    if (pat === 2) b += `<circle cx="15.5" cy="12.5" r="2.1" fill="${Wt}" opacity=".9"/><circle cx="24.5" cy="12.5" r="2.1" fill="${Wt}" opacity=".9"/><circle cx="20" cy="19" r="2.1" fill="${Wt}" opacity=".9"/>`;   // 점무늬
+    b += `<path d="M6 6 H34" stroke="${I}" stroke-width="2.4" stroke-linecap="round"/>`;   // 매단 끈 자리
+    return b;
+  }
+  const flagSvg = (i) => `<svg viewBox="0 0 40 40" aria-hidden="true">${flagBody(i)}</svg>`;
+  /* 깃발 줄 그림 (가로 300 × 세로 220): 종이 위에 늘어진 끈 두 줄, 줄마다 깃발 6개가 정해진 자리에 */
+  function bannerSvg() {
+    const C2 = Art.COLORS || {}, I = Art.INK || "#4A3F37";
+    let b = `<rect x="4" y="4" width="292" height="212" rx="16" fill="${C2.paper || "#FDF6E6"}" stroke="${I}" stroke-width="2.4"/>`;
+    for (let row = 0; row < 2; row++) {
+      const y0 = 26 + row * 98, sag = 26;
+      b += `<path d="M14 ${y0} Q150 ${y0 + sag * 2} 286 ${y0}" fill="none" stroke="${I}" stroke-width="2" stroke-linecap="round"/>`;
+      b += `<circle cx="14" cy="${y0}" r="3.4" fill="${I}"/><circle cx="286" cy="${y0}" r="3.4" fill="${I}"/>`;
+      for (let k = 0; k < 6; k++) {
+        const t = (k + 0.5) / 6, x = (1 - t) * (1 - t) * 14 + 2 * (1 - t) * t * 150 + t * t * 286, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0;
+        const slope = 2 * (1 - t) * (sag * 2) - 2 * t * (sag * 2), ang = Math.atan2(slope, 272) * 180 / Math.PI;   // 끈 기울기를 따라 살짝 기울어요
+        b += `<g transform="translate(${(x - 21).toFixed(1)} ${(y - 6.3).toFixed(1)}) rotate(${ang.toFixed(1)} 21 6.3) scale(1.05)">${flagBody(row * 6 + k)}</g>`;
+      }
+    }
+    return `<svg viewBox="0 0 300 220" aria-hidden="true">${b}</svg>`;
+  }
+  const FL_ICON = `<svg viewBox="0 0 40 40" aria-hidden="true"><path class="fl-o" d="M7 7 H33 L20 35 Z"/><path class="fl-s" d="M5 7 H35"/></svg>`;
   /* ---------- 지도 만들기 ---------- */
   const inGrid = (st, x, y) => x >= 0 && y >= 0 && x < st.cols && y < st.rows;
   const cellKey = (x, y) => x + "," + y;
@@ -100,11 +140,13 @@
     id: "길만들기", stages: DATA.stages,
     hintHelp: { always: T("g.path.hh.always"), button: T("g.path.hh.button"), none: T("g.path.hh.none") },
     parentNote: T("g.path.parentNote"),
+    /* 보호자 설정의 '깃발 줄 비우기': 지우는 것은 이 아이의 깃발 수(mem.flags)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "flags", max: FL_MAX, label: T("g.path.reset.label"), sub: T("g.path.reset.sub"), button: T("g.path.reset.btn"), confirm: T("g.path.reset.confirm"), done: T("g.path.reset.done"), nowKey: "g.path.reset.now" },
     chart: { key: "first", label: T("g.path.chart"), unit: T("g.path.unit") },
     describe: (e) => T("g.path.describe", { total: e.total || DATA.questionsPerGame, n: e.first || 0, time: U.fmtTime(e.time) }),
     intro: (st) => T(st && st.direct ? "g.path.intro.direct" : "g.path.intro"),
     mount(ctx) {
-      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board;
+      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board, mem = ctx.mem;
       board.classList.add("gm-board");
       /* 지도: 칸 + 돌 + 도토리 + 다람쥐 (모두 % 자리라 크기가 바뀌어도 그대로) */
       const map = h("div", { class: "gm-map", role: "img" });
@@ -130,7 +172,13 @@
       if (st.direct) { plan.hidden = true; acts.hidden = true; }
       board.append(map, ctrl);
       const prog = h("span", { class: "qprog" });
-      ctx.status(prog);
+      /* 깃발 줄 (상태 칸): 깃발 그림 + n/12 */
+      const flNow = () => Math.max(0, Math.min(FL_MAX, mem.flags | 0));
+      const flTxt = h("span", { class: "gm-fl-n" }), flIcon = h("i", { class: "fl-i", "aria-hidden": "true", svg: FL_ICON });
+      const flChip = h("span", { class: "gm-fl" }, flIcon, flTxt);
+      const paintFL = () => { flTxt.textContent = flNow() + "/" + FL_MAX; flChip.setAttribute("aria-label", T("g.path.fl.aria", { n: flNow(), max: FL_MAX })); };
+      paintFL(); ctx.status(h("span", { class: "gm-stat" }, prog, flChip));
+      let flGot = 0, completed = false, doneCard = null;
       let missed = false, m = null, steps = [], qNo = 0, first = 0, mistakes = 0, hints = 0, runs = 0, missThis = 0, phase = "wait", ended = false, hinted = false, pos = [0, 0], dirNow = "r";
       const maxSlots = st.direct ? 0 : st.max + 2;
       /* 지금 해야 할 것: 다음 화살표(need) · 출발(go) · 지우기(undo) */
@@ -299,9 +347,31 @@
         ended = true; phase = "end";
         const time = ctx.timer.stop();
         nudge.stop(); paintPlan();
-        ctx.finish({ cleared: first >= DATA.passScore, time, mistakes, hints, metrics: { first, total: DATA.questionsPerGame },
-          title: T("g.path.title", { n: DATA.questionsPerGame }), line: T("g.path.line", { n: first }),
+        const grew = addFlag(), n = flNow();
+        const flLine = T(completed ? "g.path.fl.line.full" : grew ? "g.path.fl.line.got" : "g.path.fl.line.again", { n, max: FL_MAX });
+        const fin = () => ctx.finish({ cleared: first >= DATA.passScore, time, mistakes, hints, metrics: { first, total: DATA.questionsPerGame },
+          title: T("g.path.title", { n: DATA.questionsPerGame }), line: T("g.path.line", { n: first }) + " · " + flLine,
           bestKey: st.id, bestValue: first, higherBetter: true });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      function addFlag() {   // 깃발 줄에 깃발 하나 (12개가 다 모였으면 그대로)
+        const n = flNow();
+        if (n >= FL_MAX) return false;
+        mem.flags = n + 1; ctx.saveMem(); flGot++; if (n + 1 >= FL_MAX) completed = true;
+        paintFL(); flIcon.innerHTML = flagSvg(n); flIcon.classList.add("pop");
+        ctx.later(() => { flIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 깃발 줄 완성 카드: 깃발 12개가 정해진 자리에 걸린 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(nextFn) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "gmDoneOk" }, T("g.path.done.ok"));
+        doneCard = h("div", { class: "dw-done gm-done", id: "gmDone", role: "group", "aria-label": T("g.path.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.path.done.title") }), h("div", { class: "gm-donebanner", "aria-hidden": "true", svg: bannerSvg() }), h("p", { text: T("g.path.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; nextFn(); } });
+        ctx.say(T("g.path.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => {
         if (phase !== "plan" || hinted || !m) return;
@@ -319,7 +389,8 @@
         destroy() { ended = true; nudge.stop(); },
         test: {
           state: () => { const w = want(); return { qNo, first, mistakes, phase, need: w.need, go: w.go, undo: w.undo, steps: steps.length, len: m ? m.path.length : 0,
-            direct: !!st.direct, busy: phase !== "plan", nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), pos: pos.slice(), runs }; },
+            direct: !!st.direct, busy: phase !== "plan", nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), pos: pos.slice(), runs,
+            flags: flNow(), flGot, completed, card: !!(doneCard && doneCard.isConnected) }; },
           makeMap: (i) => { const s = DATA.stages[i], mm = makeMap(s); return { start: mm.start, goal: mm.goal, rocks: [...mm.rocks], path: mm.path, turns: turns(mm.path) }; },
           walk: (plan) => walk(st, m, plan),
         },
