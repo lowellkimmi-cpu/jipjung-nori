@@ -75,8 +75,11 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
   }
   function distinct(k) { const sh = shuffle(DATA.shapes.slice()), co = shuffle(DATA.palette.slice()); return Array.from({ length: k }, (_, i) => item(sh[i], co[i])); }
-  function fill(answer, pool, n) {
+  function fill(answer, pool, n, near) {
     const seen = new Set([sig(answer)]), out = [answer];
+    /* 걸음이 오르면(near) 답과 한 가지만 다른 보기(색만·모양만 다름)를 먼저 넣어요 — 더 자세히 봐야 해요 */
+    if (near && answer.shape !== "arrow") for (const c of shuffle([Object.assign({}, answer, { color: pick(DATA.palette.filter((x) => x !== answer.color)) }),
+      Object.assign({}, answer, { shape: pick(DATA.shapes.filter((x) => x !== answer.shape)) })])) { if (out.length < n && !seen.has(sig(c))) { seen.add(sig(c)); out.push(c); } }
     for (const c of pool) { if (out.length >= n) break; if (!seen.has(sig(c))) { seen.add(sig(c)); out.push(c); } }
     let g = 0;
     while (out.length < n && g++ < 200) { const c = Object.assign({}, answer, { shape: pick(DATA.shapes), color: pick(DATA.palette) }); if (!seen.has(sig(c))) { seen.add(sig(c)); out.push(c); } }
@@ -105,10 +108,12 @@
       const other = pick(DATA.shapes.filter((x) => x !== s));
       pool = shuffle([item(s, c, { count: L }), item(s, c, { count: L + 2 }), item(s, c, { count: L - 1 }), item(other, c, { count: L + 1 })]);
     } else if (st.rule === "rotate") {
-      const c = pick(DATA.palette), r0 = rnd(4);
-      for (let i = 0; i <= L; i++) seq.push(item("arrow", c, { rot: ((r0 + i) % 4) * 90 }));
+      /* 걸음이 오르면 거꾸로 도는 화살표도 나오고(turnBack), 더 오르면 색도 둘이 번갈아요(twoColor) — 늘 90°씩 */
+      const cs = shuffle(DATA.palette.slice()), c = cs[0], c2 = st.twoColor ? cs[1] : c, r0 = rnd(4), dir = st.turnBack && Math.random() < 0.5 ? -1 : 1;
+      for (let i = 0; i <= L; i++) seq.push(item("arrow", i % 2 ? c2 : c, { rot: ((((r0 + dir * i) % 4) + 4) % 4) * 90 }));
       answer = seq.pop();
-      pool = shuffle([1, 2, 3].map((k) => item("arrow", c, { rot: (answer.rot + k * 90) % 360 })));
+      if (st.twoColor) pool = shuffle([item("arrow", answer.color === c ? c2 : c, { rot: answer.rot }), item("arrow", answer.color, { rot: (answer.rot + 180) % 360 }), item("arrow", answer.color, { rot: (answer.rot + (dir > 0 ? 270 : 90)) % 360 })]);
+      else pool = shuffle([1, 2, 3].map((k) => item("arrow", c, { rot: (answer.rot + k * 90) % 360 })));
     } else {
       const [p1, p2] = Math.random() < 0.5 ? [2, 3] : [3, 2];
       const shapes = shuffle(DATA.shapes.slice()).slice(0, p1), colors = shuffle(DATA.palette.slice()).slice(0, p2);
@@ -117,12 +122,20 @@
       const os = shapes.filter((x) => x !== answer.shape), oc = colors.filter((x) => x !== answer.color);
       pool = shuffle([item(answer.shape, pick(oc)), item(pick(os), answer.color), item(pick(os), pick(oc))]);
     }
-    const choices = shuffle(fill(answer, pool, st.choices));
+    const choices = shuffle(fill(answer, pool, st.choices, st.near));
     return { seq, answer, choices, answerIdx: choices.indexOf(answer), unitLen };
   }
 
   JN.registerGame({
     id: "패턴", stages: DATA.stages,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 단계 이름의 규칙은 그대로): 3걸음부터 보기 하나 더(최대 5, 화살표는 4),
+       4걸음부터 답과 한 가지만 다른 보기, 화살표는 3걸음부터 거꾸로 돌기도·5걸음엔 색도 번갈아요 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (st.rule === "rotate") { st.turnBack = k >= 2; st.twoColor = k >= 4; return st; }
+      st.choices = Math.min(5, st.choices + (k >= 2 ? 1 : 0)); st.near = k >= 3;
+      return st;
+    },
     hintHelp: { always: T("g.pattern.hh.always"), button: T("g.pattern.hh.button"), none: T("g.pattern.hh.none") },
     parentNote: T("g.pattern.parentNote"),
     /* 보호자 설정의 '목걸이 비우기': 지우는 것은 이 아이의 구슬 수(mem.beads)뿐이에요. 놀이 기록은 그대로 */
@@ -162,7 +175,7 @@
           for (const b of choices.children) box(b, s);
           return;
         }
-        const cs = Math.max(64, Math.min(140, Math.floor((W - 12 * (m - 1)) / m), Math.floor(H * 0.42)));
+        const cs = Math.max(m >= 5 ? 54 : 64, Math.min(140, Math.floor((W - 12 * (m - 1)) / m), Math.floor(H * 0.42)));
         for (const b of choices.children) box(b, cs);
       }
       function showHint() { tip.textContent = T("g.pattern.tip", { tip: st.tip }); if (prob.unitLen) [...row.children].slice(0, prob.unitLen).forEach((c) => c.classList.add("unit")); }

@@ -564,6 +564,8 @@
 .em-grid.words.n2 .em-card, .em-grid.words.n3 .em-card { width: min(calc((100% - 24px) / 3), 190px); }
 .em-grid.words.n2 .em-card { width: min(calc((100% - 12px) / 2), 220px); }
 .em-grid.words.n5 .em-card { width: min(calc((100% - 24px) / 3), 150px); }
+.em-grid.n4 .em-card { width: min(calc((100% - 12px) / 2), 150px); }   /* 보기 4장 (걸음이 오르면): 2×2 */
+.em-grid.words.n4 .em-card { width: min(calc((100% - 12px) / 2), 190px); }
 @media (min-width: 700px) {
   .em-grid.n5 .em-card { width: min(calc((100% - 48px) / 5), 170px); }
   .em-grid.words.n5 .em-card { width: min(calc((100% - 48px) / 5), 160px); }
@@ -574,6 +576,7 @@
   .em-q b { font-size: 26px; }
   .em-card { width: min(calc((100% - 24px) / 3), 36vh); }
   .em-grid.n5 .em-card { width: min(calc((100% - 48px) / 5), 34vh); }
+  .em-grid.n4 .em-card { width: min(calc((100% - 36px) / 4), 36vh); }
   .em-grid.words .em-card { min-height: 56px; }
 }
 

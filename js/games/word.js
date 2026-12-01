@@ -90,6 +90,17 @@
 
   JN.registerGame({
     id: "낱말그림", stages: STAGES,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 단계 이름의 장 수·심부름 수는 그대로):
+       말하기 단계는 걸음마다 친구가 늘고(최대 +2), 듣고 찾기 2장은 4걸음부터 같은 종류끼리(사과·배처럼),
+       심부름·처음 소리 단계는 3걸음부터 고를 그림이 2장 더, 글자 보고 찾기는 걸음마다 6장 문제가 늘어요 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (st.mode === "say") st.count = st.count + Math.floor(k / 2);
+      else if (st.mode === "find") { st.count = st.count + (k >= 2 ? 1 : 0); if (k >= 3) st.sameCat = true; }
+      else if (st.mode === "order" || st.mode === "sound") { if (k >= 2) st.cands = st.cands + 2; }
+      else if (st.mode === "read") { const six = Math.min(st.count, 3 + k); st.cands = Array.from({ length: st.count }, (_, i) => (i < st.count - six ? 4 : 6)); }
+      return st;
+    },
     hintHelp: {
       always: TX("g.word.hh.always"),
       button: TX("g.word.hh.button"),

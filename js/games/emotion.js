@@ -150,6 +150,15 @@
 
   JN.registerGame({
     id: "감정표정", stages: STAGES, name: TXT.name,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02): 쉬움 1은 3걸음부터 '화나요'·5걸음엔 '무서워요'도 섞이고,
+       보기 3장 단계는 4걸음부터 4장, 5장 단계(이미 다섯 마음 모두)는 3걸음부터 문제가 하나·둘 더 나와요 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (st.id === "e1") { st.pool = st.pool.concat(k >= 2 ? ["angry"] : [], k >= 4 ? ["scared"] : []); return st; }
+      if (st.n === 3 && k >= 3) st.n = 4;
+      if (st.n >= 5) st.count = st.count + (k >= 2 ? 1 : 0) + (k >= 4 ? 1 : 0);
+      return st;
+    },
     hintHelp: { always: TXT.hintAlways, button: TXT.hintButton, none: TXT.hintNone },
     extraSettings: [{ key: "wordSound", type: "select", label: L("g.word.x.sound"), sub: L("g.sentence.x.sound.sub"),
       def: "tap", options: [["tap", L("g.word.x.sound.tap")], ["off", L("common.off")]], shareWith: ["낱말그림", "문장만들기"] }],

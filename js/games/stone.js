@@ -87,7 +87,7 @@
   function makeProblem(st) {
     for (let tries = 0; tries < 80; tries++) {
       const L = st.len[0] + rnd(st.len[1] - st.len[0] + 1);
-      const step = st.step || pick([1, -1]);
+      const step = st.step || pick(st.jump ? [1, -1, 2] : [1, -1]);
       const span = Math.abs(step) * (L - 1);
       if (st.hi - st.lo < span) continue;
       let start;
@@ -117,6 +117,18 @@
 
   JN.registerGame({
     id: "수징검다리", stages: DATA.stages,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 단계 이름의 수 범위·규칙은 그대로):
+       3걸음부터 빈 돌이 가운데로도 오고(1~5는 끝 → 가운데), 4걸음부터 보기 돌 하나 더(최대 4), 숫자 단계는 5걸음엔 돌이 하나 더 길어요.
+       숫자만 쓰는 단계(줄기·둘씩)는 걸음마다 쓰는 수가 조금씩 커지고, 섞기 단계는 3걸음부터 둘씩 뛰기도 나와요 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (k >= 2) st.blank = st.blank === "last" ? "mid" : "any";
+      if (k >= 3) st.choices = Math.min(4, st.choices + 1);
+      if (k >= 4 && st.form === "num") st.len = [st.len[0], st.len[1] + 1];   // 점 돌은 작아지면 세기 어려워서 숫자 단계만
+      if (st.form === "num") st.hi = st.hi + Math.round(k * (st.step === 2 ? 2.5 : 3));
+      if (st.form === "mix" && k >= 2) st.jump = true;
+      return st;
+    },
     hintHelp: { always: T("g.stone.hh.always"), button: T("g.stone.hh.button"), none: T("g.stone.hh.none") },
     parentNote: T("g.stone.parentNote"),
     /* 보호자 설정의 '종이배 냇물 비우기': 지우는 것은 이 아이의 종이배 수(mem.boats)뿐이에요. 놀이 기록은 그대로 */
