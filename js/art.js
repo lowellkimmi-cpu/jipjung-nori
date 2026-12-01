@@ -142,7 +142,7 @@
   const FACE_ALIAS = { basic: '기본', smile: '웃음', cheer: '응원', surprise: '놀람', rest: '쉬어요', sleep: '쉬어요', 졸림: '쉬어요', wink: '윙크', sad: '시무룩' };
   function face(cx, cy, s = 1, type = '기본', o = {}) {
     type = FACE_ALIAS[type] || type;
-    const dx = (o.gap || 11) * s, ey = cy, my = cy + 9 * s;
+    const dx = (o.gap || 11) * s, ey = cy, my = cy + (o.mouthDy || 9) * s;   // mouthDy: 눈과 입 사이(코를 넣을 자리가 필요한 동물은 더 넓게)
     const er = 3.3 * s * (o.bigEyes ? 1.35 : 1) * (o.eye || 1);
     const lw = Math.max(1.8, 2.4 * s);
     const st = `stroke="${TEXT}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
@@ -620,18 +620,48 @@
 
   // 동물 6종 (옆모습, 기본은 왼쪽을 봄)
   const ANIMAL = {
+    /* (2026-12-01 다시 그림) 몸은 옆모습, 얼굴은 정면 — 눈 → 코 → 입이 얼굴 가운데 세로로 놓이게.
+       예전엔 옆으로 튀어나온 주둥이 위에 정면 눈·입을 얹어서 이목구비가 한쪽으로 쏠려 보였어요.
+       face: [가운데 x, 눈 y, 크기, 눈 사이, 입 위치(눈에서 몇 칸 아래, 크기 1 기준), 입 없음] */
     강아지: { color: C.sand, body: 'M30 50 C30 42 36 40 44 40 H70 C80 40 84 48 84 56 C84 66 78 70 70 70 H44 C34 70 30 62 30 50Z',
-      draw: (c, B) => brush([[82, 50], [91, 42], [90, 30]], 6, INK, .9) + P(rr(40, 62, 9, 20, 4.5), c, { s: 1 }) + P(rr(70, 62, 9, 20, 4.5), c, { s: 1 }) + B + P(circ(28, 40, 18), c, { s: 2.6, hi: [24, 32, 5, 4] }) + P(elp(14, 46, 7, 5.5), mix(c, '#FFF8EA', .5), { s: .8, lw: 1.8 }) + `<circle cx="9" cy="44" r="2.6" fill="${SH ? SHADOW : DARK}"/>` + P('M34 26 C46 22 48 42 40 50 C34 46 32 34 34 26Z', C.brown, { s: 1.2 }), face: [26, 36, .75, 7] },
+      draw: (c, B) => brush([[82, 50], [91, 42], [90, 30]], 6, INK, .9) + P(rr(40, 62, 9, 20, 4.5), c, { s: 1 }) + P(rr(70, 62, 9, 20, 4.5), c, { s: 1 }) + B +
+        P(circ(28, 40, 18), c, { s: 2.6, hi: [22, 31, 5, 4] }) +
+        P('M14 26 C6 28 4 42 8 50 C11 54 16 50 16 44 C17 38 18 32 14 26Z', mix(c, '#7A5236', .45), { s: 1, lw: 2 }) +
+        P('M42 26 C50 28 52 42 48 50 C45 54 40 50 40 44 C39 38 38 32 42 26Z', mix(c, '#7A5236', .45), { s: 1, lw: 2 }) +
+        P(elp(28, 46, 9, 6.6), mix(c, '#FFF8EA', .55), { s: .8, lw: 1.8 }) + `<ellipse class="nose" cx="28" cy="42.2" rx="3.3" ry="2.4" fill="${SH ? SHADOW : DARK}"/>`,
+      face: [28, 35.5, .8, 8, 12] },
     고양이: { color: C.gray, body: 'M32 52 C32 44 38 42 46 42 H70 C80 42 84 50 84 58 C84 66 78 70 70 70 H46 C36 70 32 62 32 52Z',
-      draw: (c, B) => brush([[82, 56], [95, 48], [86, 26]], 6, INK, .9) + P(rr(42, 62, 9, 20, 4.5), c, { s: 1 }) + P(rr(70, 62, 9, 20, 4.5), c, { s: 1 }) + B + P('M16 30 L16 13 L28 24Z', c, { s: .8 }) + P('M38 26 L42 11 L46 30Z', c, { s: .8 }) + P(circ(30, 40, 17), c, { s: 2.6, hi: [26, 32, 5, 4] }) + `<path d="M6 44 h10 M6 49 h10" ${PEN(1.5, .7)}/><ellipse cx="18" cy="45" rx="2.4" ry="1.8" fill="${SH ? SHADOW : DARK}"/>`, face: [28, 37, .72, 7] },
+      draw: (c, B) => brush([[82, 56], [95, 48], [86, 26]], 6, INK, .9) + P(rr(42, 62, 9, 20, 4.5), c, { s: 1 }) + P(rr(70, 62, 9, 20, 4.5), c, { s: 1 }) + B +
+        P('M16 34 L17 13 L30 25Z', c, { s: .8 }) + P('M44 34 L43 13 L30 25Z', c, { s: .8 }) +
+        `<path d="M19 28 L19.6 18 L26 24Z M41 28 L40.4 18 L34 24Z" fill="${SH ? SHADOW : C.cheek}" opacity=".7"/>` +
+        P(circ(30, 40, 17), c, { s: 2.6, hi: [24, 32, 5, 4] }) +
+        `<path d="M8 41 L19 43 M8 47 L19 46 M52 41 L41 43 M52 47 L41 46" ${PEN(1.5, .7)}/>` +
+        `<path class="nose" d="M27.4 41.4 H32.6 L30 44.4 Z" fill="${SH ? SHADOW : '#D98A84'}" stroke="${SH ? SHADOW : DARK}" stroke-width="1" stroke-linejoin="round"/>`,
+      face: [30, 37, .8, 7.5, 10.5] },
     토끼: { color: '#F7F1E4', body: 'M34 58 C34 46 46 44 58 44 C74 44 84 52 84 62 C84 72 74 76 62 76 H46 C38 76 34 68 34 58Z',
-      draw: (c, B) => P(circ(86, 60, 7), '#FBF7EE', { s: .8 }) + P(elp(50, 78, 10, 5), c, { s: .8 }) + P(elp(74, 78, 10, 5), c, { s: .8 }) + B + P(elp(30, 16, 6, 16), c, { tr: 'rotate(-12 30 30)', s: 1 }) + P(elp(42, 16, 6, 16), c, { tr: 'rotate(10 42 30)', s: 1 }) + P(circ(32, 44, 16), c, { s: 2.4 }) + `<ellipse cx="18" cy="48" rx="2.4" ry="1.8" fill="${SH ? SHADOW : DARK}"/>`, face: [30, 41, .7, 7] },
+      draw: (c, B) => P(circ(86, 60, 7), '#FBF7EE', { s: .8 }) + P(elp(50, 78, 10, 5), c, { s: .8 }) + P(elp(74, 78, 10, 5), c, { s: .8 }) + B +
+        P(elp(25, 18, 6, 16), c, { tr: 'rotate(-10 25 32)', s: 1 }) + P(elp(39, 18, 6, 16), c, { tr: 'rotate(10 39 32)', s: 1 }) +
+        `<path d="M25 8 C22 14 22 24 25 30 M39 8 C42 14 42 24 39 30" stroke="${SH ? SHADOW : C.cheek}" stroke-width="3.6" stroke-linecap="round" opacity=".55" fill="none"/>` +
+        P(circ(32, 44, 16), c, { s: 2.4 }) + `<ellipse class="nose" cx="32" cy="46" rx="2.4" ry="1.8" fill="${SH ? SHADOW : '#D98A84'}"/>`,
+      face: [32, 40.5, .74, 7.5, 10.5] },
     곰: { color: C.brown, body: 'M30 54 C30 40 42 36 56 36 C72 36 86 44 86 58 C86 70 76 76 64 76 H46 C36 76 30 66 30 54Z',
-      draw: (c, B) => P(rr(38, 66, 13, 18, 6), c, { s: 1 }) + P(rr(68, 66, 13, 18, 6), c, { s: 1 }) + B + P(circ(34, 20, 7), c, { s: 1 }) + P(circ(28, 38, 18), c, { s: 2.6, hi: [24, 30, 5, 4] }) + P(elp(15, 44, 8, 6.5), '#EBD2B0', { s: .8, lw: 1.8 }) + `<circle cx="10" cy="42" r="2.6" fill="${SH ? SHADOW : DARK}"/>`, face: [28, 34, .72, 7] },
+      draw: (c, B) => P(rr(38, 66, 13, 18, 6), c, { s: 1 }) + P(rr(68, 66, 13, 18, 6), c, { s: 1 }) + B +
+        P(circ(14, 24, 7), c, { s: 1 }) + P(circ(42, 24, 7), c, { s: 1 }) + `<circle cx="14" cy="24" r="3.4" fill="${SH ? SHADOW : '#E3C49C'}"/><circle cx="42" cy="24" r="3.4" fill="${SH ? SHADOW : '#E3C49C'}"/>` +
+        P(circ(28, 39, 18), c, { s: 2.6, hi: [22, 30, 5, 4] }) + P(elp(28, 45, 9, 6.6), '#EBD2B0', { s: .8, lw: 1.8 }) +
+        `<ellipse class="nose" cx="28" cy="41.4" rx="3.4" ry="2.4" fill="${SH ? SHADOW : DARK}"/>`,
+      face: [28, 34.5, .8, 8, 12] },
     오리: { color: '#FBF5E6', body: 'M30 56 C30 46 40 44 50 46 L76 44 L90 38 L86 56 C84 70 72 76 58 76 C42 76 30 68 30 56Z',
-      draw: (c, B) => `<path d="M48 76 v8 h-6 M64 76 v8 h-6" fill="none" stroke="${SH ? SHADOW : C.terracotta}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + B + P('M48 54 C56 50 68 52 74 58 C66 66 54 64 48 54Z', mix(c, '#3E2E24', .08), { s: 1, lw: 1.8 }) + P(circ(32, 34, 15), c, { s: 2 }) + P('M18 34 L4 38 L18 42 Z', C.mustard, { s: .6, lw: 1.8 }), face: [33, 31, .65, 6] },
+      draw: (c, B) => `<path d="M48 76 v8 h-6 M64 76 v8 h-6" fill="none" stroke="${SH ? SHADOW : C.terracotta}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + B + P('M48 54 C56 50 68 52 74 58 C66 66 54 64 48 54Z', mix(c, '#3E2E24', .08), { s: 1, lw: 1.8 }) +
+        P(circ(32, 34, 15), c, { s: 2 }) + P('M23 38.5 C23 35.5 41 35.5 41 38.5 C41 43 36 44.5 32 44.5 C28 44.5 23 43 23 38.5Z', C.mustard, { s: .6, lw: 1.8 }) +
+        `<path class="nose" d="M28 38.6 h1.6 M34.4 38.6 h1.6" stroke="${SH ? SHADOW : '#B5792E'}" stroke-width="1.4" stroke-linecap="round"/>`,
+      face: [32, 30.5, .72, 7.5, 9, true] },
     코끼리: { color: '#A9B4B8', body: 'M34 50 C34 38 46 34 60 34 C76 34 88 42 88 56 C88 68 80 74 68 74 H48 C38 74 34 64 34 50Z',
-      draw: (c, B) => P(rr(44, 64, 12, 20, 5), c, { s: 1 }) + P(rr(70, 64, 12, 20, 5), c, { s: 1 }) + `<path d="M88 52 l6 6" ${LINE}/>` + B + P(circ(30, 42, 18), c, { s: 2.6, hi: [26, 34, 5, 4] }) + P('M16 48 C10 58 8 70 16 78 C20 80 22 76 18 72 C16 66 20 58 24 54Z', c, { s: 1 }) + P('M38 28 C56 24 58 54 42 56 C38 50 36 38 38 28Z', mix(c, '#FFF8EA', .35), { s: 1.4 }), face: [26, 38, .7, 6] },
+      draw: (c, B) => P(rr(44, 64, 12, 20, 5), c, { s: 1 }) + P(rr(70, 64, 12, 20, 5), c, { s: 1 }) + `<path d="M88 52 l6 6" ${LINE}/>` + B +
+        P(elp(12, 40, 10, 14), mix(c, '#FFF8EA', .3), { s: 1.4 }) + P(elp(48, 40, 10, 14), mix(c, '#FFF8EA', .3), { s: 1.4 }) +
+        P(circ(30, 40, 17), c, { s: 2.6, hi: [24, 32, 5, 4] }) +
+        P('M25.5 44 C25 54 22 64 25 72 C27 76 32 75 31 71 C29.5 64 32 55 34.5 44 Z', c, { s: 1 }) +
+        `<path class="nose" d="M25.8 47 h8 M25.4 52 h7.4" ${PEN(1.2, .4)}/>`,
+      face: [30, 36, .8, 9, 9, true] },
   };
   const ANIMALS = Object.keys(ANIMAL);
   function animalG(kind, o = {}, ctx = {}) {
@@ -647,7 +677,7 @@
     const one = () => withShadow(sh, () => {
       const bodyEl = P(a.body, col, { s: 3.4, hi: [56, 46, 12, 4] }) + PP;
       let g = a.draw(col, bodyEl);
-      if (!sh) { const [x, y, s, gap] = a.face; g += face(x, y, s, o.face || '기본', { gap, bigEyes: !!o.baby, noZ: true }); }
+      if (!sh) { const [x, y, s, gap, mouthDy, noMouth] = a.face; g += face(x, y, s, o.face || '기본', { gap, bigEyes: !!o.baby, noZ: true, mouthDy, noMouth }); }
       else g = toShadow(g);
       if (o.baby) g = `<g transform="translate(50 86) scale(.68) translate(-50 -86)">${g}</g>`;
       return wrapDir(g, o.dir);
@@ -665,7 +695,16 @@
   const VEHICLE = {
     자동차: (c) => P('M12 64 V52 C12 48 16 46 20 46 L30 30 C32 27 35 26 38 26 H62 C66 26 68 27 70 30 L80 46 C86 46 90 50 90 56 V64 Z', c, { s: 3, hi: [40, 50, 14, 3] }) + P('M34 32 H48 V46 H26Z', GLASS, { s: .8, lw: 1.8 }) + P('M54 32 H66 L74 46 H54Z', GLASS, { s: .8, lw: 1.8 }) + WHEEL(30, 66, 10) + WHEEL(72, 66, 10) + `<circle cx="16" cy="54" r="3" fill="${SH ? SHADOW : C.mustard}"/>`,
     버스: (c) => P(rr(8, 22, 84, 46, 10), c, { s: 3, hi: [30, 28, 14, 2.5] }) + [16, 34, 52].map((x) => P(rr(x, 30, 14, 14, 3), GLASS, { s: .8, lw: 1.8 })).join('') + P(rr(72, 30, 14, 30, 3), GLASS, { s: .8, lw: 1.8 }) + `<path d="M9 52 H70" stroke="${SH ? SHADOW : '#FBF2DD'}" stroke-width="4" opacity=".9"/>` + WHEEL(26, 70, 9) + WHEEL(72, 70, 9),
-    기차: (c) => P(rr(40, 34, 50, 34, 6), c, { s: 2.4 }) + P(rr(10, 22, 34, 46, 6), mix(c, '#3E2E24', .15), { s: 2.4 }) + P(rr(16, 28, 22, 14, 3), GLASS, { s: .8, lw: 1.8 }) + P(rr(18, 10, 10, 12, 1), '#4E4540', { s: .6, lw: 1.6 }) + P(circ(23, 6, 4.4), '#EFE8DC', { s: .6, lw: 1.4 }) + [22, 50, 76].map((x) => WHEEL(x, 72, 8)).join('') + `<path d="M4 82 H96" ${PEN(2, .4)}/>`,
+    /* (2026-12-01 다시 그림) 트럭처럼 보이던 기차 → 증기 기관차: 뒤쪽 운전칸 + 앞으로 누운 둥근 보일러 + 굴뚝과 연기 + 앞 배장기 + 큰 바퀴와 연결대 + 선로 침목 */
+    기차: (c) => `<g opacity=".85">${P(circ(80, 11, 4.2), '#EFE8DC', { s: .4, lw: 1.4 })}${P(circ(89, 6, 3.2), '#EFE8DC', { s: .4, lw: 1.4 })}</g>` +
+      [10, 22, 34, 46, 58, 70, 82, 94].map((x) => `<path d="M${x - 4} 88 H${x + 4}" stroke="${SH ? SHADOW : '#B98A63'}" stroke-width="3.2" stroke-linecap="round"/>`).join('') + `<path d="M2 86 H98" ${PEN(2.2, .6)}/>` +
+      P('M69 40 V25 H66 V18 H80 V25 H77 V40Z', '#4E4540', { s: .6, lw: 1.8 }) +
+      P('M36 38 H76 C84 38 88 44 88 52 C88 60 84 66 76 66 H36Z', c, { s: 2.4, hi: [52, 44, 12, 2.5] }) +
+      P('M50 38 C50 30 60 30 60 38Z', mix(c, '#3E2E24', .2), { s: .6, lw: 1.8 }) + `<path d="M58 39 V65 M70 39 V65" ${PEN(1.6, .35)}/>` +
+      P(rr(10, 24, 30, 44, 4), mix(c, '#3E2E24', .18), { s: 2 }) + P(rr(6, 18, 38, 7, 3), '#4E4540', { s: .4, lw: 1.8 }) + P(rr(16, 31, 18, 14, 3), GLASS, { s: .8, lw: 1.8 }) +
+      P(rr(8, 65, 82, 6, 2), '#4E4540', { s: .4, lw: 1.6 }) + P('M86 66 L97 80 H86Z', C.red, { s: .6, lw: 1.8 }) +
+      `<circle cx="88" cy="47" r="3.2" fill="${SH ? SHADOW : C.mustard}" stroke="${SH ? SHADOW : INK}" stroke-width="1.6"/>` +
+      WHEEL(25, 75, 10) + WHEEL(54, 77, 8) + WHEEL(74, 77, 8) + `<path d="M25 75 L74 77" stroke="${SH ? SHADOW : '#8C7B6E'}" stroke-width="2.6" stroke-linecap="round"/>`,
     비행기: (c) => P('M8 52 C8 44 18 42 26 42 H80 C90 42 96 46 96 50 C96 54 90 58 80 58 H26 C18 58 8 58 8 52Z', c, { s: 2.4 }) + P('M44 46 L60 16 H70 L62 46Z', mix(c, '#3E2E24', .14), { s: 1.4 }) + P('M44 56 L60 84 H70 L62 56Z', mix(c, '#3E2E24', .14), { s: 1.4 }) + P('M12 46 L6 28 H14 L24 44Z', mix(c, '#3E2E24', .14), { s: 1 }) + [70, 78].map((x) => P(circ(x, 49, 3), GLASS, { s: .4, lw: 1.4 })).join(''),
     배: (c) => `<path d="M48 14 V58" ${LINE}/>` + P('M50 16 L78 52 H50Z', '#FBF5EA', { s: 1.6 }) + P('M46 22 L24 52 H46Z', C.mustard, { s: 1.6 }) + P('M10 60 H90 L78 80 H22 Z', c, { s: 2.6, hi: [40, 64, 16, 2] }) + brush([[4, 88], [14, 84], [24, 88], [34, 84], [44, 88], [54, 84], [64, 88], [74, 84], [84, 88], [96, 85]], 4, SH ? SHADOW : C.dustyblue),
     자전거: (c) => `<circle cx="24" cy="62" r="18" ${PEN(4, .9)}/><circle cx="76" cy="62" r="18" ${PEN(4, .9)}/><path d="M24 62 L40 36 H66 L76 62 M40 36 L52 62 L66 36 M52 62 H24" fill="none" stroke="${SH ? SHADOW : c}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 62 L40 36 H66 L76 62 M40 36 L52 62 L66 36 M52 62 H24" ${PEN(1.2, .5)}/><path d="M36 30 H46 M66 36 L62 24 H72" ${PEN(4, .9)}/><circle cx="52" cy="62" r="4" fill="${SH ? SHADOW : DARK}"/>`,
