@@ -72,6 +72,13 @@
       deco: `<circle cx="80" cy="20" r="2.4" fill="${INK}"/><path d="M86 28 H92" stroke="${INK}" stroke-width="1.1"/><path d="M34 40 l4 -8 4 6 4 -9 4 7 4 -8 4 6" fill="#F0B23A" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="44" cy="52" r="3" fill="#76A03E" opacity=".7"/><circle cx="56" cy="48" r="2.4" fill="#76A03E" opacity=".7"/><circle cx="36" cy="58" r="2" fill="#76A03E" opacity=".7"/>` },
     나비: { pts: [[50,30],[64,12],[88,18],[86,42],[66,52],[84,70],[70,90],[50,70],[30,90],[16,70],[34,52],[14,42],[12,18],[36,12]], fill: C.lilac || "#BC93CC",
       deco: `<path d="M50 26 V78" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 28 Q46 18 40 14 M50 28 Q54 18 60 14" fill="none" stroke="${INK}" stroke-width="1.1"/><circle cx="72" cy="30" r="6" fill="#F2CF5B" stroke="${INK}" stroke-width="1"/><circle cx="28" cy="30" r="6" fill="#F2CF5B" stroke="${INK}" stroke-width="1"/><circle cx="70" cy="70" r="4" fill="#7FAAD0" stroke="${INK}" stroke-width="1"/><circle cx="30" cy="70" r="4" fill="#7FAAD0" stroke="${INK}" stroke-width="1"/>` },
+    /* 4단계 끝 걸음용 큰 그림 (점 18~20개, 2026-12-01) */
+    고래: { pts: [[8,56],[14,40],[28,30],[46,26],[62,28],[74,36],[84,26],[96,18],[92,38],[85,49],[92,62],[96,80],[84,72],[74,62],[64,72],[48,78],[30,76],[16,68]], fill: C.dustyblue || "#7FAAD0",
+      deco: `<circle cx="26" cy="48" r="2.6" fill="${INK}"/><path d="M14 60 Q22 66 32 62" fill="none" stroke="${INK}" stroke-width="1.1"/><path d="M24 64 Q44 72 64 62" fill="none" stroke="#CFE4F2" stroke-width="3" stroke-linecap="round"/><path d="M40 22 Q38 12 32 8 M40 22 Q42 12 48 8" fill="none" stroke="#7FAAD0" stroke-width="1.6" stroke-linecap="round"/>` },
+    문어: { pts: [[50,8],[68,14],[78,30],[78,50],[90,64],[94,82],[80,72],[68,62],[64,84],[52,70],[40,84],[36,62],[22,72],[8,82],[12,64],[24,50],[24,30],[34,14]], fill: C.rose || "#EE9A8A",
+      deco: `<circle cx="42" cy="36" r="3" fill="${INK}"/><circle cx="58" cy="36" r="3" fill="${INK}"/><path d="M44 46 Q50 51 56 46" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/><circle cx="36" cy="44" r="3.2" fill="#F4B6C2" opacity=".8"/><circle cx="64" cy="44" r="3.2" fill="#F4B6C2" opacity=".8"/><circle cx="84" cy="70" r="1.8" fill="#FBE3DC"/><circle cx="16" cy="72" r="1.8" fill="#FBE3DC"/><circle cx="58" cy="72" r="1.8" fill="#FBE3DC"/>` },
+    로봇: { pts: [[30,6],[42,6],[42,18],[58,18],[58,6],[70,6],[70,40],[88,46],[88,62],[70,58],[70,92],[56,92],[56,72],[44,72],[44,92],[30,92],[30,58],[12,62],[12,46],[30,40]], fill: C.sky || "#82ADD3",
+      deco: `<rect x="36" y="24" width="28" height="12" rx="3" fill="#FCF7EC" stroke="${INK}" stroke-width="1"/><circle cx="44" cy="30" r="2.6" fill="${INK}"/><circle cx="56" cy="30" r="2.6" fill="${INK}"/><rect x="40" y="46" width="20" height="12" rx="2" fill="#F0B23A" stroke="${INK}" stroke-width="1"/><circle cx="45" cy="52" r="1.8" fill="#E9827A"/><circle cx="55" cy="52" r="1.8" fill="#76A03E"/>` },
   };
   const GANADA = ["가", "나", "다", "라", "마", "바", "사", "아", "자", "차", "카", "타", "파", "하"];
   const DATA = {
@@ -79,11 +86,27 @@
       { id: "d5", name: T("g.dot.s1"), pool: ["집", "연", "텐트", "아이스크림", "보석", "돛단배"], ganada: false },
       { id: "d8", name: T("g.dot.s2"), pool: ["물고기", "로켓", "왕관", "버섯", "자동차", "컵케이크", "새"], ganada: false },
       { id: "d10", name: T("g.dot.s3"), pool: ["별", "하트", "고양이", "사과", "해", "거북이", "튤립", "기차", "성"], ganada: false },
-      { id: "d15", name: T("g.dot.s4"), pool: ["나무", "토끼", "비행기", "공룡", "나비"], ganada: false },
+      { id: "d15", name: T("g.dot.s4"), pool: ["나무", "토끼", "비행기", "공룡", "나비", "고래", "문어", "로봇"], ganada: false },
       { id: "dk", name: T("g.dot.s5"), pool: ["왕관", "물고기", "로켓", "버섯", "자동차", "새", "별", "고양이", "해", "튤립", "기차", "거북이"], ganada: true },
     ],
     picsPerGame: 3, passMistakes: 3, timing: { showPicMs: 1500 },
   };
+  /* 작은 걸음마다 점이 늘어나요 (2026-12-01, 단계가 올라가도 같은 그림만 되풀이되던 것):
+     단계 그림을 점 수 순서로 줄 세우고(다음 단계의 쉬운 그림 2장까지 이어 붙임), 걸음이 오를수록 더 많은 점 쪽 4장 창에서 골라요.
+     1걸음 = 그 단계에서 가장 점이 적은 그림들 → 5걸음 = 다음 단계 문턱 그림까지 */
+  const nPts = (k) => PICS[k].pts.length;
+  const LADDER = DATA.stages.map((s, i) => {
+    const own = s.pool.slice().sort((a, b) => nPts(a) - nPts(b));
+    const nx = DATA.stages[i + 1];
+    const more = nx && !nx.ganada && !s.ganada ? nx.pool.slice().sort((a, b) => nPts(a) - nPts(b)).filter((k) => !own.includes(k)).slice(0, 2) : [];
+    return own.concat(more);
+  });
+  const WIN = 4;
+  function tuneStage(stage, f) {
+    const lad = LADDER[DATA.stages.findIndex((s) => s.id === stage.id)] || stage.pool;
+    const start = Math.round(Math.max(0, Math.min(1, f || 0)) * Math.max(0, lad.length - WIN));
+    return Object.assign(stage, { pool: lad.slice(start, start + WIN) });
+  }
   /* 크레용 상자 12개 (정해진 순서): 크레용 색 12가지 + 겉종이 무늬 4가지(줄·물결·점·톱니). 색만으로 구별하지 않게 무늬도 함께 바뀌어요.
      다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·기차·꿀단지·풍선·연·액자·보따리·열쇠·말풍선·조개·쿠키·등불·도장…)과 겹치지 않게 '크레용'이에요.
      그리기 놀이 방과 어울리는 그림 도구. 얼굴·글자 없음 */
@@ -150,7 +173,7 @@
   }
 
   JN.registerGame({
-    id: "점잇기", stages: DATA.stages,
+    id: "점잇기", stages: DATA.stages, tune: (st, f) => tuneStage(st, f),
     hintHelp: { always: T("g.dot.hh.always"), button: T("g.dot.hh.button"), none: T("g.dot.hh.none") },
     parentNote: T("g.dot.parentNote"),
     /* 보호자 설정의 '크레용 상자 비우기': 지우는 것은 이 아이의 크레용 수(mem.crayons)뿐이에요. 놀이 기록은 그대로 */
@@ -169,6 +192,7 @@
       const fresh = shuffle(st.pool.filter((k) => !recent.includes(k))), old = st.pool.filter((k) => recent.includes(k)).sort((a, b) => recent.indexOf(a) - recent.indexOf(b));
       const order = fresh.concat(old).slice(0, DATA.picsPerGame);
       while (order.length < DATA.picsPerGame) order.push(pick(st.pool));
+      order.sort((a, b) => nPts(a) - nPts(b));   // 한 판 안에서도 점이 적은 그림부터
       mem.dtRecent = recent.filter((k) => !order.includes(k)).concat(order).slice(-8); ctx.saveMem();
       let picNo = 0, pic = null, nextI = 0, mistakes = 0, hints = 0, busy = true, ended = false, dots = [], hit = 40;
       const prog = h("span", { class: "qprog" });
