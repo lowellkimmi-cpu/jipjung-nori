@@ -289,3 +289,20 @@ html { color: var(--c-ink); background-color: var(--c-bg); }
      'only light' 는 "이 요소는 억지로 어둡게 칠하지 마세요"라는 뜻이라 버튼·글 칸은 이걸로 밝은 기본색(글자 먹색)을 지켜요. */
   input, textarea, select, button { color-scheme: only light; }
 }
+
+/* ---------- 밤 그림책 (폰 야간 모드, 2026-12-01) ----------
+   원인: 다크 대응을 알리고도 바탕을 밝은 종이로 칠하면, 삼성 인터넷·앱 안 브라우저 등은 "말뿐"으로 보고 화면 전체를 억지로 어둡게 칠해요
+   (그림이 탁해지고 종이결이 지글지글해지는 것). 그래서 야간 모드일 때는 바탕을 진짜 '밤 종이'(어두운 색)로 직접 칠하고,
+   카드·놀이판·말풍선 같은 종이는 밝은 그대로 둬요. 바탕 위에 바로 놓인 글자만 밝은 색으로 바꿔요.
+   종이 카드 안 색(--c-bg·--c-surface·--c-ink)은 바꾸지 않아요 → 그림·놀이판은 낮과 똑같아요. */
+@media (prefers-color-scheme: dark) {
+  :root { --c-page: #2B2723; --c-page-ink: #F6EBD8; --c-page-ink-soft: #D9CCB7; }
+  /* 설치·안내·인쇄 쪽(.inst)은 글이 바탕 위에 바로 있어서 낮 색 그대로 둬요 (인쇄는 흰 종이여야 해요) */
+  html:has(> body.jn-app:not(.inst)), body.jn-app:not(.inst) { background: var(--c-page); }
+  body.jn-app:not(.inst) { --tex-wash: linear-gradient(transparent, transparent); }
+  .overlay.full { background: var(--c-page); }
+  /* 밤 바탕 위에 바로 놓인 글자·아이콘 → 밝은 글자 (종이 카드 안 글자는 그대로 먹색). app.css 보다 뒤에 와도 이기게 body.jn-app 을 붙여요 */
+  body.jn-app:not(.inst) :is(#whoTitle, .kid--add .name, #homeTitle, #scr-home .ttl, .room-intro .ttl, #roomName, #playTitle, .track, #playStatus, .jn-topbar__title) { color: var(--c-page-ink); }
+  body.jn-app:not(.inst) :is(.kid--add small, .today__label, .room-intro .sub, #roomPower, .track .timer, #scr-room .note, .lock, .jn-iconbtn--parent) { color: var(--c-page-ink-soft); }
+  body.jn-app:not(.inst) .track :is(.qprog, .chip, .jn-stage) { color: var(--c-ink); }
+}
