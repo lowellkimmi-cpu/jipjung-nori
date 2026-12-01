@@ -56,6 +56,14 @@
 
   JN.registerGame({
     id: "사라진물건", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.gone.desc"),
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 물건 수·사라지는 수는 그대로): 걸음마다 보는 시간이 조금씩 짧아지고(최대 ×0.76),
+       4걸음부터 고르기 카드가 한 장 더 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      st.look = +(1 - 0.06 * k).toFixed(2);
+      if (k >= 3) st.choices = st.choices + 1;
+      return st;
+    },
     hintHelp: { always: T("g.gone.hh.always"), button: T("g.gone.hh.button"), none: T("g.gone.hh.none") },
     parentNote: T("g.gone.parentNote"),
     /* 보호자 설정의 '주머니 비우기': 지우는 것은 이 아이의 조약돌 수(mem.pebbles)뿐이에요. 놀이 기록은 그대로 */
@@ -152,7 +160,7 @@
         paintSpots(true); layout();
         ctx.say(T("g.gone.say.look"));
         if (ctx.settings.voice !== false) JN.speak(T("g.gone.say.look"));
-        ctx.later(hide, (TIMING.lookBase + TIMING.lookPer * st.n) / JN.TIME_SCALE);
+        ctx.later(hide, (TIMING.lookBase + TIMING.lookPer * st.n) * (st.look || 1) / JN.TIME_SCALE);
       }
       function hide() {
         if (!ctx.alive() || phase !== "look") return;

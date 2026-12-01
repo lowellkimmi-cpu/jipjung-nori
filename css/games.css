@@ -762,6 +762,7 @@
 .mb-parcel.fresh { transition: none; }
 .mb-scene[data-phase="pick"] .mb-parcel { pointer-events: auto; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .mb-parcel.drag { transition: none; z-index: 6; cursor: grabbing; }
+.mb-scene[data-phase] .mb-parcel[data-sent="1"] { pointer-events: none; }   /* 보낸 소포는 우체통 위에 투명하게 남아도 누르기를 막지 않아요 */
 .mb-parcel[data-z="0"] svg { transform: scale(.62); transform-origin: 50% 70%; }
 .mb-scene[data-multi="2"] .mb-parcel[data-slot="0"] { left: 33%; }
 .mb-scene[data-multi="2"] .mb-parcel[data-slot="1"] { left: 67%; }

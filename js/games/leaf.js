@@ -41,6 +41,13 @@
 
   JN.registerGame({
     id: "잎아래", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.leaf.desc"),
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 잎 수·단계 규칙은 그대로): 3걸음부터 잎이 한 번 더 바뀌고 5걸음엔 두 번 더(잎 둘은 그대로), 걸음마다 바뀌는 속도가 조금씩 빨라져요(최대 ×0.84) */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (st.leaves > 2) st.swaps = st.swaps + (k >= 4 ? 2 : k >= 2 ? 1 : 0);   // 잎 둘은 바꿀 짝이 하나뿐이라 (같은 짝을 연달아 안 바꿔요) 속도만
+      st.sec = Math.max(0.6, +(st.sec * (1 - 0.04 * k)).toFixed(3));
+      return st;
+    },
     hintHelp: { always: T("g.leaf.hh.always"), button: T("g.leaf.hh.button"), none: T("g.leaf.hh.none") },
     parentNote: T("g.leaf.parentNote"),
     /* 보호자 설정의 '보따리 비우기': 지우는 것은 이 아이의 보따리 열매 수(mem.fruits)뿐이에요. 놀이 기록은 그대로 */

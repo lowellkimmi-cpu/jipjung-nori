@@ -67,6 +67,15 @@
 
   JN.registerGame({
     id: "우체통", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.mail.desc"),
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 단계 규칙은 그대로): 3걸음부터 소포 2개 더(두 개씩 나오는 단계도 짝이 맞게),
+       규칙이 바뀌는 단계는 4걸음부터 3개마다 바뀌고, 5걸음엔 한 번 더 바뀌어요(소포 두 개 단계는 빼고) */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (k >= 2) st.parcels = st.parcels + 2;
+      if (st.switches > 0 && k >= 3) st.after = [3, 3];
+      if (st.switches > 0 && k >= 4 && !(st.multi > 1)) st.switches = Math.min(st.switches + 1, Math.floor((st.parcels - 1) / 3));   // 두 개씩 나오는 단계는 바뀜이 판 끝까지 다 안 와서 그대로
+      return st;
+    },
     hintHelp: { always: T("g.mail.hh.always"), button: T("g.mail.hh.button"), none: T("g.mail.hh.none") },
     parentNote: T("g.mail.parentNote"),
     /* 보호자 설정의 '우표첩 비우기': 지우는 것은 이 아이의 우표 수(mem.stamps)뿐이에요. 놀이 기록은 그대로 */
@@ -225,7 +234,7 @@
       function judge(side, p) {
         if (done) return;
         if (side === correctSide(p)) {
-          p.sent = true; p.el.dataset.now = "0";
+          p.sent = true; p.el.dataset.now = "0"; p.el.dataset.sent = "1";   // 보낸 소포(안 보임)가 우체통 위에서 누르기를 가로채지 않게 (2026-12-02)
           setPhase("ok"); boxes[side].classList.add("got"); p.el.style.opacity = "0";
           ctx.tone(130, 0.12, 0.05); ctx.tone(523, 0.15, 0.04, 0.1);   // 탁 · 톡
           sent++; streak++; wrongRun = 0; nudge.ok();

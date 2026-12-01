@@ -47,6 +47,14 @@
 
   JN.registerGame({
     id: "소리찾기", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.sound.desc"),
+    /* 걸음마다 조금씩 어렵게 (2026-12-02, 카드 수·소리 수는 그대로): 3걸음부터 아닌 카드도 소리 나는 것으로(조용한 것은 모자랄 때만),
+       5걸음엔 같은 무리(동물끼리 · 탈것끼리)만 나와요 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (k >= 2) st.loud = true;
+      if (k >= 4) st.same = true;
+      return st;
+    },
     hintHelp: { always: T("g.sound.hh.always"), button: T("g.sound.hh.button"), none: T("g.sound.hh.none") },
     parentNote: T("g.sound.parentNote"),
     /* 보호자 설정의 '카드첩 비우기': 지우는 것은 이 아이의 소리 카드 수(mem.cards)뿐이에요. 놀이 기록은 그대로 */
@@ -142,7 +150,8 @@
         if (st.same) { const g = U.pick(["a", "v"]); pool = pool.filter((x) => x.g === g); }
         answers = pool.slice(0, st.seq);
         const group = st.same ? answers[0].g : null;
-        const rest = shuffle(pool.slice(st.seq).concat(QUIET.filter((x) => !group || x.g === group)));
+        const quietOk = QUIET.filter((x) => !group || x.g === group);
+        const rest = st.loud ? shuffle(pool.slice(st.seq)).concat(shuffle(quietOk)) : shuffle(pool.slice(st.seq).concat(quietOk));   // loud: 소리 나는 아닌 카드 먼저
         deck = shuffle(answers.concat(rest.slice(0, st.cards - st.seq)));
         cards.textContent = "";
         deck.forEach((it, k) => {
