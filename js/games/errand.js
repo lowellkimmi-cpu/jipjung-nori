@@ -20,6 +20,10 @@
     { id: "e3", name: T("g.err.s3"), tray: 4 },
     { id: "e4", name: T("g.err.s4"), tray: 5 },
     { id: "e5", name: T("g.err.s5"), tray: 5 },
+    /* (2026-12-01 · 새놀이 기획서 v3 5-4 '6~8단계 제안: 세 가지 지시, 부정 말') */
+    { id: "e6", name: T("g.err.s6"), tray: 6 },   // 먼저 · 그다음 · 마지막에 (물건 셋)
+    { id: "e7", name: T("g.err.s7"), tray: 5 },   // "딸기 말고 사과를 …" — 말한 '말고' 물건이 줄에 꼭 있어요
+    { id: "e8", name: T("g.err.s8"), tray: 6 },   // 5·6·7단계 문장이 섞여 나와요
   ];
 
   /* ---- 놓을 자리 (장면 100 x 75 칸 기준: x y 는 자리 가운데, w h 는 크기, ax ay 는 물건이 앉는 가운데) ---- */
@@ -50,7 +54,19 @@
     e5: [["b", "컵", "선반위", "사과", "탁자위"], ["b", "공", "상자안", "책", "탁자위"], ["b", "딸기", "탁자위", "꽃병", "선반위"], ["b", "쿠션", "의자위", "공", "상자안"],
       ["b", "책", "선반위", "귤", "탁자위"], ["b", "컵", "탁자위", "바나나", "상자안"], ["a", "사과", "탁자위", "컵", "선반위"], ["a", "공", "의자아래", "책", "탁자위"],
       ["a", "꽃병", "선반위", "딸기", "탁자아래"], ["a", "방석", "의자위", "귤", "상자안"]],
+    /* 6단계: [물건, 자리] × 3 — 물건은 셋 다 달라요 */
+    e6: [["사과", "탁자위", "컵", "선반위", "공", "상자안"], ["책", "선반위", "딸기", "탁자위", "방석", "의자위"], ["공", "의자아래", "귤", "탁자위", "꽃병", "선반위"],
+      ["쿠션", "의자위", "바나나", "상자안", "컵", "탁자위"], ["꽃병", "탁자위", "책", "상자밖", "사과", "선반위"], ["방석", "의자위", "공", "탁자아래", "딸기", "상자안"],
+      ["컵", "선반위", "쿠션", "의자옆", "귤", "탁자위"], ["딸기", "선반위", "공", "상자밖", "책", "탁자위"], ["바나나", "탁자위", "방석", "상자안", "꽃병", "선반위"],
+      ["귤", "상자안", "컵", "탁자위", "쿠션", "의자아래"]],
+    /* 7단계: [말고 물건, 놓을 물건, 자리, 그다음 물건, 자리] — '말고' 물건은 놓을 물건과 비슷한 것(과일끼리·방석과 쿠션·컵과 꽃병) */
+    e7: [["딸기", "사과", "탁자위", "컵", "선반위"], ["사과", "딸기", "상자안", "책", "탁자위"], ["쿠션", "방석", "의자위", "공", "상자밖"],
+      ["방석", "쿠션", "의자아래", "귤", "탁자위"], ["꽃병", "컵", "탁자위", "바나나", "상자안"], ["컵", "꽃병", "선반위", "공", "의자옆"],
+      ["귤", "바나나", "탁자위", "책", "선반위"], ["바나나", "귤", "상자안", "쿠션", "의자위"], ["책", "공", "의자아래", "딸기", "탁자위"],
+      ["공", "책", "선반위", "사과", "상자안"]],
   };
+  /* 8단계: 5·6·7단계 문장 30개를 섞어서 (어떤 꼴이 나올지 몰라요 → 끝까지 듣고 놓아요) */
+  BANK.e8 = [].concat(BANK.e5.map((e) => ["e5", e]), BANK.e6.map((e) => ["e6", e]), BANK.e7.map((e) => ["e7", e]));
   const S = (id, place, n, size, color) => ({ id, place, n: n || 1, size: size || "big", color: color || "green" });
   const keyOf = (id, size, color) => id + "|" + (size || "big") + "|" + (color || "green");
   const nm = (id) => T("g.err.item." + id);
@@ -58,6 +74,9 @@
   const pl = (z) => T("g.err.place." + z);
   /* 은행 한 줄을 문장(text)과 놓을 순서(steps)로 풀어요. extra 는 물건 줄에 꼭 있어야 하는 것(공의 크기·색 문제) */
   function make(stageId, e) {
+    if (stageId === "e8") return make(e[0], e[1]);
+    if (stageId === "e6") return { text: T("g.err.t6", { a: obj(e[0]), p: pl(e[1]), b: obj(e[2]), q: pl(e[3]), c: obj(e[4]), r: pl(e[5]) }), steps: [S(e[0], e[1]), S(e[2], e[3]), S(e[4], e[5])] };
+    if (stageId === "e7") return { text: T("g.err.t7", { x: nm(e[0]), a: obj(e[1]), p: pl(e[2]), b: obj(e[3]), q: pl(e[4]) }), steps: [S(e[1], e[2]), S(e[3], e[4])], extra: [{ id: e[0], size: "big", color: "green" }] };
     if (stageId === "e1" || stageId === "e3") return { text: T("g.err.t1", { a: obj(e[0]), p: pl(e[1]) }), steps: [S(e[0], e[1])] };
     if (stageId === "e2") return { text: T("g.err.t2", { a: obj(e[0]), p: pl(e[1]), b: obj(e[2]), q: pl(e[3]) }), steps: [S(e[0], e[1]), S(e[2], e[3])] };
     if (stageId === "e4") {
@@ -228,7 +247,7 @@
         let list = need.slice();
         if (e.extra) list = list.concat(e.extra);
         const total = Math.max(lv.tray, list.length + 1);
-        const used = new Set(e.steps.map((s) => s.id));
+        const used = new Set(e.steps.map((s) => s.id).concat((e.extra || []).map((x) => x.id)));   // '말고' 물건이 줄에 두 번 나오지 않게
         const pool = U.shuffle(ITEM_IDS.filter((i) => !used.has(i) && !(e.ballStage && i === "공")));
         while (list.length < total && pool.length) list.push({ id: pool.pop(), size: "big", color: "green" });
         return U.shuffle(list);
@@ -248,7 +267,8 @@
         stepIdx = 0; errandText = e.text; pending = [];
         selected = null; scene.dataset.drag = "";
         trayEl.textContent = ""; tray = [];
-        trayItems(e).forEach((o) => {
+        const items = trayItems(e); trayEl.dataset.n = String(items.length);   // 6칸이면 좁은 폰에서 3칸씩 두 줄로
+        items.forEach((o) => {
           const it = { uid: ++uidN, id: o.id, size: o.size, color: o.color, key: keyOf(o.id, o.size, o.color), placed: false, off: { x: 0, y: 0 } };
           const label = (o.size === "small" ? T("g.err.mod.small") + " " : "") + (o.color === "red" ? T("g.err.mod.red") + " " : o.color === "blue" ? T("g.err.mod.blue") + " " : "") + nm(o.id);
           it.label = label;
