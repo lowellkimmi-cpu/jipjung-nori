@@ -509,3 +509,10 @@ table.log td.nw { white-space: nowrap; }
 #scr-play .intro-pic svg, #scr-play .intro-pic img { width: 100%; height: 100%; display: block; }
 @media (orientation: landscape) and (max-height: 560px) { #scr-play .intro-pic > * { width: 64px; height: 64px; padding: 6px; } }
 #scr-play .intro .jn-bubble { flex: 0 1 auto; min-width: 0; max-width: min(480px, calc(100% - 104px)); }
+
+/* 카카오톡·네이버 같은 앱 안 화면 (2026-12-01): 아래 도구 막대가 놀이 화면 맨 아래(진행·시계·보기 칸)를 덮지 않게 여유를 둬요. js/install.js 가 html.in-app 을 붙여요 */
+html.in-app #scr-play { box-sizing: border-box; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+html.in-app .screen:not(#scr-play) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+/* 폴드 접은 화면처럼 아주 좁을 때(2026-12-01): 단계 띠가 소리 단추 밑으로 들어가 가려지지 않게 제목 칸 안에서 줄여요 */
+@media (max-width: 400px) { .frame-top .t .jn-stage { padding: 4px 10px; } .frame-top { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .frame-top .jn-stage .jn-dots.stepdots { gap: 2px; } .frame-top .jn-stage .jn-dots.stepdots i { width: 7px; height: 7px; } .frame-top .jn-stage .jn-dots.stepdots i.now { width: 9px; height: 9px; } }

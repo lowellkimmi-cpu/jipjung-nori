@@ -277,7 +277,7 @@
     { id: 'attention', name: '찾기 놀이', power: '끝까지 찾기 · 기다렸다 톡 누르기', color: '#F0B23A', tint: '#FCEBC2', deep: '#74540F', games: ['숫자찾기', '벌찾기', '달라진그림', '달롱건너기'] },
     { id: 'memory', name: '기억 놀이',power: '보고 기억하기 · 순서 기억', color: '#B98FCB', tint: '#F1E3F6', deep: '#654662', games: ['짝꿍카드', '불빛순서', '잎아래', '사라진물건'] },
     { id: 'seeing', name: '비교 놀이', power: '그림 비교하기 · 모양 찾기', color: '#7FAAD0', tint: '#E2EEF8', deep: '#3C5D76', games: ['다른그림', '같은모양', '그림자찾기'] },
-    { id: 'thinking', name: '규칙 놀이',power: '규칙 찾기 · 순서 · 분류', color: '#86BE7A', tint: '#E3F1DE', deep: '#466140', games: ['패턴', '퍼즐', '우체통', '그림순서'] },
+    { id: 'thinking', name: '규칙 놀이',power: '규칙 찾기 · 순서 · 분류', color: '#86BE7A', tint: '#E3F1DE', deep: '#466140', games: ['패턴', '퍼즐', '우체통', '그림순서', '수징검다리'] },
     { id: 'hands', name: '그리기 놀이', power: '그림 그리기 · 선 따라가기', color: '#E07F57', tint: '#FBE3D6', deep: '#8A4127', games: ['반쪽그림', '선긋기미로', '이슬방울', '점잇기'] },
     { id: 'words', name: '말 놀이', power: '낱말 · 듣고 따라 하기', color: '#EE9A8A', tint: '#FCE6E0', deep: '#874A41', games: ['낱말그림', '문장만들기', '감정표정', '심부름', '이럴땐', '소리찾기'] },
     { id: 'body', name: '몸 놀이', power: '몸 움직이기 · 따라 하기 · 숨 고르기', color: '#A8BB4C', tint: '#EEF2D2', deep: '#555D20', games: ['몸따라해요', '같이몸놀이'] },
@@ -366,6 +366,11 @@
     // (2026-11-30 새로) 점 잇기: 종이 위 별 모양 점선 + 이은 선 + 번호 점
     점잇기: () => P(rr(9, 9, 82, 82, 14), CREAM_W, { s: 2.4 }) + `<path d="M50 18 L59 40 L82 42 L64 57 L70 80" ${PEN(3.4, .9)}/>` + `<path d="M70 80 L50 68 L30 80 L36 57 L18 42 L41 40 Z" fill="none" stroke="${SH ? SHADOW : C.terracotta}" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>` +
       [[50, 18], [59, 40], [82, 42], [64, 57], [70, 80], [50, 68], [30, 80], [36, 57], [18, 42], [41, 40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i < 5 ? 4.2 : 3.4}" fill="${i < 5 ? (SH ? SHADOW : C.terracotta) : '#4A3F37'}"/>`).join(''),
+    // (2026-12-01 새로) 수 징검다리: 물결 위 징검돌 세 개 (점 1 · 점 2 · 빈 돌 ?)
+    수징검다리: () => `<path d="M4 76 Q18 84 32 78 Q46 84 60 78 Q74 84 96 76" fill="none" stroke="${SH ? SHADOW : C.dustyblue}" stroke-width="3" stroke-linecap="round"/>` +
+      P(elp(18, 60, 15, 11), C.sand, { s: 1.6 }) + P(elp(50, 56, 15, 11), C.sand, { s: 1.6 }) +
+      `<ellipse cx="82" cy="60" rx="15" ry="11" fill="${SH ? 'none' : '#FFF9EE'}" ${PEN(2.2, .85)} stroke-dasharray="4 4"/>` +
+      `<circle cx="18" cy="60" r="3.6" fill="${SH ? SHADOW : '#4A3F37'}"/><circle cx="44" cy="56" r="3.6" fill="${SH ? SHADOW : '#4A3F37'}"/><circle cx="56" cy="56" r="3.6" fill="${SH ? SHADOW : '#4A3F37'}"/>` + T(82, 66, 15, '?'),
     // (2026-11-22 새로) 말·언어 · 몸·감각 놀이
     낱말그림: () => P('M16 21 h68 a9 9 0 0 1 9 9 v33 a9 9 0 0 1 -9 9 h-38 l-17 14 v-14 h-13 a9 9 0 0 1 -9 -9 v-33 a9 9 0 0 1 9 -9Z', '#F7E7E1', { s: 2.6 }) + `<g transform="translate(29 18) scale(.42)">${FRUIT_PARTS.사과(FRUIT_COLOR.사과)}</g>` + face(50, 46, .5, '웃음', { gap: 9 }),
     문장만들기: () => P('M16 21 h68 a9 9 0 0 1 9 9 v33 a9 9 0 0 1 -9 9 h-38 l-17 14 v-14 h-13 a9 9 0 0 1 -9 -9 v-33 a9 9 0 0 1 9 -9Z', '#F7E7E1', { s: 2.6 }) +
@@ -390,6 +395,7 @@
     { id: '사라진물건', name: '사라진 물건 찾기', area: 'memory' },
     { id: '우체통', name: '보미 우체통', area: 'thinking' },
     { id: '그림순서', name: '그림 순서 맞추기', area: 'thinking' },
+    { id: '수징검다리', name: '수 징검다리', area: 'thinking' },
     { id: '반쪽그림', name: '반쪽 그림', area: 'hands' }, { id: '선긋기미로', name: '선 긋기 미로', area: 'hands' },
     { id: '이슬방울', name: '이슬 방울 나르기', area: 'hands' },
     { id: '점잇기', name: '점 잇기', area: 'hands' },

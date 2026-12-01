@@ -1382,3 +1382,8 @@
 .dt-pad.shown .dt-dot::after { transform: scale(.6); }
 .dt-cap { min-height: 1.6em; font-weight: var(--fw-bold); color: var(--c-ink); text-align: center; font-size: 1.15rem; }
 @media (prefers-reduced-motion: reduce) { .dt-fill { animation: none; opacity: .85; } .dt-dot.pulse::after, .dt-dot.no::after { animation: none; } }
+
+/* 수 징검다리 (규칙 놀이 방, 2026-12-01): 패턴 잇기의 줄·보기 칸을 함께 쓰고, 빈 돌은 돌 그림의 점선만 보여요 */
+.sj-row .cell.blank::after { display: none; }
+.sj-row .cell svg, .sj-choices .choice svg { overflow: visible; }
+.sj-choices .choice.faded { opacity: .35; }

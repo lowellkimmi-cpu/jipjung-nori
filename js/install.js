@@ -41,6 +41,9 @@
   }
   function canWork() { return /^https?:$/.test(location.protocol) && window.isSecureContext; }
 
+  /* 카카오톡 등 앱 안의 화면은 아래 도구 막대(뒤로·새로고침)가 화면 맨 아래를 덮을 수 있어요 (2026-12-01 폴드 접은 화면에서 아래가 잘렸어요).
+     html 에 in-app 표시를 붙이면 css/app.css 가 놀이 화면 아래에 여유를 줘요 */
+  try { if (inApp()) document.documentElement.classList.add("in-app"); } catch (e) { /* 표시는 없어도 돼요 */ }
   window.JN.Install = {
     device, isStandalone, inApp, isSamsung, externalUrl,
     canPrompt() { return !!deferred; },

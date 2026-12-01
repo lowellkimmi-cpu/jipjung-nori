@@ -2,7 +2,7 @@
    - 모든 경로는 상대 경로라서 https://아이디.github.io/집중놀이터/ 같은 하위 경로에서도 동작해요.
    - 앱 파일을 고치면 VERSION 숫자를 올려 주세요. 그래야 폰에 새 파일이 들어가요.
    - 외부 주소는 캐시하지도 요청하지도 않아요. */
-const VERSION = "jn-v106";
+const VERSION = "jn-v107";
 const ASSETS = [
   "./",
   "index.html",
@@ -60,6 +60,7 @@ const ASSETS = [
   "js/games/sound.js",
   "js/games/shadow.js",
   "js/games/dot.js",
+  "js/games/stone.js",
   "js/games/errand.js",
   "js/games/situation.js",
   "js/app.js",
@@ -76,6 +77,10 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("message", (e) => {
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+  /* 설치 안내처럼 놀이가 없는 화면은 새 버전으로 바로 바꿔요. 단, 다른 창(놀이 중일 수 있는 앱 화면)이 함께 열려 있으면 기다려요 (2026-12-01) */
+  if (e.data && e.data.type === "SKIP_WAITING_IF_ALONE") {
+    e.waitUntil(self.clients.matchAll({ type: "window" }).then((list) => { if (list.length <= 1) return self.skipWaiting(); }));
+  }
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

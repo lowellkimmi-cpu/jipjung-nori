@@ -41,6 +41,18 @@
     const r = await I.prompt();
     result.textContent = r === "accepted" ? window.JN.t("inst.result.ok") : r === "dismissed" ? window.JN.t("inst.result.no") : "";
   });
+  /* 옛 화면이 폰에 남지 않게 (2026-12-01, 폴드+카카오톡에서 옛 설치 화면이 계속 보였어요):
+     이 화면엔 놀이가 없으니 새 버전이 받아져 있으면 바로 바꾸고 한 번만 새로 읽어요. 다른 창이 열려 있으면 서비스워커가 기다려요. */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      const nudgeSw = (w) => { if (w && navigator.serviceWorker.controller) w.postMessage({ type: "SKIP_WAITING_IF_ALONE" }); };
+      if (reg.waiting) nudgeSw(reg.waiting);
+      reg.addEventListener("updatefound", () => { const w = reg.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed") nudgeSw(w); }); });
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  }
   I.onChange(render);
   render();
   setTimeout(() => { waited = true; render(); }, 4000);
