@@ -1401,3 +1401,27 @@
 .sj-done h2 { word-break: keep-all; }
 @media (prefers-reduced-motion: reduce) { .sj-bt .bt-i { transition: none; } }
 @media (max-height: 700px) { .sj-donestream { max-width: 240px; } }
+
+/* 기차 길 안내 (규칙 놀이 방, 2026-12-01): 지도(SVG) 위에 갈림길 단추를 얹고, 아래에 '출발!' */
+.kc-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
+.kc-wrap { position: relative; flex: none; max-width: 100%; }
+.kc-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.kc-edge { transition: opacity .25s; }
+.kc-edge.off { opacity: .28; }
+.kc-edge.off .kc-rail { stroke-dasharray: 2 7; }
+.kc-train { transition: opacity .25s; }
+.kc-train.gone { opacity: 0; }
+.kc-sw { position: absolute; transform: translate(-50%, -50%); width: 56px; height: 56px; min-width: 56px; min-height: 56px; padding: 7px; border-radius: 50%;
+  border: 3px solid var(--c-pencil, #4A3F37); background: var(--c-surface, #FFFDF7); color: var(--c-pencil, #4A3F37); cursor: pointer;
+  box-shadow: 0 3px 0 rgba(74, 63, 55, .25); touch-action: manipulation; }
+.kc-sw svg { width: 100%; height: 100%; display: block; transition: transform .25s ease-out; }
+.kc-sw.down svg { transform: scaleY(-1); }
+.kc-sw:active:not(:disabled) { transform: translate(-50%, -46%); box-shadow: 0 1px 0 rgba(74, 63, 55, .25); }
+.kc-sw:disabled { cursor: default; opacity: .55; }
+.kc-sw.passed { background: var(--c-surface-2, #F3EBDD); }
+.kc-sw:focus-visible { outline: 3px solid var(--c-mustard, #F0B23A); outline-offset: 3px; }
+.kc-stbox { position: absolute; width: 13%; height: 22%; transform: translate(-50%, -50%); pointer-events: none; }
+.kc-stbox .pencil-mark { position: absolute; inset: -6%; }
+.kc-go { min-width: 160px; }
+.kc-go[hidden] { display: inline-flex; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .kc-sw svg, .kc-edge, .kc-train { transition: none; } }
