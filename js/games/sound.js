@@ -97,8 +97,24 @@
         cards.style.gridTemplateColumns = `repeat(${best.c}, ${s}px)`;
         for (const el of cards.children) el.style.width = el.style.height = s + "px";
       }
+      /** 소리로 읽을 말 (2026-12-01 "문제가 뭔지 모르겠어" 고침): 흉내 말만 한 번 툭 읽으면 무엇을 하라는지 모르고
+          기기 음성이 짧은 말('슝')을 뭉개 읽어요 → 판 처음엔 "잘 들어 봐요" + 흉내 말을 두 번씩 + 할 일, 다시 들을 땐 흉내 말 두 번씩만 */
+      function spoken(words, first) {
+        const one = (w) => w + "! " + w + "!";
+        const body = words.length === 1 ? one(words[0]) : words.map((w, i) => T("g.sound.speak.nth", { n: T("g.sound.speak.num")[i] }) + " " + one(w)).join(" ");
+        if (!first) return body;
+        return T("g.sound.speak.listen") + " " + body + " " + T(words.length === 1 ? "g.sound.speak.ask" : "g.sound.speak.askSeq");
+      }
+      /* 앞 안내('준비~ 이 놀이는 소리로…')를 읽는 중이면 끝날 때까지 기다렸다가 읽어요 (끊고 바로 읽으면 안내가 중간에 잘려요) */
+      function speakAfter(text, waited) {
+        if (!ctx.alive()) return;
+        let busySpeech = false;
+        try { const ss = window.speechSynthesis; busySpeech = !!(ss && (ss.speaking || ss.pending)); } catch (e) { busySpeech = false; }
+        if (busySpeech && (waited || 0) < 8000) { ctx.later(() => speakAfter(text, (waited || 0) + 150), 150); return; }
+        JN.speak(text);
+      }
       /** 지금 들려줄 소리(순서 단계면 여러 개)를 말하고, 조용한 모드·늘 보기면 말풍선에도 보여 줘요 */
-      function play(byUser) {
+      function play(byUser, first) {
         if (!ctx.alive()) return;
         const words = answers.map(cry);
         const text = words.join(", ");
@@ -109,7 +125,7 @@
         bubble.textContent = showText ? words.join(" · ") : "";
         bubble.classList.toggle("on", showText);
         bubble.classList.toggle("quiet", quiet);
-        if (!quiet) JN.speak(text);
+        if (!quiet) { if (first) speakAfter(spoken(words, true)); else JN.speak(spoken(words, false)); }
         again.classList.remove("ring"); void again.offsetWidth; again.classList.add("ring");
       }
       function paintSeq() {
@@ -136,7 +152,7 @@
         });
         paintSeq(); layout();
         ctx.say(st.seq === 3 ? T("g.sound.say.ask3") : st.seq === 2 ? T("g.sound.say.ask2") : T("g.sound.say.ask"));
-        ctx.later(() => { play(false); nudge.arm(); }, TIMING.firstMs / JN.TIME_SCALE);
+        ctx.later(() => { play(false, true); nudge.arm(); }, TIMING.firstMs / JN.TIME_SCALE);
       }
       /** 아닌 카드 한 장 흐리게 (힌트 버튼 · 두 번 막혔을 때) */
       function dimOne() {
