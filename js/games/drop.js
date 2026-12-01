@@ -2,7 +2,9 @@
    - 기획서 v3 12장 2차 후보 '길 따라 쓱쓱' 대신 새로 설계한 규칙: 길 가장자리에 닿으면 방울이 '쉼터 잎'(마지막으로 지난 곳)으로 굴러 돌아가요.
      선 긋기 미로(그은 선이 남음)와 달리 방울 하나를 잡고 옮기는 놀이라 손을 천천히 조절해야 해요.
    - 벌 없음: 방울이 돌아가도 점수·시간 벌칙 없음, 실패 화면 없음. 손을 떼면 방울은 그 자리에서 쉬어요.
-   - 단계 6개: 넓은 길(쉼터 3) → 굽은 길 → 꼬불 길(쉼터 2) → 좁은 길(쉼터 1) → 좁은 꼬불 길 → 쉼터 없이.
+   - 단계 7개: 넓은 길(쉼터 3) → 굽은 길 → 꼬불 길(쉼터 2) → 좁은 길(쉼터 1) → 좁은 꼬불 길 → 쉼터 없이
+     → (2026-12-01 더함) 흔들리는 잎 길: 잎 길 전체가 바람에 천천히 살랑 흔들려요. 방울을 잡고 있으면 잎을 따라 손도 같이 움직여야 해요.
+       쉬는 방울은 잎에 붙어 함께 흔들려요. 기획서 v3 12장의 마지막 단계 '움직이는 잎'. 흔들림은 실제 시간(6초에 한 번)이라 빠르기 설정과 상관없어요.
    - 힌트 3가지: 늘 보기(가야 할 길 점선) / 힌트 버튼(3초) / 없이. 그림은 코드로만 그려요(새 캐릭터 없음).
    - 첫 판 손짓 도우미(2026-11-28): 이 놀이를 처음 하는 아이에게만, 가만히 있거나 두 번 막히면(방울 아닌 곳 잡기·가장자리 닿기) 손 그림이 방울을 가리켜요.
    - 꽃밭(수집, 보충 기획 3-2): 길 하나를 끝까지 옮길 때마다 꽃 한 송이가 정해진 순서대로 피어요(무작위 아님, 12송이).
@@ -18,7 +20,11 @@
     { id: "w4", name: T("g.drop.s4"), courses: ["wave", "zigzag"], width: 82, cps: 1 },
     { id: "w5", name: T("g.drop.s5"), courses: ["spiral", "zigzag"], width: 74, cps: 1 },
     { id: "w6", name: T("g.drop.s6"), courses: ["wave", "spiral"], width: 70, cps: 0 },
+    { id: "w7", name: T("g.drop.s7"), courses: ["straight", "wave"], width: 92, cps: 1, sway: 1 },   // 흔들리는 잎 (달팽이 길은 흔들면 너무 어지러워 빼요)
   ];
+  /* 흔들리는 잎: 길이 놓인 방향과 직각(가로 화면은 위아래, 세로 화면은 좌우)으로 SWAY_AMP 만큼, SWAY_MS 에 한 번 왕복.
+     움직임 줄이기 설정이면 폭을 줄이고 더 천천히 흔들려요 */
+  const SWAY_AMP = 36, SWAY_MS = 6000;
   const STEP = 5, HINT_MS = 3000;
   /* 꽃밭 12송이 (정해진 순서): 기존 꽃 그림(Art.flower) 3가지 모양 × 색 4가지. 모양이 번갈아 바뀌어 색만으로 구별하지 않아요 */
   const BLOOM_MAX = 12, BLOOM_KINDS = ["동글꽃", "튤립", "해바라기"], BLOOM_COLORS = [null, "lilac", "apricot", "dustyblue"];
@@ -47,6 +53,12 @@
       let LW = 1000, LH = 700, portrait = false, path = [], pw = st.width, cps = [], prog = 0, maxProg = 0, drawing = false, last = null, finger = null;
       let done = true, started = false, mistakes = 0, hints = 0, guideUntil = 0, raf = 0, spill = null, spills = 0;
       const dropR = () => pw * 0.27;
+      const calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const SWAY = st.sway ? (calm ? SWAY_AMP * 0.5 : SWAY_AMP) : 0, swayMs = calm ? SWAY_MS * 1.5 : SWAY_MS;
+      let swayT0 = 0, frozen = false;
+      /* 지금 잎 길이 얼마나 옮겨져 있는지 (길 좌표 + off = 화면 좌표) */
+      const off = () => { if (!SWAY || frozen || !swayT0) return [0, 0]; const a = SWAY * Math.sin((performance.now() - swayT0) * Math.PI * 2 / swayMs); return portrait ? [a, 0] : [0, a]; };
+      const toPath = (p) => { const o = off(); return [p[0] - o[0], p[1] - o[1]]; };
 
       /* 꽃밭 (아래 줄 옆 상태 칸) */
       const bloomsNow = () => Math.min(BLOOM_MAX, mem.blooms | 0);
@@ -65,7 +77,7 @@
       /* 첫 판 손짓 도우미: 방울을 안 잡고 있을 때만 손이 방울을 가리켜요 (캔버스 위 방울 자리를 화면 좌표로 바꿔 알려 줘요) */
       const dropTarget = {
         getBoundingClientRect() {
-          const r = cv.getBoundingClientRect(), [x, y] = path[prog] || [0, 0], sx = r.width / LW, sy = r.height / LH, rr = dropR() * 1.2;
+          const r = cv.getBoundingClientRect(), o = off(), [x0, y0] = path[prog] || [0, 0], x = x0 + o[0], y = y0 + o[1], sx = r.width / LW, sy = r.height / LH, rr = dropR() * 1.2;
           return { left: r.left + (x - rr) * sx, top: r.top + (y - rr) * sy, width: rr * 2 * sx, height: rr * 2 * sy };
         },
       };
@@ -137,6 +149,9 @@
       const dropPos = () => (drawing && finger ? finger : path[prog]);
       function paint() {
         c2.clearRect(0, 0, LW, LH);
+        if (SWAY && drawing && last && !done) step(toPath(last));   // 손가락을 가만히 둬도 잎이 움직이니 매 장면 다시 살펴요
+        const o = off();
+        c2.save(); c2.translate(o[0], o[1]);
         poly(path, pw + 12, COL.leaf, 0.75); poly(path, pw, COL.cream, 1);
         poly(path, 3, COL.leaf, 0.35, [10, 14]);   // 잎맥 무늬
         if (guideOn() && !done) poly(path.slice(prog), 7, COL.sky, 1, [2, 16]);
@@ -146,23 +161,25 @@
         const [dx, dy] = dropPos();
         if (!done && !drawing && (guideOn() || prog === 0)) circle(dx, dy, dropR() * 1.7, null, COL.honey, 6);
         if (!(done && prog >= path.length - 4)) dropAt(dx, dy, dropR());
+        c2.restore();
+        if (SWAY && !frozen && !done) draw();   // 흔들리는 동안은 계속 그려요
       }
       const toLogical = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * LW / r.width, (e.clientY - r.top) * LH / r.height]; };
       cv.addEventListener("pointerdown", (e) => {
         if (done) return;
         e.preventDefault();
-        const p = toLogical(e), [dx, dy] = path[prog];
+        const p = toPath(toLogical(e)), [dx, dy] = path[prog];
         if (Math.hypot(p[0] - dx, p[1] - dy) > Math.max(dropR() * 1.9, 46)) { ctx.say(T("g.drop.say.grab")); nudge.wrong(); draw(); return; }
         nudge.hide();
         try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
         if (!started) { started = true; ctx.timer.start(); }
-        drawing = true; last = p; finger = p; draw();
+        drawing = true; last = toLogical(e); finger = p; draw();
       });
       cv.addEventListener("pointermove", (e) => {
         if (!drawing || done) return;
         e.preventDefault();
         const p = toLogical(e), n = Math.max(1, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / (STEP * 1.5)));
-        for (let k = 1; k <= n && drawing && !done; k++) step([last[0] + (p[0] - last[0]) * k / n, last[1] + (p[1] - last[1]) * k / n]);
+        for (let k = 1; k <= n && drawing && !done; k++) step(toPath([last[0] + (p[0] - last[0]) * k / n, last[1] + (p[1] - last[1]) * k / n]));
         last = p; draw();
       });
       const endDrag = () => { if (!drawing) return; drawing = false; finger = null; if (!done && prog > 0) ctx.say(T("g.drop.say.rest")); nudge.arm(); draw(); };
@@ -209,13 +226,14 @@
       ctx.hint(mode === "button", () => { if (done) return; hints++; guideUntil = performance.now() + HINT_MS; ctx.later(draw, HINT_MS + 30); draw(); });
       layout(); buildPath(); draw();
       return {
-        start() { done = false; ctx.say(T("g.drop.say.begin") + " (" + (courseIdx + 1) + "/" + total + ")"); nudge.arm(); draw(); },
+        start() { done = false; if (SWAY) swayT0 = performance.now(); ctx.say((SWAY ? T("g.drop.say.sway") : T("g.drop.say.begin")) + " (" + (courseIdx + 1) + "/" + total + ")"); nudge.arm(); draw(); },
         resize() { const ch = layout(); if (ch && !done) buildPath(); draw(); },
         destroy() { done = true; cancelAnimationFrame(raf); nudge.stop(); },
         test: {
           state: () => ({ courseIdx, done, prog, maxProg, rest: restIdx(), cps: cps.slice(), pathLen: path.length, pw, mistakes, drawing, LW, LH,
             blooms: bloomsNow(), bloomGot, completed, card: !!(doneCard && doneCard.isConnected), nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(),
-            path: path.filter((_, i) => i % 3 === 0 || i === path.length - 1), full: path.length }),
+            path: path.filter((_, i) => i % 3 === 0 || i === path.length - 1), full: path.length, sway: SWAY, off: off(), frozen }),
+          freeze: () => { frozen = true; draw(); },   // 시험용: 흔들림을 멈추고 길을 가운데로 (아이 화면에는 없어요)
           point: (i) => path[Math.max(0, Math.min(path.length - 1, i))],
           toClient: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + x * r.width / LW, r.top + y * r.height / LH]; },
         },
