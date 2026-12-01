@@ -215,6 +215,8 @@
       }
       function paintPlan(bad, now) {
         plan.textContent = "";
+        /* 칸이 9개 이상이면 한 칸만 아랫줄로 떨어지지 않게 두 줄로 고르게 (5+4) */
+        plan.classList.toggle("two", maxSlots >= 9); plan.style.setProperty("--gm-row", Math.ceil(maxSlots / 2));
         for (let i = 0; i < maxSlots; i++) {
           const d = steps[i];
           const s = h("span", { class: "gm-slot" + (d ? " on" : "") + (i === bad ? " bad" : "") + (i === now ? " now" : ""), svg: d ? arrowSvg(d) : "" });

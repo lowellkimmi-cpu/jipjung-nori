@@ -1495,6 +1495,7 @@
 .gm-ctrl { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
 .gm-plan { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 360px; }
 .gm-plan[hidden], .gm-acts[hidden] { display: none; }
+.gm-plan.two { max-width: calc(var(--gm-row, 5) * 42px); }
 .gm-slot { width: 36px; height: 36px; border-radius: 10px; border: 2px dashed rgba(74, 63, 55, .4); background: var(--c-surface, #FCF7EC); color: var(--c-pencil, #4A3F37); padding: 4px; }
 .gm-slot.on { border-style: solid; border-color: var(--c-pencil, #4A3F37); background: var(--c-honey-tint, #F6E6BF); }
 .gm-slot.now { background: var(--c-mustard, #DCA43C); }
@@ -1513,7 +1514,7 @@
 .gm-undo:disabled, .gm-go:disabled { opacity: .5; cursor: default; }
 .gm-tip { max-width: 300px; word-break: keep-all; }
 .gm-tip:empty { display: none; }
-@media (max-height: 460px) { .gm-arrow { width: 58px; height: 58px; } .gm-slot { width: 30px; height: 30px; } .gm-ctrl { gap: 8px; } }
+@media (max-height: 460px) { .gm-arrow { width: 58px; height: 58px; } .gm-slot { width: 30px; height: 30px; } .gm-plan.two { max-width: calc(var(--gm-row, 5) * 36px); } .gm-ctrl { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .gm-sq, .gm-acorn { transition: none; } .gm-sq.bump { animation: none; } }
 /* 다람쥐 길 만들기 깃발 줄 (수집, 2026-12-01) */
 .gm-stat { display: inline-flex; align-items: center; gap: 10px; }
