@@ -2,7 +2,9 @@
    - 보충 기획 '공간 지각: 도형 조립'의 키즈판. 그림은 모두 코드로 그린 단순 도형(네모·긴 네모·세모·동그라미·반달)뿐이에요. 새 그림 파일 없음.
    - 단계: 조각 2개 딱 맞게 → 3개 + 다른 모양 1개 → 크기만 다른 조각 섞기 → 방향만 다른 조각 섞기 → 안쪽 선 없이 테두리만
    - 벌 없음: 자리가 없는 조각을 누르면 그 조각만 잠깐 흐려지고 "다른 조각을 찾아봐요". 그림을 다 채우면 다음 그림.
-   - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 맞는 조각을 가리켜요. */
+   - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 맞는 조각을 가리켜요.
+   - 단추 카드(수집, 2026-12-01): 한 판(그림 5개)을 끝까지 하면 몇 개를 한 번에 채웠든 단추가 정해진 순서대로 하나씩 달려요(무작위 아님, 12개).
+     12개가 다 모이면 완성 카드. 새로 시작은 보호자 설정의 '단추 카드 비우기'에서만 해요. 아이별로 이 기기 안에만 저장돼요(mem.buttons). 점수·순위 없음. */
 "use strict";
 (function () {
   const U = JN.util, h = U.h, pick = U.pick, shuffle = U.shuffle, T = JN.t;   // T: 화면 글자는 lang/ko.js 에서
@@ -35,6 +37,39 @@
     ],
     questionsPerGame: 5, passScore: 4, timing: { okMs: 1300, missMs: 900 },
   };
+  /* 단추 12개 (정해진 순서): 단추 색 12가지 + 모양 4가지(동그라미·네모·꽃·하트). 색만으로 구별하지 않게 모양과 구멍 수(4·2)도 함께 바뀌어요.
+     다른 놀이의 모음(꽃·구슬·우표·조약돌·이불·별·양말·숫자 기차·꿀단지·풍선·연·액자·보따리·열쇠·말풍선·조개·쿠키·등불·크레용·종이배·우산…)과 겹치지 않게 '단추'예요.
+     모양 놀이에 어울리는 여러 모양 단추. 얼굴·글자 없음 */
+  const BN_MAX = 12;
+  const BN_COLORS = ["#E9827A", "#7FA8D8", "#F2CF5B", "#9CC97A", "#A493D2", "#F2A65E", "#6FB3A8", "#E59AB8", "#8EC5E8", "#C9D96A", "#B98A63", "#F0B49A"];
+  const BN_SHAPES = [
+    "M20 4 A16 16 0 1 0 20.01 4 Z",                                                                                        // 동그라미
+    "M9 5 H31 Q35 5 35 9 V31 Q35 35 31 35 H9 Q5 35 5 31 V9 Q5 5 9 5 Z",                                                       // 네모
+    "M20 3.5 Q25.5 3.5 26 9 Q31 6.5 34 11 Q36.5 16 32 20 Q36.5 24 34 29 Q31 33.5 26 31 Q25.5 36.5 20 36.5 Q14.5 36.5 14 31 Q9 33.5 6 29 Q3.5 24 8 20 Q3.5 16 6 11 Q9 6.5 14 9 Q14.5 3.5 20 3.5 Z",   // 꽃
+    "M20 35 Q6 26 4.5 16 Q4 7 12 6 Q17.5 6 20 11 Q22.5 6 28 6 Q36 7 35.5 16 Q34 26 20 35 Z",                                  // 하트
+  ];
+  function buttonBody(i) {
+    const INK = Art.INK || "#4A3F37", Wt = (Art.COLORS && Art.COLORS.white) || "#FFFDF7";
+    const c = BN_COLORS[i % BN_MAX], sh = i % 4, four = sh % 2 === 0, cy = sh === 3 ? 18 : 20;
+    let b = `<path d="${BN_SHAPES[sh]}" fill="${c}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+    b += `<circle cx="20" cy="${cy}" r="${sh === 3 ? 7.5 : 9}" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".45"/>`;   // 안쪽 테
+    const holes = four ? [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]] : [[-3.4, 0], [3.4, 0]];
+    for (const [dx, dy] of holes) b += `<circle cx="${20 + dx}" cy="${cy + dy}" r="1.8" fill="${Wt}" stroke="${INK}" stroke-width="1"/>`;
+    return b;
+  }
+  const buttonSvg = (i) => `<svg viewBox="0 0 40 40" aria-hidden="true">${buttonBody(i)}</svg>`;
+  /* 단추 카드 그림 (가로 300 × 세로 220): 종이 카드에 4칸 × 3줄, 실로 꿰맨 정해진 자리 */
+  function cardSvg() {
+    const C2 = Art.COLORS || {}, INK = Art.INK || "#4A3F37";
+    let b = `<rect x="4" y="4" width="292" height="212" rx="16" fill="${C2.paper || "#FDF6E6"}" stroke="${INK}" stroke-width="2.4"/>`;
+    b += `<rect x="14" y="14" width="272" height="192" rx="10" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="5 4" opacity=".45"/>`;   // 바느질 테두리
+    for (let i = 0; i < BN_MAX; i++) {
+      const col = i % 4, row = Math.floor(i / 4), x = 30 + col * 64, y = 22 + row * 64;
+      b += `<g transform="translate(${x} ${y}) scale(1.25)">${buttonBody(i)}</g>`;
+    }
+    return `<svg viewBox="0 0 300 220" aria-hidden="true">${b}</svg>`;
+  }
+  const BN_ICON = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="bn-o" cx="20" cy="20" r="15"/><circle class="bn-h" cx="16.6" cy="16.6" r="2"/><circle class="bn-h" cx="23.4" cy="16.6" r="2"/><circle class="bn-h" cx="16.6" cy="23.4" r="2"/><circle class="bn-h" cx="23.4" cy="23.4" r="2"/></svg>`;
   /* 같은 조각인지: 모양 + 크기 + (모양에 따라) 방향 */
   function norm(p) {
     let w = p.w, hh = p.h, r = ((p.r % 360) + 360) % 360;
@@ -128,11 +163,13 @@
     id: "모양조각", stages: DATA.stages,
     hintHelp: { always: T("g.blocks.hh.always"), button: T("g.blocks.hh.button"), none: T("g.blocks.hh.none") },
     parentNote: T("g.blocks.parentNote"),
+    /* 보호자 설정의 '단추 카드 비우기': 지우는 것은 이 아이의 단추 수(mem.buttons)뿐이에요. 놀이 기록은 그대로 */
+    memReset: { key: "buttons", max: BN_MAX, label: T("g.blocks.reset.label"), sub: T("g.blocks.reset.sub"), button: T("g.blocks.reset.btn"), confirm: T("g.blocks.reset.confirm"), done: T("g.blocks.reset.done"), nowKey: "g.blocks.reset.now" },
     chart: { key: "correct", label: T("g.blocks.chart"), unit: T("g.blocks.unit") },
     describe: (e) => T("g.blocks.describe", { total: e.total || DATA.questionsPerGame, n: e.correct || 0, time: U.fmtTime(e.time) }),
     intro: () => T("g.blocks.intro"),
     mount(ctx) {
-      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board;
+      const st = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board, mem = ctx.mem;
       board.classList.add("ss-board", "jz-board");
       const fig = h("div", { class: "ss-card ss-target jz-fig", role: "img" });
       const tip = h("div", { class: "ss-tip" });
@@ -141,7 +178,13 @@
       board.append(left, tray);
       let prob = null, qNo = 0, correct = 0, mistakes = 0, hints = 0, figMiss = 0, busy = true, hinted = false, ended = false, lastFig = "";
       const prog = h("span", { class: "qprog" });
-      ctx.status(prog);
+      /* 단추 카드 (상태 칸): 단추 그림 + n/12 */
+      const bnNow = () => Math.max(0, Math.min(BN_MAX, mem.buttons | 0));
+      const bnTxt = h("span", { class: "jz-bn-n" }), bnIcon = h("i", { class: "bn-i", "aria-hidden": "true", svg: BN_ICON });
+      const bnChip = h("span", { class: "jz-bn" }, bnIcon, bnTxt);
+      const paintBN = () => { bnTxt.textContent = bnNow() + "/" + BN_MAX; bnChip.setAttribute("aria-label", T("g.blocks.bn.aria", { n: bnNow(), max: BN_MAX })); };
+      paintBN(); ctx.status(h("span", { class: "jz-stat" }, prog, bnChip));
+      let bnGot = 0, completed = false, doneCard = null;
       const answerK = () => {
         if (!prob) return -1;
         for (let k = 0; k < prob.tray.length; k++) { const it = prob.tray[k]; if (!it.used && prob.slots.some((s) => !s.filled && key(s.p) === key(it.p))) return k; }
@@ -209,9 +252,31 @@
         ended = true;
         const time = ctx.timer.stop();
         busy = true; nudge.stop();
-        ctx.finish({ cleared: correct >= DATA.passScore, time, mistakes, hints, metrics: { correct, total: DATA.questionsPerGame },
-          title: T("g.blocks.title", { n: DATA.questionsPerGame }), line: T("g.blocks.line", { n: correct }),
+        const grew = addButton(), n = bnNow();
+        const bnLine = T(completed ? "g.blocks.bn.line.full" : grew ? "g.blocks.bn.line.got" : "g.blocks.bn.line.again", { n, max: BN_MAX });
+        const fin = () => ctx.finish({ cleared: correct >= DATA.passScore, time, mistakes, hints, metrics: { correct, total: DATA.questionsPerGame },
+          title: T("g.blocks.title", { n: DATA.questionsPerGame }), line: T("g.blocks.line", { n: correct }) + " · " + bnLine,
           bestKey: st.id, bestValue: correct, higherBetter: true });
+        if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
+      }
+      function addButton() {   // 카드에 단추 하나 (12개가 다 모였으면 그대로)
+        const n = bnNow();
+        if (n >= BN_MAX) return false;
+        mem.buttons = n + 1; ctx.saveMem(); bnGot++; if (n + 1 >= BN_MAX) completed = true;
+        paintBN(); bnIcon.innerHTML = buttonSvg(n); bnIcon.classList.add("pop");
+        ctx.later(() => { bnIcon.classList.remove("pop"); }, 900);
+        return true;
+      }
+      /* 단추 카드 완성 카드: 단추 12개가 정해진 자리에 달린 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */
+      function showDone(nextFn) {
+        if (!ctx.alive()) return;
+        const ok = h("button", { type: "button", class: "jn-btn jn-btn--big", id: "jzDoneOk" }, T("g.blocks.done.ok"));
+        doneCard = h("div", { class: "dw-done jz-done", id: "jzDone", role: "group", "aria-label": T("g.blocks.done.title") },
+          h("div", { class: "dw-donecard" }, h("h2", { text: T("g.blocks.done.title") }), h("div", { class: "jz-donecard", "aria-hidden": "true", svg: cardSvg() }), h("p", { text: T("g.blocks.done.body") }), ok));
+        board.appendChild(doneCard);
+        U.onTap(ok, () => { if (doneCard && doneCard.isConnected) { doneCard.remove(); doneCard = null; nextFn(); } });
+        ctx.say(T("g.blocks.done.say"));
+        try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
       }
       ctx.hint(mode === "button", () => {
         if (busy || hinted || !prob) return;
@@ -228,7 +293,8 @@
         test: {
           state: () => ({ qNo, correct, answer: busy ? -1 : answerK(), n: prob ? prob.tray.length : 0, busy, mistakes, nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(),
             phase: ended ? "end" : busy ? "wait" : "pick", fig: prob ? prob.fig.id : "", slots: prob ? prob.slots.length : 0, filled: prob ? prob.slots.filter((s) => s.filled).length : 0,
-            wrongK: prob ? prob.tray.findIndex((it) => !it.real && !it.used) : -1 }),
+            wrongK: prob ? prob.tray.findIndex((it) => !it.real && !it.used) : -1,
+            buttons: bnNow(), bnGot, completed, card: !!(doneCard && doneCard.isConnected) }),
           makeProblem: (i) => { const p = makeProblem(DATA.stages[i]); return { fig: p.fig.id, slots: p.slots.map((s) => key(s.p)), tray: p.tray.map((t) => key(t.p)), real: p.tray.map((t) => t.real) }; },
         },
       };

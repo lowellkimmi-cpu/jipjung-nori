@@ -1451,3 +1451,16 @@
 .jz-piece.glow { outline: 4px solid var(--c-mustard, #F0B23A); outline-offset: 2px; border-radius: 10px; }
 .jz-piece:focus-visible { outline: 3px solid var(--c-mustard, #F0B23A); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .jz-fig, .jz-fig .jz-fill { transition: none; animation: none; } }
+/* 모양 조각 맞추기 단추 카드 (수집, 2026-12-01) */
+.jz-stat { display: inline-flex; align-items: center; gap: 10px; }
+.jz-bn { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.jz-bn .bn-i { width: 26px; height: 26px; display: inline-block; transition: transform .5s ease-out; }
+.jz-bn .bn-i.pop { transform: scale(1.18); }
+.jz-bn .bn-i svg { width: 100%; height: 100%; display: block; }
+.jz-bn .bn-o { fill: var(--c-honey-tint, #FBE9C4); stroke: var(--c-pencil); stroke-width: 1.9; }
+.jz-bn .bn-h { fill: var(--c-surface, #FFFDF7); stroke: var(--c-pencil); stroke-width: 1.2; }
+.jz-donecard { width: 100%; max-width: 380px; }
+.jz-donecard svg { width: 100%; height: auto; display: block; }
+.jz-done h2 { word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .jz-bn .bn-i { transition: none; } }
+@media (max-height: 700px) { .jz-donecard { max-width: 240px; } }
