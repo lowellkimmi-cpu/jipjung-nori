@@ -86,6 +86,22 @@
      getTarget(): 가리킬 칸(없으면 null) · o.idleMs 가만있는 시간(0이면 가만있기로는 안 보임) · o.wrongAt 몇 번째 막힘부터 · o.showMs 손이 보이는 시간 */
   const HAND_SVG = '<svg viewBox="0 0 60 84" aria-hidden="true"><g class="hd-ol"><rect x="22" y="4" width="15" height="46" rx="7.5"/><rect x="10" y="36" width="42" height="42" rx="15"/><rect x="3" y="46" width="15" height="26" rx="7.5" transform="rotate(-18 10 59)"/></g>' +
     '<g class="hd-in"><rect x="22" y="4" width="15" height="46" rx="7.5"/><rect x="10" y="36" width="42" height="42" rx="15"/><rect x="3" y="46" width="15" height="26" rx="7.5" transform="rotate(-18 10 59)"/></g></svg>';
+  function belowText(el, r, top) {
+    const cx = r.left + r.width / 2;
+    let low = -1;
+    try {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!n.nodeValue.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        for (const t of rg.getClientRects()) {
+          if (t.width < 2 || t.right < cx - 14 || t.left > cx + 14) continue;   // 손가락 폭 안에 든 글자만
+          if (t.bottom > top - 2 && t.top < top + 34) low = Math.max(low, t.bottom);
+        }
+      }
+    } catch (e) { return top; }
+    return low < 0 ? top : Math.min(Math.max(top, low + 2), r.bottom - 2);
+  }
   U.nudge = function (ctx, getTarget, o) {
     o = o || {};
     const idleMs = o.idleMs == null ? 8000 : o.idleMs, wrongAt = o.wrongAt || 2, showMs = o.showMs || 4000;
@@ -114,6 +130,8 @@
       let top = up ? r.top + r.height * 0.45 - 70 : r.top + r.height * (r.height > 90 ? 0.8 : 0.85);
       const br = ctx.board.getBoundingClientRect();
       if (!up && br.height > 0 && top + 73 > br.bottom - 4) top = Math.max(r.top + r.height * 0.72, br.bottom - 77);
+      /* 칸 아래쪽에 글자(낱말 카드 '코끼리가' 등)가 있으면 손끝이 글자를 덮지 않게 글자 바로 아래(칸 아래 가장자리)를 가리켜요 */
+      if (!up) top = belowText(el, r, top);
       hand.style.top = top + "px";
       document.body.appendChild(hand); shown++;
       idleT = ctx.later(() => { hide(); arm(); }, Math.max(JN.ms(showMs), 60));

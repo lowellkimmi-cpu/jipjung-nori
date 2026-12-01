@@ -161,7 +161,7 @@
 .so-slot.now { transform: translateY(-4px); filter: var(--sh-paper-down); }
 .so-slot svg, .so-card svg, .so-flip svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .so-slot svg { grid-area: 1 / 1; }
-.so-num { position: absolute; left: 6px; top: 2px; z-index: 1; font-size: 15px; font-weight: var(--fw-bold); color: var(--c-ink-soft); }
+.so-num { position: absolute; left: 13px; top: 10px; line-height: 1; z-index: 1; font-size: 15px; font-weight: var(--fw-bold); color: var(--c-ink-soft); }
 .so-card { flex: none; padding: 8px; border: 0; background: none; cursor: pointer; filter: var(--sh-paper-down); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .so-card:nth-child(2n) { --cut: var(--cut-b); transform: rotate(1deg); }
 .so-card:nth-child(2n+1) { transform: rotate(-1deg); }
