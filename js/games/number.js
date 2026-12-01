@@ -100,6 +100,17 @@
 
   JN.registerGame({
     id: "숫자찾기", stages: STAGES, trackTotal: true,
+    /* 걸음마다 조금씩 어렵게 (2026-12-01): 1씩 세는 단계는 숫자가 한 걸음에 하나씩 늘고(1~10 → 5걸음째 1~14, 다음 단계 바로 앞까지),
+       2씩 세기는 2개까지 늘어요. 반듯한 단계도 뒤쪽 걸음부터 숫자가 살짝 기울고, 기울기는 걸음마다 조금씩 커져요 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4), o = Object.assign(st, { tilt: LAYOUT.tiltDeg + Math.round(8 * (f || 0)) });
+      if (st.type === "range" && Math.abs(st.step) === 1 && Math.abs(st.to - st.from) < 24) {
+        if (st.step > 0) o.to = st.to + k; else o.from = st.from + k;
+        o.extra = k;
+      } else if (st.type === "range" && st.step === 2) { o.extra = Math.round(k / 2); o.to = st.to + 2 * o.extra; }
+      if (!st.vary && k >= 2) o.vary = true;
+      return o;
+    },
     hintHelp: { always: T("g.number.hh.always"), button: T("g.number.hh.button"), none: T("g.number.hh.none") },
     extraSettings: [
       { key: "showTrail", type: "bool", label: T("g.number.x.trail"), sub: T("g.number.x.trail.sub"), def: false },
@@ -123,7 +134,7 @@
       const items = seq.map((label, i) => {
         const el = h("button", { type: "button", class: "num", "data-order": String(i), "aria-label": label, text: label,
           style: "--paper-bg: var(--area-" + tints[i % tints.length] + "-tint)" });
-        el.style.setProperty("--rot", (vary ? U.rand(-LAYOUT.tiltDeg, LAYOUT.tiltDeg) : 0).toFixed(1) + "deg");
+        el.style.setProperty("--rot", (vary ? U.rand(-(st.tilt || LAYOUT.tiltDeg), st.tilt || LAYOUT.tiltDeg) : 0).toFixed(1) + "deg");
         el.addEventListener("pointerdown", (e) => { e.preventDefault(); press(el); });
         board.appendChild(el);
         return { el, label, scale: vary ? U.rand(LAYOUT.scaleRange[0], LAYOUT.scaleRange[1]) : 1 };
@@ -196,7 +207,7 @@
         const extra = T(completed ? "g.number.line.full" : grew ? "g.number.line.car" : "g.number.line.again", { n, max: CAR_MAX });
         const line = (hints ? T("g.number.line.hints", { n: hints }) + " · " : "") + extra;
         const fin = () => ctx.finish({ cleared: true, time, mistakes, hints, metrics: { autoHints }, title: U.pick(T("g.number.titles")),
-          line, bestKey: st.id, bestValue: U.r1(time) });
+          line, bestKey: st.id + (st.extra ? "+" + st.extra : ""), bestValue: U.r1(time) });
         if (completed) ctx.later(() => showDone(fin), Math.max(JN.ms(900), 40)); else fin();
       }
       /* 숫자 기차 완성 카드: 기관차 + 12칸이 이어진 기차 그림 + 따뜻한 말. '고마워요' 단추 하나. 저절로 새로 시작하지 않아요 */

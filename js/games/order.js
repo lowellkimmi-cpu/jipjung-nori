@@ -117,6 +117,16 @@
 
   JN.registerGame({
     id: "그림순서", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.order.desc"),
+    /* 걸음마다 조금씩 어렵게 (2026-12-01): 1단계는 3걸음째부터 첫 그림도 직접 놓고, 다른 단계는 4걸음째부터
+       다른 이야기 카드가 한 장 더 섞여요(이미 한 장 섞이는 단계는 두 장). 마지막 단계는 3걸음째부터 두 장 */
+    tune: (st, f) => {
+      f = Math.max(0, Math.min(1, f || 0));
+      if (st.given > 0) return f >= 0.5 ? Object.assign(st, { given: 0, intro: "g.order.intro.s2" }) : st;
+      const at = st.id === "o6" ? 0.5 : 0.75;
+      if (f < at) return st;
+      const odd = (st.odd ? 1 : 0) + 1;
+      return Object.assign(st, { odd, intro: odd >= 2 ? "g.order.intro.odd2" : "g.order.intro.s4" });
+    },
     hintHelp: { always: T("g.order.hh.always"), button: T("g.order.hh.button"), none: T("g.order.hh.none") },
     parentNote: T("g.order.parentNote"),
     /* 보호자 설정의 '책장 비우기': 지우는 것은 이 아이의 책 수(mem.books)뿐이에요. 놀이 기록은 그대로 */
@@ -150,7 +160,11 @@
         const W = board.clientWidth - 24, H = board.clientHeight - 24;
         const n = slots.children.length || 3, m = tray.children.length || 3;
         const s1 = Math.max(52, Math.min(130, Math.floor((W - 10 * (n - 1)) / n), Math.floor(H * 0.3)));
-        const s2 = Math.max(60, Math.min(140, Math.floor((W - 12 * (m - 1)) / m), Math.floor(H * 0.34)));
+        /* 카드가 한 줄에 64px 보다 작아지면(다른 이야기 카드가 섞여 6~7장) 두 줄로 나눠 놓아요 — 화면 밖으로 밀려나지 않게 (2026-12-01) */
+        const cols = (W - 12 * (m - 1)) / m >= 64 ? m : Math.ceil(m / 2);
+        const s2 = Math.max(60, Math.min(140, Math.floor((W - 12 * (cols - 1)) / cols), Math.floor(H * (cols < m ? 0.2 : 0.34))));
+        tray.style.flexWrap = cols < m ? "wrap" : "";
+        tray.style.maxWidth = cols < m ? (cols * s2 + 12 * (cols - 1)) + "px" : "";
         for (const el of slots.children) el.style.width = el.style.height = s1 + "px";
         for (const el of tray.children) el.style.width = el.style.height = (el.classList.contains("so-flip") ? Math.min(W, Math.floor(H * 0.42), 220) : s2) + "px";
       }
@@ -169,9 +183,9 @@
         slots.textContent = "";
         seq.forEach((f, i) => slots.appendChild(h("div", { class: "so-slot", role: "listitem", "data-i": String(i), "aria-label": T("g.order.slot.aria", { n: i + 1 }) }, [h("b", { class: "so-num", text: String(i + 1) })])));
         cards = seq.map((f) => ({ f, used: false, odd: false }));
-        if (st.odd) {
-          const other = order.find((x) => x !== story && order.indexOf(x) >= sNo) || STORY_IDS.find((x) => x !== story);
-          cards.push({ f: 2, used: false, odd: true, sid: other });
+        if (st.odd) {   // 다른 이야기 카드 (1장, 걸음이 오르면 2장 — 서로 다른 이야기에서)
+          const others = shuffle(STORY_IDS.filter((x) => x !== story));
+          for (let j = 0; j < Math.min(2, +st.odd || 1); j++) cards.push({ f: j ? 3 : 2, used: false, odd: true, sid: others[j] });
         }
         cards = shuffle(cards);
         tray.textContent = "";

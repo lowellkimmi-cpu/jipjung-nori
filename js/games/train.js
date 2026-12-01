@@ -105,6 +105,13 @@
 
   JN.registerGame({
     id: "기차길", stages: DATA.stages,
+    /* 걸음마다 조금씩 어렵게 (2026-12-01): 멈춘 기차 단계는 갈림길을 바꿔야 하는 기차가 늘고(5걸음째는 거의 늘),
+       갈림길이 둘 이상이면 4걸음째부터 두 개를 바꿔야 하는 역이 자주 나와요. 달리는 단계는 기차가 걸음마다 조금씩 빨라져요(5걸음째 약 1.3배) */
+    tune: (st, f) => {
+      f = Math.max(0, Math.min(1, f || 0));
+      if (st.run) return Object.assign(st, { speed: Math.round(st.speed * (1 + 0.3 * f)) });
+      return Object.assign(st, { flipChance: 0.75 + 0.23 * f, want: f >= 0.75 && st.map !== "one" ? 2 : 1 });
+    },
     hintHelp: { always: T("g.train.hh.always"), button: T("g.train.hh.button"), none: T("g.train.hh.none") },
     parentNote: T("g.train.parentNote"),
     /* 보호자 설정의 '우산 걸이 비우기': 지우는 것은 이 아이의 우산 수(mem.umbrellas)뿐이에요. 놀이 기록은 그대로 */
@@ -230,10 +237,11 @@
         if (!again) {
           if (tNo >= DATA.trainsPerGame) return end();
           tNo++; triesThis = 0; hinted = false;
-          /* 다음 목표 역: 바로 전과 다른 역. 1~3단계는 갈림길을 한 번은 바꿔야 가는 일이 많게(4번에 3번쯤) */
+          /* 다음 목표 역: 바로 전과 다른 역. 1~3단계는 갈림길을 한 번은 바꿔야 가는 일이 많게(4번에 3번쯤 → 걸음이 오르면 거의 늘,
+             갈림길이 둘 이상인 지도는 4걸음째부터 두 번 바꿔야 하는 역을 더 자주) */
           let tries = 0;
           do { target = pick(stIds.map((k) => N[k].st).filter((v) => v !== target || stIds.length < 2)); tries++; }
-          while (!st.run && tries < 12 && !needFlip().length && Math.random() < 0.75);
+          while (!st.run && tries < 16 && needFlip().length < (st.want || 1) && Math.random() < (st.flipChance || 0.75));
           trainG.innerHTML = trainSvg(target);
           prog.textContent = tNo + " / " + DATA.trainsPerGame;
           Object.values(stBox).forEach((e) => { e.textContent = ""; });

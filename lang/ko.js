@@ -1596,6 +1596,7 @@ window.JN_LANGS.ko = {
   "g.order.intro.s2": "먼저 일어난 그림부터 차례로 눌러요.",
   "g.order.intro.s3": "그림이 네 장이에요. 먼저 일어난 것부터 눌러요.",
   "g.order.intro.s4": "다른 이야기 그림이 하나 섞여 있어요. 이 이야기 그림만 차례로 놓아요.",
+  "g.order.intro.odd2": "다른 이야기 그림이 두 장 섞여 있어요. 이 이야기 그림만 차례로 놓아요.",
   "g.order.intro.s5": "그림이 다섯 장이에요. 천천히 살펴보고 차례로 눌러요.",
   "g.order.story.flower": "꽃이 자라요",
   "g.order.story.tower": "블록을 쌓아요",
