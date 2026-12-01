@@ -86,6 +86,8 @@
 
   JN.registerGame({
     id: "반쪽그림", stages: STAGES, stageLabel: (st) => st.label,
+    /* 작은 걸음 (2026-12-01): 단계 하나 = 그림 한 장이라 걸음은 2번만(같은 그림 5번 X). 두 번째 걸음은 조금 더 반듯하게 그려야 '잘했어요' */
+    steps: 2, tune: (st, f) => Object.assign(st, { tolK: 1 - 0.2 * Math.max(0, Math.min(1, f || 0)) }),
     hintHelp: { always: TX("g.half.hh.always"), button: TX("g.half.hh.button"), none: TX("g.half.hh.none") },
     parentNote: TX("g.half.parentNote"),
     /* 보호자 설정의 '하늘 비우기': 지우는 것은 이 아이의 연 수(mem.kites)뿐이에요. 놀이 기록은 그대로 */
@@ -162,7 +164,7 @@
       }
       /* 첫 판 손짓 도우미: 아직 안 그린 정답 선의 점 하나(그릴 쪽, 접는 선에서 가까운 것부터)를 화면 좌표로 알려 줘요 */
       function nextPoint() {
-        const mine = strokes.map((s) => s.pts), tol = lv.dots ? CONF.tolerance.dots : CONF.tolerance.free;
+        const mine = strokes.map((s) => s.pts), tol = (lv.dots ? CONF.tolerance.dots : CONF.tolerance.free) * (lv.tolK || 1);
         for (const l of answer()) for (const p of l) { if (!mine.length || minDist(p, mine) > tol) return p; }
         return null;
       }
@@ -219,7 +221,7 @@
       function similarity() {
         const ans = answer(), mine = strokes.map((s) => s.pts);
         if (!mine.length) return 0;
-        const tol = lv.dots ? CONF.tolerance.dots : CONF.tolerance.free, A = samples(ans), B = samples(mine);
+        const tol = (lv.dots ? CONF.tolerance.dots : CONF.tolerance.free) * (lv.tolK || 1), A = samples(ans), B = samples(mine);
         const recall = A.filter((p) => minDist(p, mine) <= tol).length / A.length;
         const precision = B.length ? B.filter((p) => minDist(p, ans) <= tol).length / B.length : 0;
         misses = A.filter((p, i) => i % 3 === 0 && minDist(p, mine) > tol);

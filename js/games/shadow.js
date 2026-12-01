@@ -114,6 +114,13 @@
 
   JN.registerGame({
     id: "그림자찾기", stages: DATA.stages,
+    /* 작은 걸음 (2026-12-01): 뒤 걸음일수록 비슷한 종류 그림자가 하나 더, 마지막 걸음엔 보기도 하나 더(뒤집힌 단계는 '두 개짜리' 그림자도) */
+    tune: (st, f) => { f = Math.max(0, Math.min(1, f || 0)); const o = {};
+      const ch = f >= 0.75 ? ({ 2: 3, 3: 4 })[st.choices] || st.choices : st.choices;
+      o.choices = ch;
+      o.same = Math.min(ch - 1, st.same + (f >= 0.5 ? 1 : 0));
+      if (st.mirror && f >= 0.75) o.twin = true;
+      return Object.assign(st, o); },
     hintHelp: { always: T("g.shadow.hh.always"), button: T("g.shadow.hh.button"), none: T("g.shadow.hh.none") },
     parentNote: T("g.shadow.parentNote"),
     /* 보호자 설정의 '등불 줄 비우기': 지우는 것은 이 아이의 등불 수(mem.lanterns)뿐이에요. 놀이 기록은 그대로 */

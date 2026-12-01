@@ -334,14 +334,16 @@
     { const hc = $("howCard"); if (hc) hc.remove(); }   // 처음 하는 놀이 설명 카드도 닫아요
   }
   /* 지금 큰 단계 안의 작은 걸음 (0부터). 큰 단계가 바뀌었으면 0 */
-  function curStep(st, idx) { return st.stepAt === idx ? U.clamp(st.step || 0, 0, CFG.STEPS_PER_STAGE - 1) : 0; }
+  /* 작은 걸음 수: 놀이마다 def.steps 로 줄일 수 있어요 (반쪽 그림처럼 단계 = 그림 한 장인 놀이는 같은 그림 5번이 지루해서 2걸음) */
+  const stepsOf = (def) => Math.max(1, (def && def.steps) || CFG.STEPS_PER_STAGE);
+  function curStep(st, idx, def) { return st.stepAt === idx ? U.clamp(st.step || 0, 0, stepsOf(def) - 1) : 0; }
   function paintStageChip(def, idx, step) {
     const chip = $("stageChip"); chip.textContent = T("stage.chip", { n: idx + 1 }) + " ";
     if (def.stages.length <= 10) { chip.appendChild(leaves(def.stages.length, idx)); chip.appendChild(h("span", { class: "of-n", text: "/ " + def.stages.length })); }
     else chip.appendChild(h("span", { class: "of", text: "/ " + def.stages.length }));
     if (step != null && def.autoNext !== false) {   // 작은 걸음 점: "2단계 / 6  ●●●○○"
-      const sd = leaves(CFG.STEPS_PER_STAGE, step); sd.classList.add("stepdots");
-      sd.setAttribute("title", T("stage.step", { n: step + 1, of: CFG.STEPS_PER_STAGE }));
+      const sd = leaves(stepsOf(def), step); sd.classList.add("stepdots");
+      sd.setAttribute("title", T("stage.step", { n: step + 1, of: stepsOf(def) }));
       chip.appendChild(document.createTextNode(" ")); chip.appendChild(sd);
     }
   }
@@ -357,7 +359,7 @@
     bottom.textContent = ""; $("playStatus").textContent = ""; $("msgLine").textContent = "";
     $("hintBtn").hidden = true; hintFn = null;
     timer.hidden = false; syncTimerBox();
-    const step = curStep(st, idx), stepFrac = CFG.STEPS_PER_STAGE > 1 ? step / (CFG.STEPS_PER_STAGE - 1) : 0;
+    const step = curStep(st, idx, def), stepFrac = stepsOf(def) > 1 ? step / (stepsOf(def) - 1) : 0;
     paintStageChip(def, idx, step);
     let stage = def.stages[idx];
     if (def.tune) { try { stage = def.tune(Object.assign({}, stage), stepFrac, step) || stage; } catch (e) { console.warn(e); } }
@@ -463,14 +465,14 @@
     let next = idx, allDone = false;
     let stay = false;   // 작은 걸음을 다 올라야 다음 큰 단계로 가요 (config.js STEPS_PER_STAGE)
     if (data.settings.autoNext && def.autoNext !== false) {
-      const step = curStep(st, idx); st.stepAt = idx;
+      const step = curStep(st, idx, def); st.stepAt = idx;
       if (advance) {
         st.missStreak = 0;
         const helped = struggled && mode !== "always";                        // '늘 힌트 보기' 아이는 힌트 때문에 멈추지 않게
         st.helpedAt = helped ? (st.helpedAt || 0) + 1 : 0;
         if (helped && st.helpedAt < 2) { st.step = step; stay = true; }      // 힌트로 깼으면 같은 걸음에서 한 번 더 다지기 (두 번째엔 올라가요)
-        else if (helped) { st.helpedAt = 0; if (step + 1 < CFG.STEPS_PER_STAGE) { st.step = step + 1; stay = true; } else st.step = 0; }
-        else if (step + 1 < CFG.STEPS_PER_STAGE) { st.step = step + 1; stay = true; }
+        else if (helped) { st.helpedAt = 0; if (step + 1 < stepsOf(def)) { st.step = step + 1; stay = true; } else st.step = 0; }
+        else if (step + 1 < stepsOf(def)) { st.step = step + 1; stay = true; }
         else st.step = 0;                                                     // 마지막 걸음을 깨면 다음 큰 단계로
       } else {
         st.missStreak = (st.missStreak || 0) + 1;

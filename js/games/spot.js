@@ -278,6 +278,11 @@
 
   JN.registerGame({
     id: "다른그림", stages: STAGES,
+    /* 작은 걸음 (2026-12-01): 찾을 개수(단계 이름)는 그대로, 뒤 걸음일수록 그림 속 물건이 많아지고 '없어진 것'처럼 쉬운 차이 대신 작은 차이가 섞여요 */
+    tune: (st, f) => { f = Math.max(0, Math.min(1, f || 0)); const o = {};
+      if (st.items && f >= 0.5) o.items = [st.items[1], st.items[1] + (f >= 0.75 ? 3 : 1)];
+      if (f >= 0.6 && st.kinds.length > 3) o.kinds = st.kinds.filter((k) => k !== "remove");
+      return Object.assign(st, o); },
     isStageOpen: (i) => !isPhoto(i) || PHOTOS.length > 0,
     stageLabel: (st) => st.name,
     hintHelp: { always: T("g.spot.hh.always"), button: T("g.spot.hh.button"), none: T("g.spot.hh.none") },

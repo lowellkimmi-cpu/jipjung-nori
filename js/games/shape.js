@@ -104,6 +104,12 @@
 
   JN.registerGame({
     id: "같은모양", stages: DATA.stages,
+    /* 작은 걸음 (2026-12-01): 뒤 걸음일수록 보기 수가 늘고, 색·모양처럼 쉽게 다른 것 대신 점·줄처럼 작게 다른 것이 섞여요 */
+    tune: (st, f) => { f = Math.max(0, Math.min(1, f || 0)); const o = {};
+      if (st.id === "c3") { if (f >= 0.6) o.choices = 4; if (f >= 0.8) o.diffs = st.diffs.concat("dot"); }
+      else if (st.id === "c4") { if (f >= 0.5) o.diffs = ["body", "dot", "lines"]; if (f >= 0.8) o.choices = 6; }
+      else if (st.id === "c6") { if (f >= 0.8) o.choices = 9; }
+      return Object.assign(st, o); },
     hintHelp: { always: T("g.shape.hh.always"), button: T("g.shape.hh.button"), none: T("g.shape.hh.none") },
     parentNote: T("g.shape.parentNote"),
     /* 보호자 설정의 '이불 비우기': 지우는 것은 이 아이의 이불 조각 수(mem.patches)뿐이에요. 놀이 기록은 그대로 */

@@ -63,6 +63,12 @@
 
   JN.registerGame({
     id: "달라진그림", stages: STAGES, stageLabel: (st) => st.name,
+    /* 작은 걸음 (2026-12-01): 바뀌는 개수는 그대로, 뒤 걸음일수록 물건이 많아지고 큰 물건만 바뀌던 것이 작은 물건도 바뀌어요 */
+    tune: (st, f) => { f = Math.max(0, Math.min(1, f || 0)); const o = {};
+      if (st.items && f >= 0.5) o.items = [st.items[1], st.items[1] + (f >= 0.75 ? 3 : 1)];
+      if (st.bigOnly && f >= 0.75) o.bigOnly = false;
+      if (f >= 0.6 && st.kinds.length > 4) o.kinds = st.kinds.filter((k) => k !== "remove");
+      return Object.assign(st, o); },
     hintHelp: { always: T("g.changed.hh.always"), button: T("g.changed.hh.button"), none: T("g.changed.hh.none") },
     parentNote: T("g.changed.parentNote"),
     /* 보호자 설정의 '수첩 비우기': 지우는 것은 이 아이의 수첩 도장 수(mem.stamps)뿐이에요. 놀이 기록은 그대로 */
