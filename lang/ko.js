@@ -1430,6 +1430,8 @@ window.JN_LANGS.ko = {
   "g.puzzle.p1": "4조각 (2×2)",
   "g.puzzle.p2": "6조각 (3×2)",
   "g.puzzle.p3": "9조각 (3×3)",
+  "g.puzzle.p4": "12조각 (4×3)",
+  "g.puzzle.p5": "16조각 (4×4)",
   "g.puzzle.hh.always": "빈 자리에 그림이 아주 옅게 늘 보여요",
   "g.puzzle.hh.button": "힌트 버튼을 누르면 놓을 조각과 자리를 잠깐 알려 줘요",
   "g.puzzle.hh.none": "왼쪽 위 원래 그림만 보고 맞춰요",

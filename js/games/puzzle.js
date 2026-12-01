@@ -16,7 +16,11 @@
     { id: "p1", name: T("g.puzzle.p1"), cols: 2, rows: 2 },
     { id: "p2", name: T("g.puzzle.p2"), cols: 3, rows: 2 },
     { id: "p3", name: T("g.puzzle.p3"), cols: 3, rows: 3 },
+    { id: "p4", name: T("g.puzzle.p4"), cols: 4, rows: 3 },   // 2026-12-01: 9조각 뒤에도 더 어려워지게
+    { id: "p5", name: T("g.puzzle.p5"), cols: 4, rows: 4 },
   ];
+  /* 작은 걸음 (2026-12-01): 앞 두 걸음은 빈자리에 그림이 옅게 비쳐 보여요(길잡이) → 뒤 걸음은 길잡이 없이 원래 그림만 보고 */
+  const tuneStage = (st, f) => Object.assign(st, { guide: (f || 0) < 0.4 });
 
   /* ---------- 액자 벽 12개 (수집, 2026-11-29, 정해진 순서) ----------
      퍼즐을 하나 다 맞출 때마다(벌 없음) 액자가 하나씩 걸려요. 12개면 '완성 카드'로 끝, 저절로 새로 시작하지 않아요.
@@ -64,7 +68,7 @@
   JN.puzzleFrames = { max: FRAME_MAX, svg: (i) => frameSvg(i) };   // 그림 모아 보기(시험·캡처)용
 
   JN.registerGame({
-    id: "퍼즐", stages: STAGES, stageLabel: (st) => st.name,
+    id: "퍼즐", stages: STAGES, stageLabel: (st) => st.name, tune: (st, f) => tuneStage(st, f),
     hintHelp: { always: T("g.puzzle.hh.always"), button: T("g.puzzle.hh.button"), none: T("g.puzzle.hh.none") },
     parentNote: T("g.puzzle.parentNote"),
     /* 보호자 설정의 '액자 벽 비우기': 지우는 것은 이 아이의 액자 수(mem.frames)뿐이에요. 놀이 기록·그림 순서는 그대로 */
@@ -76,7 +80,7 @@
       const lv = ctx.stage, mode = ctx.settings.hintMode, board = ctx.board, mem = ctx.mem;
       const cols = lv.cols, rows = lv.rows, n = cols * rows;
       board.classList.add("pz-board");
-      if (mode === "always") board.classList.add("always");
+      if (mode === "always" || lv.guide) board.classList.add("always");
 
       /* 그림 한 장 (spot.js 의 장면을 처음 모습 그대로) */
       const sceneIdx = (mem.pscene | 0) % A.SCENES.length, scene = A.SCENES[sceneIdx];
@@ -259,7 +263,7 @@
         /* 좁은 폰 세로(조각 상자 너비 360px 미만): 간격을 좁히고 원래 그림을 조금 줄여 조각이 한 줄에 4개 들어가게 → 맞출 판의 칸이 커져요 */
         const compact = !wide && left < 360;
         tray.style.gap = compact ? "4px" : "";
-        const refW = compact ? 76 : Math.round(U.clamp(left * 0.24, 84, 150));
+        const refW = compact ? (n >= 12 ? 96 : 76) : Math.round(U.clamp(left * (wide ? 0.24 : n >= 12 ? 0.36 : 0.28), 84, 170));   // 조각이 많을수록 원래 그림을 크게
         ref.style.width = refW + "px";
         let pw = Math.round(U.clamp(gw / cols * 0.65, minPw, 100));
         const setPieces = () => pieces.forEach((p) => { p.style.width = pw + "px"; p.style.height = Math.ceil(pw * r) + "px"; });

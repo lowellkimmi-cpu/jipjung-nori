@@ -100,6 +100,9 @@
 
   JN.registerGame({
     id: "선긋기미로", stages: DATA.stages,
+    /* 작은 걸음 (2026-12-01): 뒤 걸음일수록 길이 좁아지고 꺾임·물결이 많아져요(같은 모양만 되풀이 안 되게 조금씩 무작위). 미로는 한 칸 더 커져요 */
+    tune: (st, f) => { f = Math.max(0, Math.min(1, f || 0));
+      return st.kind === "line" ? Object.assign(st, { width: Math.round(st.width * (1 - 0.22 * f)), wig: f }) : Object.assign(st, { size: st.size + (f >= 0.5 && st.size < 11 ? 1 : 0) }); },
     hintHelp: { always: T("g.maze.hh.always"), button: T("g.maze.hh.button"), none: T("g.maze.hh.none") },
     parentNote: T("g.maze.parentNote"),
     /* 보호자 설정의 '열쇠 걸이 비우기': 지우는 것은 이 아이의 열쇠 수(mem.keys)뿐이에요. 놀이 기록·길 순서는 그대로 */
@@ -151,9 +154,10 @@
         pw = st.width;
         const shape = st.courses[courseIdx], A = portrait ? LH : LW, B = portrait ? LW : LH, m = pw / 2 + 34, uv = (u, v) => (portrait ? [v, u] : [u, v]);
         let raw = [];
-        if (shape === "straight") raw = [uv(m, B / 2), uv(A - m, B / 2)];
-        else if (shape === "zigzag") { const k = 4, amp = (B / 2 - m) * 0.92; for (let i = 0; i <= k; i++) raw.push(uv(m + (A - 2 * m) * i / k, B / 2 + (i % 2 ? amp : -amp))); }
-        else if (shape === "wave") { const amp = (B / 2 - m) * 0.8; for (let i = 0; i <= 240; i++) { const t = i / 240; raw.push(uv(m + (A - 2 * m) * t, B / 2 + amp * Math.sin(Math.PI * 4 * t))); } }
+        const wig = st.wig || 0, sgn = Math.random() < 0.5 ? 1 : -1;   // wig: 작은 걸음이 오를수록 0 → 1
+        if (shape === "straight") { const tilt = (B / 2 - m) * 0.5 * Math.random() * (Math.random() < 0.5 ? 1 : -1); raw = [uv(m, B / 2 - tilt), uv(A - m, B / 2 + tilt)]; }
+        else if (shape === "zigzag") { const k = 3 + Math.round(wig * 3) + (Math.random() < 0.5 ? 0 : 1), amp = (B / 2 - m) * (0.78 + 0.14 * Math.random()); for (let i = 0; i <= k; i++) raw.push(uv(m + (A - 2 * m) * i / k, B / 2 + sgn * (i % 2 ? amp : -amp))); }
+        else if (shape === "wave") { const amp = (B / 2 - m) * (0.7 + 0.12 * Math.random()), cyc = 1.5 + wig * 1.5 + Math.random() * 0.5; for (let i = 0; i <= 240; i++) { const t = i / 240; raw.push(uv(m + (A - 2 * m) * t, B / 2 + sgn * amp * Math.sin(Math.PI * 2 * cyc * t))); } }
         else { const cx = LW / 2, cy = LH / 2, R = Math.min(LW, LH) / 2 - m, gap = pw * 1.6, rMin = pw * 0.95, TT = (R - rMin) / gap * Math.PI * 2;
           for (let th = 0; th <= TT; th += 0.02) { const r = R - gap * th / (Math.PI * 2); raw.push([cx + r * Math.cos(th - Math.PI / 2), cy + r * Math.sin(th - Math.PI / 2)]); } }
         path = densify(raw); prog = 0; runs = []; off = false; last = null;
