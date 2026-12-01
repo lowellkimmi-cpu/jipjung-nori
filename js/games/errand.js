@@ -145,6 +145,12 @@
 
   JN.registerGame({
     id: "심부름", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.err.desc"),
+    /* 걸음마다 조금씩 어렵게 (2026-12-02): 쟁반에 섞인 다른 물건이 늘어요(2·4걸음, 7개까지). 심부름 문장·단계 규칙은 그대로 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      st.tray = Math.min(7, st.tray + (k >= 2 ? 1 : 0) + (k >= 4 ? 1 : 0));
+      return st;
+    },
     hintHelp: { always: T("g.err.hh.always"), button: T("g.err.hh.button"), none: T("g.err.hh.none") },
     parentNote: T("g.err.parentNote"),
     /* 보호자 설정의 '집 꾸미기 다시 시작': 지우는 것은 이 아이의 끝낸 심부름 수(mem.errands)뿐이에요. 놀이 기록은 그대로 */

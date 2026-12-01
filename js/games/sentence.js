@@ -106,7 +106,7 @@
   /* 7단계: 같은 문장에서 한 가지만 다른 그림 줄 2개 */
   function readChoices(S, st) {
     const base = S.pics.map((p) => Object.assign({}, p)), rows = [base], seen = new Set([JSON.stringify(base)]);
-    for (let t = 0; rows.length < 3 && t < 40; t++) {
+    for (let t = 0; rows.length < (st.rows || 3) && t < 60; t++) {
       const r = base.map((p) => Object.assign({}, p)), k = pick([0, 1, 2]);
       if (k === 0) r[0].w = pick(ANIMALS.filter((a) => a !== base[0].w));
       else if (k === 1) { const v = pick(st.verbs.filter((x) => x !== base[1].w)); if (!VERBS[v].includes(JN.word(base[2].w).cat)) continue; r[1].w = v; }
@@ -120,6 +120,14 @@
 
   JN.registerGame({
     id: "문장만들기", stages: STAGES,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02): 고를 낱말 카드가 늘어요(2·4걸음). 7단계(읽고 고르기)는 그림 줄이 3 → 4줄(3걸음부터). 8단계 '마음대로'는 그대로 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (st.type === "free") return st;
+      if (st.type === "read") { if (k >= 3) st.rows = 4; return st; }
+      st.n = st.n + (k >= 2 ? 1 : 0) + (k >= 4 ? 1 : 0);
+      return st;
+    },
     hintHelp: { always: TX("g.sentence.hh.always"),
       button: TX("g.sentence.hh.button"), none: TX("g.sentence.hh.none") },
     extraSettings: [{ key: "wordSound", type: "select", label: TX("g.word.x.sound"), sub: TX("g.sentence.x.sound.sub"),

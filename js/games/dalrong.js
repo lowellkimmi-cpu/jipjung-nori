@@ -38,6 +38,14 @@
 
   JN.registerGame({
     id: "달롱건너기", stages: STAGES, stageLabel: (st) => st.name,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02): 톡 깃발을 기다려 주는 시간 ↓ · 기다려 깃발 비율 ↑ · 기다리는 길이 ↑ (징검돌 수·단계 규칙은 그대로) */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      st.goSec = Math.max(2, st.goSec - (k >= 4 ? 1 : k >= 2 ? 0.5 : 0));
+      if (k >= 3) st.ratio = [st.ratio[0], st.ratio[1] + 1];
+      if (k >= 4) st.stop = [st.stop[0], st.stop[1] + 1];
+      return st;
+    },
     hintHelp: { always: T("g.dalrong.hh.always"), button: T("g.dalrong.hh.button"), none: T("g.dalrong.hh.none") },
     parentNote: T("g.dalrong.parentNote"),
     /* 보호자 설정의 '새 꽃길 시작': 지우는 것은 이 아이의 꽃길 수(mem.flowers)뿐이에요. 놀이 기록은 그대로 */

@@ -138,6 +138,15 @@
 
   JN.registerGame({
     id: "길만들기", stages: DATA.stages,
+    /* 걸음마다 조금씩 어렵게 (2026-12-02): 길이 한 칸씩 길어지고(2·4걸음) 돌이 하나 늘어요(3걸음, 돌 단계만). 지도 크기·단계 규칙은 그대로 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4), most = st.cols + st.rows - 2 + (st.rocks[1] ? 2 : 0);
+      const add = (k >= 2 ? 1 : 0) + (k >= 4 ? 1 : 0);
+      st.max = Math.min(most, st.max + add); st.min = Math.min(st.max, st.min + add);
+      if (k >= 3 && st.rocks[1] > 0) st.rocks = [st.rocks[0] + 1, st.rocks[1] + 1];
+      if (k >= 3 && !st.turn && !st.direct) st.turn = true;
+      return st;
+    },
     hintHelp: { always: T("g.path.hh.always"), button: T("g.path.hh.button"), none: T("g.path.hh.none") },
     parentNote: T("g.path.parentNote"),
     /* 보호자 설정의 '깃발 줄 비우기': 지우는 것은 이 아이의 깃발 수(mem.flags)뿐이에요. 놀이 기록은 그대로 */
