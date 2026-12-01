@@ -404,8 +404,15 @@
       return;
     }
     intro.hidden = false;
-    intro.onpointerdown = (e) => { e.preventDefault(); go(); };
+    intro.onpointerdown = (e) => { e.preventDefault(); swallowClick(); go(); };
     ctx.later(go, JN.ms(CFG.INTRO_MS));
+  }
+  /* 카드·'준비~'를 누른 손가락의 뒤늦은 click 이 그 아래에 막 나타난 놀이 조각을 눌러 버리지 않게 (2026-12-01: 모양 조각이 시작하자마자 하나 들어가 있던 원인) */
+  function swallowClick(ms) {
+    const t0 = Date.now(), lim = ms || 700;
+    const eat = (e) => { if (Date.now() - t0 < lim) { e.stopPropagation(); e.preventDefault(); } document.removeEventListener("click", eat, true); };
+    document.addEventListener("click", eat, true);
+    setTimeout(() => document.removeEventListener("click", eat, true), lim);
   }
   function showHow(ctx, def, lines, done) {
     const intro = $("intro");
@@ -422,7 +429,7 @@
         list, ok));
     intro.parentNode.appendChild(card);
     if (ctx.settings.voice !== false) JN.speak(def.name + ". " + lines.join(". "));
-    U.onTap(ok, () => { if (!ctx._alive || !card.isConnected) return; card.remove(); done(); });
+    U.onTap(ok, () => { if (!ctx._alive || !card.isConnected) return; swallowClick(); card.remove(); done(); });
     try { ok.focus({ preventScroll: true }); } catch (e) { /* 포커스는 없어도 돼요 */ }
   }
 

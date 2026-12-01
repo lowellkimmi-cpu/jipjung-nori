@@ -25,15 +25,66 @@
     { id: "car", name: "자동차", parts: [P("rect", 50, 56, 64, 20), P("semi", 48, 38, 36, 16), P("circ", 30, 70, 16), P("circ", 70, 70, 16)] },
     { id: "train", name: "기차", parts: [P("rect", 38, 56, 44, 28), P("rect", 71, 52, 22, 36), P("circ", 28, 78, 16), P("circ", 62, 78, 16)] },
     { id: "castle", name: "성", parts: [P("sq", 50, 64, 40), P("rect", 20, 58, 20, 52), P("rect", 80, 58, 20, 52), P("tri", 20, 24, 24, 16), P("tri", 80, 24, 24, 16)] },
+    /* 2026-12-01 더한 그림 (한 단계 안에서 같은 그림만 되풀이되지 않게, 조각 많은 그림도) */
+    { id: "umbrella", name: "우산", parts: [P("semi", 50, 36, 66, 30), P("rect", 50, 68, 8, 34)] },
+    { id: "lollipop", name: "막대사탕", parts: [P("circ", 50, 34, 42), P("rect", 50, 74, 8, 36)] },
+    { id: "apple", name: "사과", parts: [P("circ", 50, 60, 50), P("rect", 50, 26, 8, 14)] },
+    { id: "flower", name: "꽃", parts: [P("circ", 50, 26, 30), P("rect", 50, 58, 8, 32), P("semi", 50, 82, 40, 16, 180)] },
+    { id: "steps", name: "계단 탑", parts: [P("tri", 50, 26, 28, 20), P("rect", 50, 46, 44, 18), P("rect", 50, 70, 66, 22)] },
+    { id: "sunhouse", name: "해와 집", parts: [P("tri", 40, 42, 52, 28), P("sq", 40, 73, 34), P("circ", 80, 20, 20)] },
+    { id: "bus", name: "버스", parts: [P("rect", 50, 50, 78, 30), P("circ", 27, 74, 16), P("circ", 73, 74, 16)] },
+    { id: "tower", name: "탑", parts: [P("tri", 50, 14, 22, 14), P("rect", 50, 32, 22, 18), P("rect", 50, 54, 36, 20), P("rect", 50, 79, 54, 24)] },
+    { id: "turtle", name: "거북이", parts: [P("semi", 46, 52, 52, 26), P("circ", 78, 56, 14), P("circ", 30, 72, 12), P("circ", 62, 72, 12)] },
+    { id: "truck", name: "트럭", parts: [P("rect", 36, 52, 44, 28), P("sq", 72, 56, 20), P("circ", 26, 75, 14), P("circ", 70, 75, 14)] },
+    { id: "lighthouse", name: "등대", parts: [P("tri", 50, 14, 26, 14), P("rect", 50, 30, 18, 14), P("rect", 50, 58, 26, 36), P("rect", 50, 85, 46, 12)] },
+    { id: "plane", name: "비행기", parts: [P("rect", 48, 50, 56, 14), P("tri", 83, 50, 14, 14, 90), P("tri", 46, 34, 28, 16), P("tri", 46, 66, 28, 16, 180), P("tri", 23, 36, 12, 14)] },
+    { id: "robot", name: "로봇", parts: [P("sq", 50, 20, 22), P("rect", 50, 50, 34, 30), P("rect", 26, 49, 9, 24), P("rect", 74, 49, 9, 24), P("rect", 42, 79, 10, 22), P("rect", 58, 79, 10, 22)] },
   ];
+  /* 칠교 그림 (2026-12-01, 칠교놀이와 합침): 꼭짓점을 칸 좌표로 적으면 tanParts 가 조각(P)으로 바꿔요.
+     조각: 세모 3점(직각 세모 rt — 큰·중간·작은), 네모 4점(칠교 네모 sqr, 45도로 돌 수 있음), 기울어진 네모 4점(par) */
+  const TAN_SRC = [
+    { id: "t-tree", name: "칠교 나무", polys: [[[1,1],[3,1],[2,0]], [[0,3],[4,3],[2,1]], [[2,3],[3,4],[2,5],[1,4]]] },
+    { id: "t-mountain", name: "칠교 산", polys: [[[0,2],[4,2],[2,0]], [[2,2],[3,3],[2,4],[1,3]], [[1,3],[0,4],[2,4]], [[3,3],[2,4],[4,4]]] },
+    { id: "t-house", name: "칠교 집", polys: [[[0,2],[4,2],[2,0]], [[1,2],[3,2],[1,4]], [[3,2],[3,4],[2,3]], [[3,4],[1,4],[2,3]]] },
+    { id: "t-boat", name: "칠교 배", polys: [[[2,-1],[2,3],[0,1]], [[2,1],[2,3],[4,3]], [[0,3],[2,3],[3,4],[1,4]], [[2,3],[4,3],[3,4]]] },
+    { id: "t-fish", name: "칠교 물고기", polys: [[[0,2],[4,2],[2,0]], [[0,2],[4,2],[2,4]], [[4,2],[5,1],[5,3]], [[2,0],[1,-1],[3,-1]], [[2,4],[1,5],[3,5]]] },
+    { id: "t-square", name: "칠교 네모", polys: [[[0,0],[4,0],[2,2]], [[0,0],[2,2],[0,4]], [[4,2],[4,4],[2,4]], [[3,1],[4,0],[4,2]], [[2,2],[3,1],[4,2],[3,3]], [[2,2],[3,3],[1,3]], [[1,3],[3,3],[2,4],[0,4]]] },
+  ];
+  function tanParts(polys) {
+    const all = polys.flat(), xs = all.map((q) => q[0]), ys = all.map((q) => q[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), span = Math.max(Math.max(...xs) - x0, Math.max(...ys) - y0);
+    const sc = 80 / span, ox = 50 - (Math.max(...xs) - x0) * sc / 2, oy = 50 - (Math.max(...ys) - y0) * sc / 2;
+    const r1 = (v) => Math.round(v * 10) / 10, deg = (a) => a * 180 / Math.PI;
+    const snap = (a, m) => ((Math.round(a / 45) * 45) % m + m) % m;
+    return polys.map((poly) => {
+      const q = poly.map(([x, y]) => [ox + (x - x0) * sc, oy + (y - y0) * sc]);
+      const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (q.length === 3) {
+        let ri = 0;
+        for (let i = 0; i < 3; i++) { const a = q[i], b = q[(i + 1) % 3], c = q[(i + 2) % 3]; if (Math.abs((b[0] - a[0]) * (c[0] - a[0]) + (b[1] - a[1]) * (c[1] - a[1])) < 1e-6 * sc * sc) ri = i; }
+        const R = q[ri], B = q[(ri + 1) % 3], C = q[(ri + 2) % 3], M = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2], L = r1(d(R, B));
+        return P("rt", r1(M[0]), r1(M[1]), L, L, snap(deg(Math.atan2(R[1] - M[1], R[0] - M[0])) - 135, 360));
+      }
+      const c = [q.reduce((a, v) => a + v[0], 0) / 4, q.reduce((a, v) => a + v[1], 0) / 4];
+      const e = [0, 1, 2, 3].map((i) => d(q[i], q[(i + 1) % 4]));
+      if (Math.abs(e[0] - e[1]) < 0.01 * sc) { const L = r1(e[0]); return P("sqr", r1(c[0]), r1(c[1]), L, L, snap(deg(Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0])), 90)); }
+      const li = e[0] > e[1] ? 0 : 1, a = q[li], b = q[(li + 1) % 4], u = r1(Math.max(e[0], e[1]) / 2);
+      const r = snap(deg(Math.atan2(b[1] - a[1], b[0] - a[0])), 180), rad = -r * Math.PI / 180;
+      const back = q.map(([x, y]) => [(x - c[0]) * Math.cos(rad) - (y - c[1]) * Math.sin(rad), (x - c[0]) * Math.sin(rad) + (y - c[1]) * Math.cos(rad)]);
+      const right = back.reduce((m, v) => (v[0] > m[0] ? v : m));
+      return Object.assign(P("par", r1(c[0]), r1(c[1]), 2 * u, u, r), { m: right[1] > 0 ? 1 : 0 });
+    });
+  }
+  const TANS = TAN_SRC.map((f) => ({ id: f.id, name: f.name, tan: true, parts: tanParts(f.polys) }));
   const COLORS = () => { const C = Art.COLORS || {}; return [C.honey || "#F0AE45", C.sky || "#82ADD3", C.apricot || "#EB9468", C.lilac || "#BC93CC", C.mint || "#7DC0A8", C.pink || "#EF9D8D", C.sprout || "#A8C870"]; };
   const DATA = {
     stages: [
       { id: "b2", name: T("g.blocks.s1"), min: 2, max: 2, decoys: [], outline: false, tip: T("g.blocks.tip.shape") },
       { id: "b3", name: T("g.blocks.s2"), min: 2, max: 3, decoys: ["shape"], outline: false, tip: T("g.blocks.tip.shape") },
       { id: "bs", name: T("g.blocks.s3"), min: 3, max: 4, decoys: ["size", "size"], outline: false, tip: T("g.blocks.tip.size") },
-      { id: "br", name: T("g.blocks.s4"), min: 2, max: 4, decoys: ["turn", "turn", "size"], outline: false, tip: T("g.blocks.tip.turn") },
-      { id: "bo", name: T("g.blocks.s5"), min: 3, max: 5, decoys: ["turn", "size", "shape"], outline: true, tip: T("g.blocks.tip.outline") },
+      { id: "br", name: T("g.blocks.s4"), min: 3, max: 5, decoys: ["turn", "turn", "size"], outline: false, tip: T("g.blocks.tip.turn") },
+      { id: "bo", name: T("g.blocks.s5"), min: 4, max: 6, decoys: ["turn", "size", "shape"], outline: true, tip: T("g.blocks.tip.outline") },
+      { id: "bt", name: T("g.blocks.s6"), min: 3, max: 7, decoys: ["turn", "size"], outline: false, tan: true, tip: T("g.blocks.tip.tan") },
     ],
     questionsPerGame: 5, passScore: 4, timing: { okMs: 1300, missMs: 900 },
   };
@@ -73,6 +124,9 @@
   /* 같은 조각인지: 모양 + 크기 + (모양에 따라) 방향 */
   function norm(p) {
     let w = p.w, hh = p.h, r = ((p.r % 360) + 360) % 360;
+    if (p.s === "sqr") { r %= 90; return r ? { s: "sqr", w, h: w, r } : { s: "sq", w, h: w, r: 0 }; }   // 안 돌린 칠교 네모 = 네모
+    if (p.s === "par") return { s: "par", w, h: hh, r: r % 180, m: p.m ? 1 : 0 };
+    if (p.s === "rt") return { s: "rt", w, h: hh, r };
     if (p.s === "rect" && w === hh) return { s: "sq", w, h: w, r: 0 };   // 정사각형인 긴 네모 = 네모
     if (p.s === "sq" || p.s === "circ") { r = 0; if (p.s === "sq") hh = w; }
     if (p.s === "rect" && r % 180 === 90) { const t = w; w = hh; hh = t; r = 0; }
@@ -80,16 +134,27 @@
     if (p.s === "circ" && w !== hh) r = 0;
     return { s: p.s, w, h: hh, r };
   }
-  const key = (p) => { const n = norm(p); return n.s + ":" + n.w + "x" + n.h + "@" + n.r; };
+  const key = (p) => { const n = norm(p); return n.s + ":" + n.w + "x" + n.h + "@" + n.r + (n.m ? "m" : ""); };
   /* 조각 모양 (가운데가 0,0) */
   function shapeD(p) {
     const w = p.w / 2, hh = p.h / 2;
     if (p.s === "tri") return `M0 ${-hh} L${w} ${hh} L${-w} ${hh} Z`;
+    if (p.s === "rt") return `M${-w} ${-hh} L${-w} ${hh} L${w} ${hh} Z`;   // 직각이 왼쪽 아래 (가운데 = 긴 변 가운데)
+    if (p.s === "par") { const u = p.h, f = p.m ? -1 : 1; return `M${-1.5 * u * f} ${0.5 * u} L${0.5 * u * f} ${0.5 * u} L${1.5 * u * f} ${-0.5 * u} L${-0.5 * u * f} ${-0.5 * u} Z`; }
     if (p.s === "semi") return `M${-w} ${hh} A${w} ${p.h} 0 0 1 ${w} ${hh} Z`;
     if (p.s === "circ") return `M${-w} 0 A${w} ${hh} 0 1 0 ${w} 0 A${w} ${hh} 0 1 0 ${-w} 0 Z`;
     const rr = Math.min(2.5, w / 3);
     return `M${-w + rr} ${-hh} H${w - rr} Q${w} ${-hh} ${w} ${-hh + rr} V${hh - rr} Q${w} ${hh} ${w - rr} ${hh} H${-w + rr} Q${-w} ${hh} ${-w} ${hh - rr} V${-hh + rr} Q${-w} ${-hh} ${-w + rr} ${-hh} Z`;
   }
+  /* 돌린 조각이 차지하는 칸 [왼, 위, 오른, 아래] (가운데 0,0 기준). 칠교 세모는 긴 변 가운데가 0,0 이라 한쪽으로 치우쳐요 → 실제 꼭짓점으로 재요 */
+  function box(p) {
+    const r = ((p.r % 180) + 180) % 180;
+    if (p.s !== "par" && p.s !== "rt") { const [w, hh] = r === 90 ? [p.h, p.w] : [p.w, p.h]; return [-w / 2, -hh / 2, w / 2, hh / 2]; }
+    const nums = shapeD(p).match(/-?\d+(\.\d+)?/g).map(Number), a = p.r * Math.PI / 180, xs = [], ys = [];
+    for (let i = 0; i + 1 < nums.length; i += 2) { const x = nums[i], y = nums[i + 1]; xs.push(x * Math.cos(a) - y * Math.sin(a)); ys.push(x * Math.sin(a) + y * Math.cos(a)); }
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  const bbox = (p) => { const b = box(p); return [b[2] - b[0], b[3] - b[1]]; };
   const at = (p, x, y) => `transform="translate(${x == null ? p.x : x} ${y == null ? p.y : y}) rotate(${p.r})"`;
   /* 같은 모양·방향인데 크기가 22% 안쪽으로 비슷하면 눈으로 가리기 어려워요 → 그런 조각은 섞지 않아요 */
   function tooClose(d, parts) {
@@ -107,13 +172,14 @@
         const b = pick(parts);
         let f = pick([0.6, 0.65]);
         if (Math.min(b.w, b.h) * f < 9 || Math.random() < 0.3) f = 1.5;   // 너무 작아지면 크게
-        d = P(b.s, 0, 0, Math.round(b.w * f), Math.round(b.h * f), b.r);
+        d = P(b.s, 0, 0, Math.round(b.w * f), Math.round(b.h * f), b.r); if (b.m) d.m = b.m;
         if (Math.max(d.w, d.h) > 66) d = null;
       } else if (kind === "turn") {
-        const turnable = parts.filter((p) => p.s === "tri" || p.s === "semi" || (p.s === "rect" && Math.abs(p.w - p.h) >= 8));
+        const turnable = parts.filter((p) => p.s === "tri" || p.s === "semi" || p.s === "rt" || p.s === "par" || p.s === "sqr" || (p.s === "rect" && Math.abs(p.w - p.h) >= 8));
         const b = turnable.length ? pick(turnable) : null;
         if (!b) return decoyFrom("shape", parts, used, picked);
-        d = P(b.s, 0, 0, b.w, b.h, b.r + (b.s === "rect" ? 90 : pick([90, 180, 270])));
+        d = P(b.s, 0, 0, b.w, b.h, b.r + (b.s === "rect" ? 90 : b.s === "sqr" ? 45 : b.s === "par" ? pick([45, 90, 135]) : pick([90, 180, 270])));
+        if (b.s === "par") d.m = Math.random() < 0.5 ? 1 - (b.m || 0) : b.m || 0;
       } else {
         const others = ["sq", "tri", "semi", "circ"].filter((s) => !parts.some((p) => p.s === s));
         const s = others.length ? pick(others) : pick(["sq", "tri", "semi", "circ"]);
@@ -124,15 +190,25 @@
     }
     return null;
   }
+  /* 작은 걸음마다 조금씩 어렵게 (2026-12-01): 뒤 걸음일수록 조각 많은 그림 쪽 + 섞는 조각 하나·둘 더 (조각 카드는 많아야 9장) */
+  function tuneStage(stage, f) {
+    f = Math.max(0, Math.min(1, f || 0));
+    const min = f >= 0.6 && stage.max > stage.min ? stage.min + 1 : stage.min;
+    const extra = f >= 0.75 ? 2 : f >= 0.4 ? 1 : 0;
+    const more = ["shape", stage.decoys.includes("turn") ? "turn" : "size"].slice(0, extra);
+    return Object.assign(stage, { min, decoys: stage.decoys.concat(more), outline: stage.outline || (stage.tan && f >= 0.9) });
+  }
   function makeProblem(st, avoid) {
-    const pool = FIGS.filter((f) => f.parts.length >= st.min && f.parts.length <= st.max);
-    const fig = pick(pool.length > 1 ? pool.filter((f) => f.id !== avoid) : pool);
+    const pool = (st.tan ? TANS : FIGS).filter((f) => f.parts.length >= st.min && f.parts.length <= st.max);
+    const av = Array.isArray(avoid) ? avoid : [avoid];
+    const fresh = pool.filter((f) => !av.includes(f.id));
+    const fig = pick(fresh.length ? fresh : pool.filter((f) => f.id !== av[av.length - 1]).length ? pool.filter((f) => f.id !== av[av.length - 1]) : pool);
     const cols = shuffle(COLORS());
     const slots = fig.parts.map((p, i) => ({ p, col: cols[i % cols.length], filled: false }));
     const used = new Set(fig.parts.map(key));
     const tray = fig.parts.map((p, i) => ({ p, col: cols[i % cols.length], real: true }));
     const picked = [];
-    st.decoys.forEach((kind, i) => { const d = decoyFrom(kind, fig.parts, used, picked); if (d) picked.push(d); if (d) tray.push({ p: d, col: cols[(fig.parts.length + i) % cols.length], real: false }); });
+    st.decoys.slice(0, Math.max(0, 9 - fig.parts.length)).forEach((kind, i) => { const d = decoyFrom(kind, fig.parts, used, picked); if (d) picked.push(d); if (d) tray.push({ p: d, col: cols[(fig.parts.length + i) % cols.length], real: false }); });
     return { fig, slots, tray: shuffle(tray) };
   }
   /* 그림판 SVG: 빈자리는 점선, 채운 자리는 색. 테두리만 단계는 바깥 선만 보여요 */
@@ -153,13 +229,14 @@
   /* 조각 카드 SVG: 그림판과 같은 눈금(1칸 = 같은 px)이라 조각이 빈자리와 똑같은 크기로 보여요. vw·vh = 카드 크기(칸 단위) */
   function pieceSvg(it, vw, vh) {
     const INK = Art.INK || "#4A3F37";
-    return `<svg viewBox="${(-vw / 2).toFixed(2)} ${(-vh / 2).toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" aria-hidden="true"><path d="${shapeD(it.p)}" ${at(it.p, 0, 0)} fill="${it.col}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+    const b = box(it.p), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;   // 조각 모양 한가운데가 카드 한가운데
+    return `<svg viewBox="${(cx - vw / 2).toFixed(2)} ${(cy - vh / 2).toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" aria-hidden="true"><path d="${shapeD(it.p)}" ${at(it.p, 0, 0)} fill="${it.col}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
   }
   const shapeName = (p) => T("g.blocks.shape." + p.s);
   /* 모양 조각 아이콘 (방 카드·새 소식에 쓰는 GAME_ICON 은 art.js 에 있어요) */
 
   JN.registerGame({
-    id: "모양조각", stages: DATA.stages,
+    id: "모양조각", stages: DATA.stages, tune: (st, f) => tuneStage(st, f),
     hintHelp: { always: T("g.blocks.hh.always"), button: T("g.blocks.hh.button"), none: T("g.blocks.hh.none") },
     parentNote: T("g.blocks.parentNote"),
     /* 보호자 설정의 '단추 카드 비우기': 지우는 것은 이 아이의 단추 수(mem.buttons)뿐이에요. 놀이 기록은 그대로 */
@@ -207,7 +284,7 @@
           tray.style.maxWidth = cw + "px";
           prob.tray.forEach((it, i) => {
             const b = tray.children[i]; if (!b) return;
-            const r = ((it.p.r % 180) + 180) % 180, pw = r === 90 ? it.p.h : it.p.w, ph = r === 90 ? it.p.w : it.p.h;
+            const [pw, ph] = bbox(it.p);
             const bw = Math.max(60, pw * k + 18), bh = Math.max(60, ph * k + 18);
             b.style.width = bw + "px"; b.style.height = bh + "px";
             b.innerHTML = pieceSvg(it, bw / k, bh / k);
@@ -221,7 +298,10 @@
       function next() {
         if (!ctx.alive()) return;
         if (qNo >= DATA.questionsPerGame) return end();
-        prob = makeProblem(st, lastFig); lastFig = prob.fig.id; busy = false; hinted = false; figMiss = 0;
+        /* 지난 판들에 나온 그림(mem.bkRecent, 최근 8개)은 뒤로 미뤄요 — 같은 그림만 되풀이되지 않게 */
+        const recent = Array.isArray(mem.bkRecent) ? mem.bkRecent.filter((x) => typeof x === "string") : [];
+        prob = makeProblem(st, recent.concat(lastFig ? [lastFig] : [])); lastFig = prob.fig.id; busy = false;
+        mem.bkRecent = recent.filter((x) => x !== lastFig).concat(lastFig).slice(-8); ctx.saveMem(); hinted = false; figMiss = 0;
         prog.textContent = (qNo + 1) + " / " + DATA.questionsPerGame;
         fig.classList.remove("done");
         paintFig();
@@ -305,6 +385,7 @@
             phase: ended ? "end" : busy ? "wait" : "pick", fig: prob ? prob.fig.id : "", slots: prob ? prob.slots.length : 0, filled: prob ? prob.slots.filter((s) => s.filled).length : 0,
             wrongK: prob ? prob.tray.findIndex((it) => !it.real && !it.used) : -1,
             buttons: bnNow(), bnGot, completed, card: !!(doneCard && doneCard.isConnected) }),
+          allFigs: () => FIGS.concat(TANS).map((f) => ({ id: f.id, n: f.parts.length, svg: figSvg({ slots: f.parts.map((p, i) => ({ p, col: COLORS()[i % 7], filled: true })) }, false) })),
           makeProblem: (i) => { const p = makeProblem(DATA.stages[i]); return { fig: p.fig.id, slots: p.slots.map((s) => key(s.p)), tray: p.tray.map((t) => key(t.p)), real: p.tray.map((t) => t.real) }; },
         },
       };
