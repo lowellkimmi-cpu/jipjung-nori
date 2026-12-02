@@ -140,14 +140,15 @@
         const n = cards.length; if (!n) return;
         const W = board.clientWidth - 28, H = board.clientHeight - 28, gap = 12;
         let best = null;
-        for (let cols = 2; cols <= Math.min(n, 6); cols++) {
+        for (let cols = 2; cols <= Math.min(n, 10); cols++) {   // 가로 화면 20장도 2줄·10칸까지 봐서 카드가 너무 작아지지 않게
           const rows = Math.ceil(n / cols);
           const w = Math.min((W - gap * (cols - 1)) / cols, (H - gap * (rows - 1)) / rows / 1.4, 170)   // 카드 뒷면 그림 비율(100:140)과 맞춰요;
           if (!best || w > best.w) best = { cols, w };
         }
         const w = Math.max(48, Math.floor(best.w)), ht = Math.floor(w * 1.4);
         grid.style.gridTemplateColumns = "repeat(" + best.cols + ", " + w + "px)";
-        cards.forEach((c) => { c.el.style.width = w + "px"; c.el.style.height = ht + "px"; });
+        const rem = n % best.cols, shift = rem ? (best.cols - rem) * (w + gap) / 2 : 0;   // 마지막 줄이 덜 차면 가운데로 (8장 → 3·3·2 줄의 빈자리가 한쪽에 몰리지 않게)
+        cards.forEach((c, i) => { c.el.style.width = w + "px"; c.el.style.height = ht + "px"; c.el.style.left = (shift && i >= n - rem ? shift : 0) + "px"; });
       }
       function flip(i) {
         const c = cards[i];
