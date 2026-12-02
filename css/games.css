@@ -1544,3 +1544,8 @@
 .jn-room__artwrap { position: relative; display: block; }
 .jn-room__artwrap > .jn-room__art { display: block; }
 .jn-room__artwrap > .tag { bottom: -13px; right: 6px; padding: 3px 9px; font-size: 14px; }
+
+/* 정기 디자인 점검 2026-12-02 오전: ① '가/나'·'달라진 그림' 이름표가 그림 왼쪽 위 해님을 가리던 것 → 그림 위 가장자리에 걸치게
+   ② 쉬어요 화면 '들이쉬고…' 흰 글씨가 밝은 노란 원 위에서 안 읽히던 것 → 진한 글씨 + 밝은 테두리 */
+.sd-pic .tag { top: -13px; left: 10px; }
+.breath b { color: var(--c-ink); text-shadow: 0 0 6px rgba(255, 250, 236, .9), 0 0 2px rgba(255, 250, 236, .9); }
