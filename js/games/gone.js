@@ -49,10 +49,13 @@
     return { t: it.t, k: it.k, o: { color: U.pick(ALT_COLOR) } };
   }
   /* 덮는 잎 (바람에 날려 와서 돗자리를 덮어요) */
-  const COVER_SVG = `<svg viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M6 66 C10 22 70 4 112 8 C160 12 196 40 194 66 C190 98 140 116 96 114 C46 112 4 102 6 66Z" fill="${K.sage}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M14 64 C60 58 130 58 186 62 M60 60 L40 34 M60 62 L42 92 M110 60 L94 26 M110 62 L96 100 M152 62 L142 32 M152 64 L144 96" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity=".55"/>
-    <ellipse cx="70" cy="32" rx="16" ry="6" fill="#fff" opacity=".25"/></svg>`;
+  /* 2026-12-03 "나뭇잎이 좀 작다": 길쭉한 잎이 돗자리 네 모서리를 못 덮어 물건(곰·딸기)이 삐져나와 보였어요
+     → 통통한 큰 잎(모서리까지 꽉 차는 모양) + 돗자리보다 크게(css .gn-cover inset) */
+  const COVER_SVG = `<svg viewBox="0 0 200 120" preserveAspectRatio="none" overflow="visible" aria-hidden="true">
+    <path d="M4 50 C4 8 20 3 60 3 L140 3 C178 3 192 18 199 60 C192 102 178 117 140 117 L60 117 C20 117 4 112 4 70 Z" fill="${K.sage}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path d="M12 60 C60 56 140 56 196 60 M52 58 L34 22 M52 62 L36 100 M100 58 L86 16 M100 62 L88 106 M148 58 L140 20 M148 62 L142 102" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" opacity=".55" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="54" cy="24" rx="18" ry="6" fill="#fff" opacity=".25"/>
+    <path d="M6 60 L-4 64" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 
   JN.registerGame({
     id: "사라진물건", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.gone.desc"),

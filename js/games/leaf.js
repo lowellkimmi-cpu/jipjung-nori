@@ -122,7 +122,7 @@
       const nudge = U.nudge(ctx, () => (phase === "pick" ? (leaves.find((o, L) => isRight(L)) || {}).el || null : null));   // 첫 판: 두 번 못 찾거나 가만있으면 손이 열매 있는 잎을 가리켜요
       const setPhase = (p) => { phase = p; scene.dataset.phase = p; };
       const setSnail = (f) => { snailEl.innerHTML = JN.Assets.snail(f, "기본", T("g.leaf.aria.snail")); };
-      const gapMs = () => Math.max(JN.ms(220), 30);
+      const gapMs = () => Math.max(JN.ms(380), 30);   // 바꾸기 사이에 잠깐 멈춰서 한 번씩 또렷하게 (2026-12-03, 220→380)
       const durMs = (k) => Math.max(JN.ms(lv.sec * 1000 / speed * (k || 1)), 40);
 
       function place(instant) {
@@ -154,13 +154,6 @@
       }
       const nextFruit = () => { const n = fruitsNow(); return n < FRUIT_MAX ? n : (extra++ % FRUIT_MAX); };
 
-      /* 땅이 불룩하게 지나가는 효과 (두 자리 사이) */
-      function mound(sa, sb, dur) {
-        const m = h("span", { class: "ly-mound", "aria-hidden": "true" }); scene.appendChild(m);
-        const xa = xOf(sa) + "%", xb = xOf(sb) + "%";
-        try { m.animate([{ left: xa, opacity: 0 }, { left: xa, opacity: 0.95, offset: 0.15 }, { left: xb, opacity: 0.95, offset: 0.85 }, { left: xb, opacity: 0 }], { duration: dur, easing: "ease-in-out" }); } catch (e) { /* 효과는 없어도 돼요 */ }
-        ctx.later(() => m.remove(), dur + 80);
-      }
       function dew(sa, sb) {   // '늘 보기' 힌트: 열매가 있는 잎이 지나간 자리에 연한 이슬 자국
         const a = xOf(sa), b = xOf(sb);
         scene.appendChild(h("span", { class: "ly-dew", "aria-hidden": "true", style: "left:" + Math.min(a, b) + "%;width:" + Math.abs(a - b) + "%" }));
@@ -173,7 +166,7 @@
         scene.style.setProperty("--sw", dur + "ms");
         leaves[a].el.classList.add("up"); leaves[b].el.classList.add("down");
         place(false);
-        mound(sa, sb, dur);
+        /* 2026-12-03 "움직임이 헷갈리게": 땅 둔덕이 늘 한쪽 잎만 따라가서(열매가 없는 잎일 때도) 열매가 거기 있는 것처럼 보였어요 → 둔덕은 뺐어요 */
         if (mode === "always" && (fruitOf[a] >= 0 || fruitOf[b] >= 0)) dew(sa, sb);
         ctx.tone(330, 0.12, 0.03);   // 쓱
         after(dur + 30, () => { leaves[a].el.classList.remove("up"); leaves[b].el.classList.remove("down"); cb(); });

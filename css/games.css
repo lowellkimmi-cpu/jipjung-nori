@@ -199,10 +199,13 @@
 .gn-spot.ghost svg { opacity: .55; }
 .gn-spot.back svg { animation: gn-back .52s var(--ease) both; }
 @keyframes gn-back { 0% { transform: translateY(-40%) scale(.7); opacity: 0; } 60% { transform: translateY(6%) scale(1.04); opacity: 1; } 100% { transform: none; } }
-.gn-cover { position: absolute; inset: -6px; z-index: 3; pointer-events: none; transform: translateX(-115%) rotate(-4deg); transition: transform .65s var(--ease); }
+/* 2026-12-03 잎을 돗자리보다 크게(네 모서리 물건까지 덮어요). 돗자리 밖까지 보이니 쉬는 동안엔 투명, 날아올 때 나타나고 날아갈 때 사라져요 */
+.gn-board .gn-mat { overflow: visible; }
+.gn-cover { position: absolute; inset: -16% -11%; z-index: 3; pointer-events: none; opacity: 0; transform: translateX(-60%) rotate(-6deg); transition: transform .65s var(--ease), opacity .3s ease-out; }
+.gn-cover svg { overflow: visible; }
 .gn-cover svg { width: 100%; height: 100%; display: block; }
-.gn-cover.on { transform: none; pointer-events: auto; }
-.gn-cover.off { transform: translateX(115%) rotate(4deg); }
+.gn-cover.on { transform: none; pointer-events: auto; opacity: 1; }
+.gn-cover.off { transform: translateX(60%) rotate(6deg); opacity: 0; transition: transform .65s var(--ease), opacity .55s ease-in .1s; }
 .gn-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 60px; }
 .gn-picks { display: grid; gap: 10px; justify-content: center; }
 .gn-pick { position: relative; isolation: isolate; flex: none; padding: 8px; border: 0; background: none; cursor: pointer; filter: var(--sh-paper-down); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
@@ -700,8 +703,11 @@
 .ly-arc { position: absolute; inset: 0; display: block; }
 .ly-leaf.up .ly-arc { animation: ly-up var(--sw) ease-in-out 1; }
 .ly-leaf.down .ly-arc { animation: ly-down var(--sw) ease-in-out 1; }
-@keyframes ly-up { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--ls) * -.34)); } 100% { transform: translateY(0); } }
-@keyframes ly-down { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--ls) * .1)); } 100% { transform: translateY(0); } }
+/* 2026-12-03 두 잎이 가운데서 겹쳐 뭉쳐 보이던 것 → 한 잎은 높이 떠서 앞으로 넘어가고, 다른 잎은 땅 가까이 낮게 지나가요(두 길이 위아래로 나뉨) */
+.ly-leaf.up { z-index: 4; }
+.ly-leaf.down { z-index: 3; }   /* 땅을 따라 가는 잎도 가만있는 잎들 앞으로 지나가요 */
+@keyframes ly-up { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--ls) * -.95)) rotate(-6deg); } 100% { transform: translateY(0); } }
+@keyframes ly-down { 0% { transform: translateY(0); } 50% { transform: translateY(calc(var(--ls) * -.22)); } 100% { transform: translateY(0); } }
 .ly-fruit { position: absolute; left: 24%; bottom: 8%; width: 52%; height: 52%; z-index: 1; transition: transform .5s ease-out; }
 .ly-leaf.found .ly-fruit { transform: translateY(-14%) scale(1.15); }
 .ly-lid { position: absolute; inset: 0; z-index: 2; transform-origin: 10% 90%; transition: transform .45s ease-out; }
