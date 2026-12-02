@@ -69,6 +69,17 @@
 
   JN.registerGame({
     id: "이럴땐", stages: STAGES, stageLabel: (st) => st.name, desc: T("g.sit.desc"),
+    /* 걸음마다 조금씩 더 생각하기 (2026-12-02 · 업무목록 '걸음마다 어려워지기 6'): 정답이 없는 놀이라 '맞히기'를 어렵게 하지 않고,
+       한 이야기에서 해 보는 방법 수(need)와 생각할 거리를 늘려요. 카드 수·단계 이름의 개수·맞고 틀림 없음은 그대로.
+       1단계(카드 2장): 4걸음째부터 카드 전에 곰의 마음도 먼저 골라요 · 2~4단계(카드 3장): 3걸음째부터 세 방법을 모두 해 봐요 ·
+       5단계(두 친구): 3걸음째부터 친구마다 방법 2개씩 */
+    tune: (st, f) => {
+      const k = Math.round(Math.max(0, Math.min(1, f || 0)) * 4);
+      if (st.friends) st.need = k >= 2 ? 2 : 1;
+      else if (st.cards >= 3) st.need = k >= 2 ? 3 : 2;
+      else { st.need = 2; if (k >= 3) st.feel = true; }
+      return st;
+    },
     hintHelp: { always: T("g.sit.hh.always"), button: T("g.sit.hh.button"), none: T("g.sit.hh.none") },
     parentNote: T("g.sit.guardian") + " " + T("g.sit.parentNote"),
     recordNote: T("g.sit.guardian"),
@@ -137,6 +148,13 @@
         if (lv.feel) { setPhase("feel"); ctx.say(T("g.sit.say.feel")); } else setPhase("choose");
         renderPanel();
       }
+      /* 마음·카드·말 조각 누르기: 손가락을 뗀 뒤 늦게 오는 click 이 같은 자리에 막 나타난 다음 단추(마음 → 방법 카드 → 말 조각)를
+         또 누르지 않게, 손가락으로 누른 지 0.6초 안의 click 은 무시해요. 키보드(click 만)는 그대로 (2026-12-02 발견: 폰에서 마음을 누르면 방법 카드가 저절로 골라지던 것) */
+      let lastPtr = 0;
+      const tapBtn = (el, fn) => U.onTap(el, (e) => {
+        if (e && e.type === "click") { if (Date.now() - lastPtr < 600) return; } else lastPtr = Date.now();
+        fn(e);
+      });
       function renderPanel() {
         panel.textContent = ""; nudge.arm();
         if (phase === "choose") {
@@ -148,7 +166,7 @@
             if (hintOn && was) kids.push(h("span", { class: "sit-mark", text: T("g.sit.mark.txt") }));
             const b = h("button", { type: "button", class: "sit-card" + (hintOn ? (was ? " tried" : " fresh") : ""), "data-i": i,
               "aria-label": T(hintOn && was ? "g.sit.aria.card.tried" : "g.sit.aria.card", { name }) }, kids);
-            U.onTap(b, () => pickCard(i));
+            tapBtn(b, () => pickCard(i));
             box.appendChild(b);
           }
           panel.appendChild(box);
@@ -158,7 +176,7 @@
             const nm = T("g.sit.feel." + f.id);
             const b = h("button", { type: "button", class: "sit-feel", "data-f": f.id, "aria-label": T("g.sit.aria.feel", { name: nm }) },
               h("span", { class: "sit-feelart", svg: ani("곰", f.face, "right") }), h("span", { class: "sit-feeltxt", text: nm }));
-            U.onTap(b, () => pickFeel(f));
+            tapBtn(b, () => pickFeel(f));
             box.appendChild(b);
           });
           panel.appendChild(box);
@@ -171,7 +189,7 @@
             const used = usedP.has(p);
             const pb = h("button", { type: "button", class: "sit-piece" + (used ? " used" : ""), "data-p": p, disabled: used,
               "aria-label": T("g.sit.aria.piece", { name: words[p] }) }, words[p]);
-            U.onTap(pb, () => pickPiece(p));
+            tapBtn(pb, () => pickPiece(p));
             row.appendChild(pb);
           });
           panel.append(slots, row);
@@ -225,12 +243,14 @@
         panel.textContent = "";
         after(Math.max(JN.ms(2800), 80), afterResult);
       }
-      const isComplete = () => (lv.friends ? tried[0].size >= 1 && tried[1].size >= 1 : tried[0].size >= 2);
+      /* 한 이야기에서 해 볼 서로 다른 방법 수 (tune 이 걸음마다 늘려요. 없으면 예전 그대로: 2장 · 5단계는 친구마다 1장) */
+      const need = clamp(lv.need | 0 || (lv.friends ? 1 : 2), 1, lv.cards);
+      const isComplete = () => (lv.friends ? tried[0].size >= need && tried[1].size >= need : tried[0].size >= need);
       function afterResult() {
         if (done) return;
         wrap.setAttribute("aria-label", T("g.sit.aria.scene"));
         if (isComplete()) return finishStory();
-        if (lv.friends && fi === 0) fi = 1;
+        if (lv.friends && fi === 0 && tried[0].size >= need) fi = 1;
         showSituation(false);
       }
 
@@ -281,7 +301,7 @@
           state: () => ({ phase, story: sIdx, stage: lv.id, cards: lv.cards, friend: friendKind(), fi, tried: JSON.stringify(tried.map((s) => Array.from(s).sort())),
             picks: picksN, repicks, hints, spoken, stories: storiesNow, wasFull, completed, feeling: feeling ? feeling.id : "", next: builtN, usedP: JSON.stringify(Array.from(usedP).sort()), order: JSON.stringify(order),
             pending, variant: lastVariant, text: txt.textContent, msg: document.getElementById("msgLine") ? document.getElementById("msgLine").textContent : "",
-            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), hintOn, complete: isComplete(), done, mode, canSpeak: canSpeak() }),
+            nudgeShown: nudge.shown(), nudgeVisible: nudge.visible(), hintOn, complete: isComplete(), need, feel: !!lv.feel, done, mode, canSpeak: canSpeak() }),
         },
       };
     },
