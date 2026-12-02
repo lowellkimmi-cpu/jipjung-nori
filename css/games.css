@@ -1052,6 +1052,24 @@
 .dw-doneflowers span { display: block; aspect-ratio: 1; }
 .dw-doneflowers svg { width: 100%; height: 100%; display: block; }
 .dw-done .jn-btn--big { min-height: 56px; min-width: 120px; }
+/* 2026-12-03 폰 가로(낮은 화면)에서 모음 완성 카드(풍선·도장·연·열쇠·꽃)가 놀이판보다 길어 '고마워요'가 아래로 잘리던 것
+   → 낮은 가로 화면에서는 그림은 왼쪽, 제목·말·단추는 오른쪽에 나란히. 넘쳐도 위가 잘리지 않게 safe center */
+.dw-done { place-items: safe center; }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 760px) {
+  .dw-donecard { max-width: 780px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "pic t" "pic p" "pic b"; align-items: center; column-gap: 16px; row-gap: 8px; padding: 10px 14px; }
+  .dw-donecard > h2 { grid-area: t; font-size: var(--fs-button); word-break: keep-all; }
+  .dw-donecard > :nth-child(2) { grid-area: pic; max-width: 100%; }
+  .dw-donecard > :nth-child(2) svg { max-height: calc(100vh - 130px); }
+  .dw-donecard > p { grid-area: p; word-break: keep-all; }
+  .dw-donecard > .jn-btn { grid-area: b; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 759.98px) {   /* 작은 폰 가로: 위아래로 두고 그림만 작게 */
+  .dw-donecard { gap: 6px; padding: 8px 12px; }
+  .dw-donecard > h2 { font-size: var(--fs-button); }
+  .dw-donecard > p { font-size: 16px; line-height: 1.35; word-break: keep-all; }
+  .dw-donecard > :nth-child(2) svg { max-height: calc(100vh - 290px); }
+  .dw-donecard > .dw-doneflowers, .dw-donecard > .cg-donestamps { max-width: calc((100vh - 290px) * 3); }
+}
 @media (prefers-reduced-motion: reduce) { .dw-garden .fl { transition: none; } }
 
 /* 달라진 그림 찾기 — 탐정 수첩 (2026-11-29) */
