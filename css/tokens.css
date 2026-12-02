@@ -242,7 +242,7 @@
 .jn-toggle input:checked + span::after { transform: translateX(32px);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M10 19 l5 5 l11 -12' fill='none' stroke='%235E6B2C' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat, var(--paper), #FCF7EC; }
 .jn-toggle input:focus-visible + span { outline: 3px dashed var(--c-focus); outline-offset: 3px; }
-.jn-toggle__text { min-width: 2.4em; font-size: 16px; font-weight: var(--fw-bold); color: var(--c-ink-soft); }
+.jn-toggle__text { min-width: 2.4em; text-align: right; font-size: 16px; font-weight: var(--fw-bold); color: var(--c-ink-soft); }
 
 /* ---------- 고르기 (종이 탭) ---------- */
 .jn-seg { display: flex; gap: 6px; }
