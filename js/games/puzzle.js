@@ -269,10 +269,23 @@
         const setPieces = () => pieces.forEach((p) => { p.style.width = pw + "px"; p.style.height = Math.ceil(pw * r) + "px"; });
         setPieces();
         tray.style.width = Math.floor(left) + "px";
+        const needH = Math.ceil(44 * rows + 8 + 3 * (rows - 1)), needW = Math.ceil(44 * cols + 8 + 3 * (cols - 1));
+        if (wide) {
+          /* 가로 폰(2026-12-02 끝까지 해 보기): 조각이 많으면(12·16) 조각 상자가 화면 아래로 넘쳐 화면 전체가 밀렸어요.
+             넘치면 ① 조각을 56px 까지 ② 맞출 판을 칸 44px 까지 줄여 상자를 넓히고 ③ 그래도 넘치면 조각을 48px 까지 줄여요 */
+          const needG = Math.max(needW, needH * 4 / 3), minP = Math.ceil(Math.max(48, 48 / r));
+          for (let guard = 0; tray.offsetHeight > H && guard < 80; guard++) {
+            if (pw > minPw) pw = Math.max(minPw, pw - 4);
+            else if (gw - 8 >= needG) gw -= 8;
+            else if (pw > minP) pw = Math.max(minP, pw - 4);
+            else break;
+            left = W - gw - 12; setPieces(); tray.style.width = Math.floor(left) + "px";
+            ref.style.width = Math.round(U.clamp(left * 0.24, 76, 170)) + "px";
+          }
+        }
         if (!wide) {
           let topH = tray.offsetHeight;
           /* 좁은 폰 세로: 맞출 판의 칸이 44px 보다 작아지면 조각을 (56px 까지) 줄여서 판에 자리를 내줘요 */
-          const needH = Math.ceil(44 * rows + 8 + 3 * (rows - 1)), needW = Math.ceil(44 * cols + 8 + 3 * (cols - 1));
           while (pw > minPw && Math.min(gw, (H - topH - 10) * 4 / 3) < Math.max(needW, needH * 4 / 3)) {
             pw = Math.max(minPw, pw - 4); setPieces(); topH = tray.offsetHeight;
           }

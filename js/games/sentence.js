@@ -264,7 +264,7 @@
         picsEl.hidden = true; slotsEl.textContent = "";
         slotsEl.appendChild(h("div", { class: "sn-bubble jn-bubble sn-q" }, speakSlot(text), h("b", { id: "snText", text })));
         read = readChoices(S, st);
-        area.textContent = ""; area.className = "sn-area";
+        area.textContent = ""; area.className = "sn-area rows";   // rows: 줄 높이를 칸 높이에 맞춰요(가로 폰에서 셋째 줄이 화면 밖으로 나가지 않게)
         const list = h("div", { class: "sn-rows", id: "snRows" });
         read.rows.forEach((r, k) => {
           const b = h("button", { type: "button", class: "sn-rowbtn", "data-k": String(k), "aria-label": TX("g.sentence.row.aria", { n: k + 1 }) });
