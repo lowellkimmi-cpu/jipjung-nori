@@ -54,6 +54,18 @@
     return el;
   };
   /* 누르기: 손가락을 뗄 때 바로 반응 (그리기 바로 뒤의 탭이 click 으로 안 오는 기기가 있어서). 키보드는 click 으로 */
+  /* 손가락으로 누른 단추가 화면을 바로 바꾸면, 브라우저가 조금 늦게 보내는 click 이 같은 자리에 막 생긴 '다른' 단추를 또 눌러요
+     (2026-12-02 이럴땐에서 발견 → 모든 놀이 공통으로). 손가락으로 누른 뒤 0.6초 안에 그 단추가 아닌 곳에 오는 click 은 한 번 먹어요.
+     키보드(Enter·스페이스)는 pointer 없이 click 만 와서 그대로 돼요. */
+  let ghostEl = null, ghostAt = 0;
+  document.addEventListener("click", (e) => {
+    if (!ghostEl || Date.now() - ghostAt > 600) return;
+    const el = ghostEl; ghostEl = null;
+    if (el.isConnected && (el === e.target || el.contains(e.target))) return;   // 같은 단추: 그 단추가 알아서 한 번만 처리
+    e.stopPropagation(); e.preventDefault();
+  }, true);
+  document.addEventListener("pointerdown", () => { ghostEl = null; }, true);   // 새로 누르기 시작하면 그 뒤 click 은 새 손가락 것 (click 이 안 오는 기기에서 다음 탭을 먹지 않게)
+  const armGhost = (el) => { ghostEl = el; ghostAt = Date.now(); };
   U.onTap = function (el, fn) {
     let down = null, fired = 0;
     el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
@@ -61,7 +73,7 @@
       if (!down || down.id !== e.pointerId) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 24; down = null;
       if (moved) return;
-      fired = Date.now(); fn(e);
+      fired = Date.now(); armGhost(el); fn(e);
     });
     el.addEventListener("pointercancel", () => { down = null; });
     el.addEventListener("click", (e) => { if (Date.now() - fired < 600) return; fn(e); });
@@ -76,7 +88,7 @@
       if (!down || down.id !== e.pointerId) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 24; down = null;
       if (moved || Date.now() - lastTapAt < 250) return;
-      lastTapAt = Date.now(); fn(e);
+      lastTapAt = Date.now(); armGhost(el); fn(e);
     });
     el.addEventListener("pointercancel", () => { down = null; });
     el.addEventListener("click", (e) => { if (Date.now() - lastTapAt < 600) return; lastTapAt = Date.now(); fn(e); });
