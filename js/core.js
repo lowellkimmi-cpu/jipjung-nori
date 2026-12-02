@@ -126,6 +126,24 @@
     }
     return false;
   }
+  /* 아래로 가리키는 손(놀이판 아래로 삐져나오면 놀이판 끝까지만 올린 자리)이 아래 상태 줄의 글자·그림을 덮는지 */
+  function coversStatus(r, downTop, br) {
+    try {
+      let top = downTop;
+      if (br.height > 0 && top + 73 > br.bottom - 4) top = Math.max(r.top + r.height * 0.72, br.bottom - 77);
+      if (top + 73 <= br.bottom + 4) return false;
+      const ps = document.getElementById("playStatus");
+      if (!ps) return false;
+      const cx = r.left + r.width / 2, L = cx - 26, R = cx + 26, T = top - 10, B = top + 73;
+      for (const e of ps.querySelectorAll("*")) {
+        if (e.children.length && e.tagName !== "svg") continue;
+        const t = e.getBoundingClientRect();
+        if (t.width < 2 || t.height < 2) continue;
+        if (t.right > L && t.left < R && t.bottom > T && t.top < B) return true;
+      }
+    } catch (e) { /* 못 재면 그대로 */ }
+    return false;
+  }
   U.nudge = function (ctx, getTarget, o) {
     o = o || {};
     const idleMs = o.idleMs == null ? 8000 : o.idleMs, wrongAt = o.wrongAt || 2, showMs = o.showMs || 4000;
@@ -154,7 +172,9 @@
       if (!up && !o.side) {
         const downTop = r.top + r.height * (r.height > 90 ? 0.8 : 0.85);
         const upTop = r.top + Math.min(r.height * 0.45, 14) - 70;
-        if (handHits(el, r, downTop) && upTop >= br0.top - 20 && !handHits(el, r, upTop)) { up = true; upTip = upTop; }
+        /* (2026-12-03 디자인 점검) 손이 놀이판 아래로 삐져나와 아래 상태 줄 글자('방 0/8'·'우표첩 0/12' 등)를 덮을 때도, 위쪽이 비어 있으면 위에서 내려와요 */
+        const hangs = coversStatus(r, downTop, br0);
+        if ((handHits(el, r, downTop) || hangs) && upTop >= br0.top - 20 && !handHits(el, r, upTop)) { up = true; upTip = upTop; }
       }
       if (up) hand.classList.add("up");
       hand.style.left = (r.left + r.width / 2) + "px";

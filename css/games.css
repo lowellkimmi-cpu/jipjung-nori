@@ -626,9 +626,10 @@
 .dg-scene { position: relative; min-height: 0; overflow: hidden; border: 2px solid var(--c-pencil); border-radius: var(--r-m); box-sizing: border-box;
   background: linear-gradient(to bottom, var(--c-sage-tint) 0 42%, var(--c-pencil) 42% calc(42% + 2px), var(--c-dustyblue-tint) calc(42% + 2px) 100%); --st: 40px; --sn: 64px; --rb: 80px; }
 .dg-bank { position: absolute; top: 56%; bottom: 0; width: 9%; background: var(--c-sage-tint); border: 2px solid var(--c-pencil); box-sizing: border-box; }
+/* (2026-12-03 디자인 점검) 둑 아랫선도 빼요: 놀이판 테두리와 겹쳐 아래 모서리에 굵은 검은 띠가 생겼어요 */
 /* (2026-12-02 디자인 점검) 둑 안쪽 세로 연필선이 그 위에 선 달롱·보미 몸을 세로로 가로지르며 비쳐 보여서, 둑은 윗선만 긋고 안쪽은 색으로만 나눠요 */
-.dg-bank.l { left: 0; border-left: 0; border-right: 0; border-radius: 0 var(--r-m) 0 0; }
-.dg-bank.r { right: 0; border-right: 0; border-left: 0; border-radius: var(--r-m) 0 0 0; }
+.dg-bank.l { left: 0; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0 var(--r-m) 0 0; }
+.dg-bank.r { right: 0; border-right: 0; border-left: 0; border-bottom: 0; border-radius: var(--r-m) 0 0 0; }
 .dg-stone { position: absolute; width: var(--st); height: calc(var(--st) * .62); top: calc(74% - var(--st) * .31); transform: translateX(-50%); box-sizing: border-box;
   background: var(--c-surface); border: 2.5px solid var(--c-pencil); border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%; }
 .dg-stone.check { outline: 3px dotted var(--c-olive-deep); outline-offset: 3px; }
@@ -1523,12 +1524,13 @@
 .gm-arrow:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(74, 63, 55, .25); }
 .gm-arrow:disabled { opacity: .45; cursor: default; }
 .gm-arrow:focus-visible { outline: 3px solid var(--c-focus, #3C5D76); outline-offset: 3px; }
-.gm-acts { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+/* (2026-12-03 디자인 점검) 화살표 단추를 가리키는 손이 아래 지우기 단추를 덮지 않게 사이를 띄워요(전엔 손이 위에서 내려와 첫 빈칸을 가렸어요) */
+.gm-acts { margin-top: 48px; display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .gm-go { min-width: 150px; }
 .gm-undo:disabled, .gm-go:disabled { opacity: .5; cursor: default; }
 .gm-tip { max-width: 300px; word-break: keep-all; }
 .gm-tip:empty { display: none; }
-@media (max-height: 460px) { .gm-arrow { width: 58px; height: 58px; } .gm-slot { width: 30px; height: 30px; } .gm-plan.two { max-width: calc(var(--gm-row, 5) * 36px); } .gm-ctrl { gap: 8px; } }
+@media (max-height: 460px) { .gm-arrow { width: 58px; height: 58px; } .gm-slot { width: 30px; height: 30px; } .gm-plan.two { max-width: calc(var(--gm-row, 5) * 36px); } .gm-ctrl { gap: 8px; } .gm-acts { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .gm-sq, .gm-acorn { transition: none; } .gm-sq.bump { animation: none; } }
 /* 다람쥐 길 만들기 깃발 줄 (수집, 2026-12-01) */
 .gm-stat { display: inline-flex; align-items: center; gap: 10px; }
