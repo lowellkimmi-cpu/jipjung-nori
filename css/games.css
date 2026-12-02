@@ -1076,6 +1076,26 @@
   .dw-donecard > :nth-child(2) svg { max-height: calc(100vh - 290px); }
   .dw-donecard > .dw-doneflowers, .dw-donecard > .cg-donestamps { max-width: calc((100vh - 290px) * 3); }
 }
+/* 2026-12-03 (이어서) 같은 방식으로 꽃길(달롱)·심부름·보따리(잎아래)·우표첩(우체통)·이야기(이럴땐) 완성 카드도 — 폰 가로에서 '고마워요'가 잘리던 것 */
+.dg-done, .er-done, .ly-done, .mb-done, .sit-done { place-items: safe center; }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 760px) {
+  .dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard { max-width: 780px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "pic t" "pic p" "pic b"; align-items: center; column-gap: 16px; row-gap: 8px; padding: 10px 14px; }
+  :is(.dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard) > h2 { grid-area: t; font-size: var(--fs-button); word-break: keep-all; }
+  :is(.dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard) > :nth-child(2) { grid-area: pic; max-width: 100%; }
+  :is(.dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard) > p { grid-area: p; word-break: keep-all; }
+  :is(.dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard) > .jn-btn { grid-area: b; }
+  .sit-donerow { flex-wrap: wrap; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 759.98px) {   /* 작은 폰 가로: 위아래로 두고 그림만 작게 (그림 가로 = 남는 높이 × 그림 가로세로 비율) */
+  .dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard { gap: 6px; padding: 8px 12px; }
+  :is(.dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard) > h2 { font-size: var(--fs-button); }
+  :is(.dg-donecard, .er-donecard, .ly-donecard, .mb-donecard, .sit-donecard) > p { font-size: 16px; line-height: 1.35; word-break: keep-all; }
+  .ly-donefruits { max-width: calc((100vh - 290px) * 3); }
+  .dg-doneflowers { max-width: calc((100vh - 290px) * 3.3); }
+  .mb-donestamps { max-width: calc((100vh - 290px) * 2.5); }
+  .er-donescenes { max-width: calc((100vh - 290px) * 2); }
+  .sit-donerow span { width: calc((100vh - 290px) / 2); height: calc(100vh - 290px); }
+}
 @media (prefers-reduced-motion: reduce) { .dw-garden .fl { transition: none; } }
 
 /* 달라진 그림 찾기 — 탐정 수첩 (2026-11-29) */
