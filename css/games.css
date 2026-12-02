@@ -919,7 +919,7 @@
 .sp-fr { right: 4%; bottom: 8%; width: 34%; z-index: 2; }
 .sp-prop { left: 39%; bottom: 8%; width: 22%; z-index: 1; }
 .sp-tower { width: 16%; left: 42%; }
-.sp-slide { right: 2%; top: 6%; width: 26%; z-index: 0; }
+.sp-slide { right: 0; bottom: 14%; width: 36%; z-index: 0; }   /* 미끄럼틀이 하늘에 떠 있지 않고 땅에 서게 (2026-12-02 끝까지 해 보기 4차) */
 .sp-q { bottom: 8%; width: 24%; z-index: 1; }
 .sp-q1 { left: 54%; } .sp-q2 { left: 36%; }
 .sit-pic[data-line="1"] .sp-me { width: 26%; left: 3%; }

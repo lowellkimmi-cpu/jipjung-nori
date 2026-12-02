@@ -551,7 +551,7 @@ window.JN_LANGS.ko = {
   "g.number.down10": "거꾸로 세기 (10→1)", "g.number.down10.short": "거꾸로",
   "g.number.gana": "가나다 순서 (가~차)", "g.number.gana.short": "가~차",
   "g.number.gana.items": ["가", "나", "다", "라", "마", "바", "사", "아", "자", "차"],
-  "g.number.mix": "숫자와 한글 번갈아 (1-가-2-나…)", "g.number.mix.short": "1-가-2",
+  "g.number.mix": "숫자와 한글 번갈아 (1-\u2060가-\u20602-\u2060나…)", "g.number.mix.short": "1-가-2",
   "g.number.mix.items": ["1", "가", "2", "나", "3", "다", "4", "라", "5", "마", "6", "바"],
   "g.number.hh.always": "다음에 누를 숫자가 아래에 늘 보여요",
   "g.number.hh.button": "힌트 버튼을 누르면 다음 숫자가 잠깐 빛나요",

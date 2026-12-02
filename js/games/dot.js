@@ -92,7 +92,7 @@
     picsPerGame: 3, passMistakes: 3, timing: { showPicMs: 1500 },
   };
   /* 작은 걸음마다 점이 늘어나요 (2026-12-01, 단계가 올라가도 같은 그림만 되풀이되던 것):
-     단계 그림을 점 수 순서로 줄 세우고(다음 단계의 쉬운 그림 2장까지 이어 붙임), 걸음이 오를수록 더 많은 점 쪽 4장 창에서 골라요.
+     단계 그림을 점 수 순서로 줄 세우고(다음 단계의 쉬운 그림 2장까지 이어 붙임), 걸음이 오를수록 더 많은 점 쪽 5장 창에서 골라요.
      1걸음 = 그 단계에서 가장 점이 적은 그림들 → 5걸음 = 다음 단계 문턱 그림까지 */
   const nPts = (k) => PICS[k].pts.length;
   const LADDER = DATA.stages.map((s, i) => {
@@ -101,7 +101,7 @@
     const more = nx && !nx.ganada && !s.ganada ? nx.pool.slice().sort((a, b) => nPts(a) - nPts(b)).filter((k) => !own.includes(k)).slice(0, 2) : [];
     return own.concat(more);
   });
-  const WIN = 4;
+  const WIN = 5;   // 5장 창: 한 판 3장을 뽑아도 다음 걸음 창에 새 그림이 2장 이상 남아 되풀이가 많아야 1장 (2026-12-02, 4장일 땐 4번 중 1번 2장 되풀이)
   function tuneStage(stage, f) {
     const lad = LADDER[DATA.stages.findIndex((s) => s.id === stage.id)] || stage.pool;
     const start = Math.round(Math.max(0, Math.min(1, f || 0)) * Math.max(0, lad.length - WIN));
@@ -153,7 +153,7 @@
   function labelSpots(pts) {
     const n = pts.length; let area = 0;
     for (let k = 0; k < n; k++) { const [x1, y1] = pts[k], [x2, y2] = pts[(k + 1) % n]; area += x1 * y2 - x2 * y1; }
-    const sg = area > 0 ? 1 : -1, cl = (v) => Math.max(4, Math.min(96, v)), out = [];
+    const sg = area > 0 ? 1 : -1, cl = (v) => Math.max(5, Math.min(95, v)), out = [];
     const nrm = (dx, dy) => { const d = Math.hypot(dx, dy) || 1; return [sg * dy / d, -sg * dx / d]; };
     for (let i = 0; i < n; i++) {
       const [x, y] = pts[i], [px, py] = pts[(i - 1 + n) % n], [nx, ny] = pts[(i + 1) % n];
@@ -165,8 +165,8 @@
       const dirs = [[dx, dy], [-dx, -dy], [dy, -dx], [-dy, dx], [dx + dy, dy - dx], [dx - dy, dy + dx], [-dx + dy, -dy - dx], [-dx - dy, -dy + dx]]
         .map(([ux, uy]) => { const L = Math.hypot(ux, uy) || 1; return [ux / L, uy / L]; });
       const cands = [];
-      for (const R of [8.5, 11]) for (const [ux, uy] of dirs) cands.push([cl(x + ux * R), Math.max(6, Math.min(99, y + uy * R + 2))]);
-      const gap = (c) => Math.min(...out.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) / 8), ...pts.map((q) => Math.hypot(q[0] - c[0], q[1] - 2 - c[1]) / 6));
+      for (const R of [8.5, 11]) for (const [ux, uy] of dirs) cands.push([cl(x + ux * R), Math.max(8, Math.min(96, y + uy * R + 2))]);   // 판 테두리에 글자가 걸치지 않게 (2026-12-02 끝까지 해 보기 4차)
+      const gap = (c) => Math.min(...out.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) / 8), ...pts.map((q) => Math.hypot(q[0] - c[0], q[1] - (c[1] - 2)) / 6));   // 글자 가운데(바닥선보다 2 위)와 점 사이 거리
       out.push(cands.find((c) => gap(c) >= 1) || cands.reduce((m, c) => (gap(c) > gap(m) ? c : m), cands[0]));
     }
     return out;
@@ -229,7 +229,7 @@
         const W = board.clientWidth - 16, H = board.clientHeight - 16 - (caption.offsetHeight || 30);
         const S = Math.max(150, Math.floor(Math.min(W, H, 620)));
         pad.style.width = pad.style.height = S + "px";
-        if (pic) { hit = Math.round(Math.max(30, Math.min(58, minDist(pic.pts) * S / 100 * 0.9))); dots.forEach((d) => { d.style.width = d.style.height = hit + "px"; }); }
+        if (pic) { const md = minDist(pic.pts) * S / 100; hit = Math.round(Math.max(30, Math.min(40, md + 2), Math.min(58, md * 0.9))); dots.forEach((d) => { d.style.width = d.style.height = hit + "px"; }); }   // 가로 폰에서도 누르는 칸 40px (점끼리 거의 안 겹치게, 2026-12-02)
       }
       function nextPic() {
         if (!ctx.alive()) return;
