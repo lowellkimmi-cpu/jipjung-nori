@@ -33,8 +33,8 @@
   const DRAW = {
     flower(i) {
       let s = `<path d="M30 86 Q50 80 70 86 Z" fill="${K.bark}" ${LN}/>` + ground;
-      if (i === 0) return s + `<ellipse cx="50" cy="80" rx="5" ry="3.4" fill="${K.sand}" ${LN}/>`;
-      const top = [0, 72, 58, 44, 40][i];
+      if (i === 0) return s + `<ellipse cx="50" cy="77" rx="10" ry="7" fill="${K.sand}" ${LN}/>` + pth("M45 75 q4 -3 8 0");   // 씨앗이 너무 작아 안 보이던 것 크게 (2026-12-03 디자인 점검)
+      const top = [0, 64, 54, 44, 40][i];   // 새싹이 작아 안 보이던 것 키움 (2026-12-03)
       s += pth(`M50 84 V${top}`) ;
       s += pth(`M50 ${top + 6} q-10 -2 -13 -9 q10 0 13 9 Z`, K.sprout) + pth(`M50 ${top + 6} q10 -2 13 -9 q-10 0 -13 9 Z`, K.sprout);
       if (i >= 2) s += pth(`M50 ${top + 22} q-12 -2 -16 -10 q12 0 16 10 Z`, K.leaf);

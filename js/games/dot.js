@@ -165,7 +165,7 @@
       const dirs = [[dx, dy], [-dx, -dy], [dy, -dx], [-dy, dx], [dx + dy, dy - dx], [dx - dy, dy + dx], [-dx + dy, -dy - dx], [-dx - dy, -dy + dx]]
         .map(([ux, uy]) => { const L = Math.hypot(ux, uy) || 1; return [ux / L, uy / L]; });
       const cands = [];
-      for (const R of [8.5, 11]) for (const [ux, uy] of dirs) cands.push([cl(x + ux * R), Math.max(8, Math.min(96, y + uy * R + 2))]);   // 판 테두리에 글자가 걸치지 않게 (2026-12-02 끝까지 해 보기 4차)
+      for (const R of [9.5, 12]) for (const [ux, uy] of dirs) cands.push([cl(x + ux * R), Math.max(8, Math.min(96, y + uy * R + 2))]);   // 판 테두리에 글자가 걸치지 않게 (2026-12-02 끝까지 해 보기 4차)
       const gap = (c) => Math.min(...out.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) / 8), ...pts.map((q) => Math.hypot(q[0] - c[0], q[1] - (c[1] - 2)) / 6));   // 글자 가운데(바닥선보다 2 위)와 점 사이 거리
       out.push(cands.find((c) => gap(c) >= 1) || cands.reduce((m, c) => (gap(c) > gap(m) ? c : m), cands[0]));
     }

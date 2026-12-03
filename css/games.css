@@ -1437,7 +1437,7 @@
 .dt-dot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; outline: none; }
 .dt-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--c-pencil); box-shadow: 0 0 0 3px var(--c-surface); transition: transform .2s ease-out, background .2s; }
 .dt-dot.got::after { background: var(--c-terracotta); transform: scale(.85); }
-.dt-dot.next::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 3px dashed var(--c-terracotta); }
+.dt-dot.next::before { content: ""; position: absolute; inset: 17%; border-radius: 50%; border: 3px dashed var(--c-terracotta); }
 .dt-dot:focus-visible::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 3px solid var(--c-focus); }
 .dt-dot.pulse::after { animation: dt-pulse .8s ease-in-out 3; }
 @keyframes dt-pulse { 50% { transform: scale(1.7); background: var(--c-terracotta); } }
