@@ -40,6 +40,7 @@
 <section id="scr-home" class="screen rooms" aria-label="" data-t-aria="home.aria">
   <div class="jn-topbar page-inner">
     <button class="me" type="button" data-act="who" aria-label="" data-t-aria="home.switch.aria"><i id="homeAv"></i><span id="homeTitle" data-t="home.title.default"></span></button>
+    <button class="jn-iconbtn" type="button" id="homeDress" aria-label="" data-t-aria="home.dress.aria" data-icon="고치기"></button>
     <button class="jn-iconbtn jn-iconbtn--parent" type="button" data-act="parent" aria-label="" data-t-aria="parent.title" data-icon="보호자"></button>
   </div>
   <div class="rooms__hello page-inner"><span class="m" data-owl="기본,가리키기"></span><h1 class="ttl" data-t="home.hello"></h1></div>
@@ -243,7 +244,12 @@
       <label class="field-label" for="profNick" data-t="prof.nick"></label>
       <input id="profNick" class="text-in" type="text" maxlength="8" autocomplete="off" placeholder="" data-t-ph="prof.nick.ph" aria-describedby="profNote">
       <p class="care" id="profNote" data-t="prof.note"></p>
-      <div class="field-label" data-t="prof.animal"></div>
+      <div class="field-label" data-t="prof.look"></div>
+      <div class="look-person" role="group" aria-label="" data-t-aria="prof.look.aria">
+        <button class="look-card" type="button" id="profPerson" aria-pressed="true"><i id="profPersonAv"></i><span data-t="prof.look.person"></span></button>
+        <button class="jn-btn look-dress" type="button" id="profDress" aria-label="" data-t-aria="prof.dress.aria"><i data-icon="고치기"></i><span data-t="prof.dress"></span></button>
+      </div>
+      <div class="field-label look-or" data-t="prof.look.animal"></div>
       <div class="pick-grid" id="profAnimals" role="group" aria-label="" data-t-aria="prof.animal.aria"></div>
       <div class="field-label" data-t="prof.color"></div>
       <div class="pick-colors" id="profColors" role="group" aria-label="" data-t-aria="prof.color.aria"></div>
@@ -252,6 +258,19 @@
     </section>
     <button class="jn-btn jn-btn--primary jn-btn--block" type="button" id="profSave" data-t="prof.save"></button>
     <button class="jn-btn jn-btn--quiet jn-btn--block" type="button" id="profDelete" data-t="prof.delete" hidden></button>
+  </div>
+</section>
+
+<!-- 5-1. 사람 캐릭터 꾸미기 (2026-12-03): 위에 큰 미리보기, 아래 탭 + 고르기 칸 -->
+<section id="scr-avatar" class="screen settings dress" aria-label="" data-t-aria="av.aria">
+  <div class="jn-topbar page-inner"><button class="jn-iconbtn" type="button" id="avBack" aria-label="" data-t-aria="common.close" data-icon="닫기"></button><h2 class="jn-topbar__title" data-t="av.title"></h2><span class="spacer"></span></div>
+  <div class="dress-body page-inner">
+    <div class="dress-stage"><div class="dress-preview" id="avPreview"></div></div>
+    <div class="dress-side">
+      <div class="dress-tabs" id="avTabs" role="tablist" aria-label="" data-t-aria="av.tabs.aria"></div>
+      <div class="dress-grid" id="avGrid" role="tabpanel"></div>
+      <button class="jn-btn jn-btn--primary jn-btn--block dress-done" type="button" id="avDone" data-t="av.done"></button>
+    </div>
   </div>
 </section>
 

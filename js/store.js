@@ -1,7 +1,7 @@
 /* =========================================================
    저장소 — 모든 정보는 이 기기 localStorage 에만 저장해요. 밖으로 보내지 않아요.
    열쇠 이름
-     jnp.profiles       아이 목록 [{id, nick, animal, color, age}]
+     jnp.profiles       아이 목록 [{id, nick, animal, color, age, avatar?}]  (avatar = 사람 캐릭터, 없으면 동물)
      jnp.child.<id>     아이별 설정·지금 단계·최고 기록·처음 깬 단계
      jnp.hist.<id>      아이별 판 기록 {rounds:[…최근 1,000판], summary:[…날짜별 요약]}
    ========================================================= */
@@ -31,13 +31,17 @@
     const nick = typeof p.nick === "string" ? p.nick.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 8) : "";
     if (!nick) return null;
     const id = typeof p.id === "string" && /^[a-z0-9]{2,24}$/i.test(p.id) ? p.id : newId();
-    return {
+    const out = {
       id, nick,
       animal: Art.PROFILE_KINDS.includes(p.animal) ? p.animal : Art.PROFILE_KINDS[0],
       color: CFG.PROFILE_COLORS.includes(p.color) ? p.color
         : CFG.PROFILE_COLORS_V1.includes(p.color) ? CFG.PROFILE_COLORS[CFG.PROFILE_COLORS_V1.indexOf(p.color)] : CFG.PROFILE_COLORS[1],
       age: clampInt(p.age, CFG.AGE_MIN, CFG.AGE_MAX, 5),
     };
+    /* (2026-12-03) 사람 캐릭터: 있으면 avatar 칸에 id 글자로 저장해요(모르는 id 는 기본값으로). 없으면 동물 그림 그대로 */
+    const av = Art.AVATAR && isObj(p.avatar) ? Art.AVATAR.clean(p.avatar) : null;
+    if (av) out.avatar = av;
+    return out;
   }
   function profiles() {
     const l = get("profiles", []);

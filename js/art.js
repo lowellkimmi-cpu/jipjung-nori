@@ -518,6 +518,242 @@
   }
 
   /* =========================================================
+     3-1. 사람 아이 프로필 (2026-12-03) — 아이가 머리·눈·코·입·옷을 골라 만드는 '나'
+     - 설계: 개발/디자인/사람캐릭터_설계.md (견본 v1/avatar_parts.js 의 그림을 이 파일의 P()·paintFilter 로 옮김)
+     - viewBox 0 0 100 100, 동그란 배지(중심 50,50 · 반지름 47) 안 상반신. 사람은 (50,60) 중심 1.1배.
+     - 겹치는 순서: 배지 → 뒷머리 → 귀 → 목 → 얼굴 → 옷 → 볼 → 눈 → 코 → 입 → 앞머리 → 장식(안경 → 목 → 머리핀 → 모자)
+     - 눈 상자(x 35~65, y 43~55)에는 머리카락·모자가 들어오지 않는다(안경만 예외).
+     - 저장 값은 모두 id 글자: {skin, hair, hairColor, eyes, nose, mouth, outfit, acc:[…], badge}
+     - base:true = 처음부터 고를 수 있는 것, base:false = 하루 목표 보상으로 여는 것(1부에서는 고르기 화면에 안 보임)
+     ========================================================= */
+  const AV = (() => {
+    const AV_SKINS = [
+      { id: 'peach', hex: '#F6DEC6' }, { id: 'apricot', hex: '#ECC5A0' }, { id: 'honey', hex: '#D7A276' },
+      { id: 'cinnamon', hex: '#AF7850' }, { id: 'cocoa', hex: '#82573B' },
+    ];
+    const HAIR_COLORS = [
+      { id: 'ink', hex: '#3D312A' }, { id: 'chestnut', hex: '#6E4934' }, { id: 'acorn', hex: '#9E6C3F' },
+      { id: 'barley', hex: '#CFA25C' }, { id: 'maple', hex: '#A4543A' },
+    ];
+    const BADGES = [
+      { id: 'sky', hex: '#AFC6D8', base: true }, { id: 'sage', hex: '#BCCDAA' }, { id: 'mustard', hex: '#E9C47E' },
+      { id: 'rose', hex: '#E7BBAC' }, { id: 'mauve', hex: '#CCB3C8' }, { id: 'olive', hex: '#BABF80' }, { id: 'night', hex: '#93A6BE' },
+    ];
+    const G = { eyeY: 49, eyeL: 41, eyeR: 59, noseY: 55.5, mouthY: 60.5, chinY: 69.5, cheekY: 57.5, cheekL: 35, cheekR: 65,
+      eyeBox: { x1: 35, y1: 43, x2: 65, y2: 55 } };
+    const FACE_D = 'M50 24.5 C63.5 24.5 71.5 33 71.5 46 C71.5 60 62 69.5 50 69.5 C38 69.5 28.5 60 28.5 46 C28.5 33 36.5 24.5 50 24.5Z';
+    const BODY = 'M7 104 C8 88 19 79.5 36 76.6 L42.4 76 Q50 84 57.6 76 L64 76.6 C81 79.5 92 88 93 104Z';
+    const BODY_V = 'M7 104 C8 88 19 79.5 36 76.6 L42.4 76 L50 88 L57.6 76 L64 76.6 C81 79.5 92 88 93 104Z';
+    const TERRA = '#C2694A';
+
+    /* ---- 머리: {base, back(c), front(c)}  c = 머리색 ---- */
+    const HAIR_HI = (x = 40, y = 25) => [x, y, 8, 3.2];
+    const shortBack = (c) => P('M26 44 C24 26 36 17 50 17 C64 17 76 26 74 44 C74 50 72.5 54 70.5 56 L29.5 56 C27.5 54 26 50 26 44Z', c, { line: false, s: 1.5 });
+    const bobFront = (c) => P('M26.5 52 C23.5 30 35 18.5 52 18.5 C67 18.5 77 28 73.5 52 C72 45 70.5 40 67.5 36.5 C61 35.5 53 32.5 45.5 28.5 C43 35 37 39.5 31 41 C29 44.5 27.3 48 26.5 52Z', c, { hi: HAIR_HI(56, 24), s: 1.8 });
+    const hair = {
+      short: { base: true, back: shortBack,
+        front: (c) => P('M27.5 47 C25 29 35 19.5 50 19.5 C65 19.5 75 29 72.5 47 C71 41 69.5 37.5 67 35 C62 38.5 55 38.5 50 34.5 C45 38.5 38 38.5 33 35 C30.5 37.5 29 41 27.5 47Z', c, { hi: HAIR_HI(), s: 1.8 }) },
+      bob: { base: true,
+        back: (c) => P('M24 44 C22 25 36 16 50 16 C64 16 78 25 76 44 C76.5 52 77.5 60 79 66 C72 69.5 66 68 63.5 64.5 L36.5 64.5 C34 68 28 69.5 21 66 C22.5 60 23.5 52 24 44Z', c, { s: 2, hi: [30, 56, 2.5, 6] }),
+        front: bobFront },
+      curly: { base: true,
+        back: (c) => {
+          let s = P(elp(50, 42, 26, 23), c, { line: false, s: 1.5 });
+          for (let a = 160; a <= 380; a += 22) { const r = a * Math.PI / 180; s += P(circ(50 + Math.cos(r) * 25, 44 + Math.sin(r) * 23, 7.5), c, { s: 1.4, lw: 1.7 }); }
+          return s;
+        },
+        front: (c) => {
+          let s = '';
+          /* 양 끝 곱슬(반지름 5)은 조금 작게: 눈 상자(x 35) 밖에 머물게 */
+          for (let a = 184; a <= 356; a += 19) { const r = a * Math.PI / 180, end = a < 200 || a > 340, x = 50 + Math.cos(r) * 21.5, y = 45 + Math.sin(r) * 21.5; s += P(circ(x, y, end ? 5 : 6.6), c, { s: 1.3, lw: 1.7, hi: [f1(x - 2), f1(y - 2.4), 1.6, 1] }); }
+          return s + P(circ(40.5, 31.5, 5), c, { s: 1.2, lw: 1.6 }) + P(circ(59.5, 31.5, 5), c, { s: 1.2, lw: 1.6 }) + P(circ(50, 30.5, 5.6), c, { s: 1.2, lw: 1.6, hi: [48, 28.5, 2.2, 1.4] });
+        } },
+      pigtails: { base: true,
+        back: (c) => shortBack(c) + P(circ(20.5, 50, 9.5), c, { s: 2, hi: [18, 46, 3.4, 2.2] }) + P(circ(79.5, 50, 9.5), c, { s: 2, hi: [77, 46, 3.4, 2.2] }) +
+          P(elp(27.5, 48.5, 2.4, 3.6), TERRA, { s: .6, lw: 1.5 }) + P(elp(72.5, 48.5, 2.4, 3.6), TERRA, { s: .6, lw: 1.5 }),
+        front: (c) => P('M27.5 48 C25 29 35 19.5 50 19.5 C65 19.5 75 29 72.5 48 C71 41 69 37 65.5 34.5 C59 34 53.5 30.5 50 25.5 C46.5 30.5 41 34 34.5 34.5 C31 37 29 41 27.5 48Z', c, { hi: HAIR_HI(), s: 1.8 }) },
+      ponytail: { base: true,
+        back: (c) => shortBack(c) + P('M66 23 C80 20 89 33 87 50 C86 60 81 67 76 71 C78.5 61 78 51 72 42Z', c, { s: 1.8, hi: [80, 32, 2.2, 5] }),
+        front: (c) => P('M27.5 47 C25 28 36 19 51 19 C66 19 75.5 29 72.5 47 C71 40 69 36 66 33.5 C58 35.5 46 34.5 38 30.5 C35 35.5 31.5 39.5 27.5 47Z', c, { hi: HAIR_HI(), s: 1.8 }) +
+          P(elp(70, 25.5, 3.2, 2.6), '#8AA6BD', { s: .6, lw: 1.5 }) },
+      long: { base: true,
+        back: (c) => P('M24 44 C22 25 36 16 50 16 C64 16 78 25 76 44 C77 60 80 80 82 104 L18 104 C20 80 23 60 24 44Z', c, { s: 2, line: false }),
+        front: (c) => P('M27 50 C24 29 35 19 50 19 C65 19 76 29 73 50 C73 62 75 74 77 84 C73 86.5 69.5 85.5 67.5 83.5 C68.3 72 69.2 60 69.6 50 C69.3 43 67.8 38.5 65.5 35.5 C58.5 37.5 51.5 35.5 46.5 31.5 C43.5 36.5 38.5 38.5 34.5 37.5 C32.3 40.5 31 45 30.4 50 C30.8 60 31.7 72 32.5 83.5 C30.5 85.5 27 86.5 23 84 C25 74 27 62 27 50Z', c, { hi: HAIR_HI(), s: 1.8 }) },
+      /* 보상으로 여는 머리 */
+      bun: { base: false,
+        back: (c) => shortBack(c) + P(circ(50, 15.5, 9), c, { s: 1.8, hi: [46.5, 12, 3, 2] }),
+        front: (c) => P('M27.5 47 C25 29 35 19.5 50 19.5 C65 19.5 75 29 72.5 47 C71 41 69.5 37 66.5 34 C60 31.5 55 28 50 24 C45 28 40 31.5 33.5 34 C30.5 37 29 41 27.5 47Z', c, { hi: HAIR_HI(), s: 1.8 }) +
+          `<path d="M42.5 22.5 Q50 19.5 57.5 22.5" ${PEN(2.6, .9, TERRA)}/>` },
+      braid: { base: false, back: shortBack,
+        front: (c) => {
+          let s = '';
+          for (let i = 0; i < 5; i++) s += P(elp(29 - i * .5, 60 + i * 6.2, 5.2 - i * .25, 4.2), c, { s: 1.2, lw: 1.7, hi: [f1(27.5 - i * .5), f1(58.5 + i * 6.2), 1.8, 1.1] });
+          s += P(elp(26.8, 91.5, 2.8, 2.2), '#B4C877', { s: .5, lw: 1.5 }) + `<path d="M25.5 93.5 l-1.5 4 M27 94 v4.5 M28.5 93.5 l1.5 4" ${PEN(2.2, .85, c)}/>`;
+          return s + bobFront(c);
+        } },
+    };
+
+    /* ---- 눈: 중심 (41,49)/(59,49) ---- */
+    const both = (fn) => fn(G.eyeL, -1) + fn(G.eyeR, 1);
+    const shine = (x, y, r) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="#FFF9EE"/>`;
+    const EST = `stroke="${TEXT}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+    const ey = G.eyeY;
+    const eyes = {
+      dot: { base: true, svg: () => both((x) => `<ellipse cx="${x}" cy="${ey}" rx="3.1" ry="3.7" fill="${TEXT}"/>` + shine(x + 1, ey - 1.4, 1.15)) },
+      sparkle: { base: true, svg: () => both((x) => `<ellipse cx="${x}" cy="${ey}" rx="3.8" ry="4.5" fill="${TEXT}"/>` + shine(x + 1.2, ey - 1.7, 1.5) + shine(x - 1.3, ey + 1.9, .7)) },
+      happy: { base: true, svg: () => both((x) => `<path d="M${x - 4} ${ey + 1.4} Q${x} ${ey - 4} ${x + 4} ${ey + 1.4}" ${EST}/>`) },
+      round: { base: true, svg: () => both((x, k) => `<ellipse cx="${x}" cy="${ey}" rx="4.4" ry="4.6" fill="#FFF9EE" stroke="${TEXT}" stroke-width="1.6"/><circle cx="${x + k * .5}" cy="${ey + .4}" r="2.9" fill="${TEXT}"/>` + shine(x + k * .5 + 1, ey - .8, .95)) },
+      lash: { base: true, svg: () => both((x, k) => `<ellipse cx="${x}" cy="${ey}" rx="3.2" ry="3.8" fill="${TEXT}"/>` + shine(x + 1, ey - 1.4, 1.15) + `<path d="M${f1(x + k * 2.6)} ${f1(ey - 2.6)} l${f1(k * 2.2)} -1.7 M${f1(x + k * 3.3)} ${f1(ey - .6)} l${f1(k * 2.5)} -.5" ${PEN(1.6, .95, TEXT)}/>`) },
+    };
+
+    /* ---- 코: 중심 (50,55.5) ---- */
+    const ny = G.noseY, noseCol = (sk) => mix(sk, '#5A3424', .42);
+    const nose = {
+      dot: { base: true, svg: (sk) => `<ellipse cx="50" cy="${ny}" rx="1.5" ry="1.1" fill="${noseCol(sk)}"/>` },
+      curve: { base: true, svg: (sk) => `<path d="M48.2 ${ny - 1} Q50 ${ny + 2} 51.8 ${ny - 1}" ${PEN(1.7, .9, noseCol(sk))}/>` },
+      bean: { base: true, svg: (sk) => `<ellipse cx="50" cy="${ny}" rx="2.6" ry="1.8" fill="${mix(sk, '#B0583E', .35)}"/><ellipse cx="49.2" cy="${ny - .6}" rx=".9" ry=".55" fill="#FFF9EE" opacity=".8"/>` },
+    };
+
+    /* ---- 입: 윗선 60.5, 아래 끝 66.5 이하 ---- */
+    const my = G.mouthY, r1 = (n) => f1(my + n);
+    const MST = `fill="none" stroke="${TEXT}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"`;
+    const mouth = {
+      smile: { base: true, svg: () => `<path d="M46.3 ${my} Q50 ${r1(3.6)} 53.7 ${my}" ${MST}/>` },
+      grin: { base: true, svg: () => `<path d="M45.6 ${r1(-.3)} Q50 ${r1(.6)} 54.4 ${r1(-.3)} Q50 ${r1(7)} 45.6 ${r1(-.3)}Z" fill="${TEXT}" stroke="${TEXT}" stroke-width="1" stroke-linejoin="round"/><path d="M47.6 ${r1(3.2)} Q50 ${r1(2.1)} 52.4 ${r1(3.2)} Q50 ${r1(4.9)} 47.6 ${r1(3.2)}Z" fill="#E08A77"/>` },
+      cat: { base: true, svg: () => `<path d="M46 ${my} Q48 ${r1(2.8)} 50 ${r1(.6)} Q52 ${r1(2.8)} 54 ${my}" ${MST}/>` },
+      oh: { base: true, svg: () => `<ellipse cx="50" cy="${r1(1.8)}" rx="1.9" ry="2.3" fill="${TEXT}"/>` },
+      tooth: { base: true, svg: () => `<path d="M45.8 ${r1(-.2)} H54.2 Q53.4 ${r1(5.8)} 50 ${r1(5.8)} Q46.6 ${r1(5.8)} 45.8 ${r1(-.2)}Z" fill="${TEXT}" stroke="${TEXT}" stroke-width="1" stroke-linejoin="round"/><path d="M47 ${r1(.3)} H53 V${r1(1.9)} Q50 ${r1(2.5)} 47 ${r1(1.9)}Z" fill="#FFF9EE"/>` },
+    };
+
+    /* ---- 옷 (배지 안쪽에서 잘림) ---- */
+    const SLEEVE = `<path d="M23.5 83 Q26.5 91 25 102 M76.5 83 Q73.5 91 75 102" ${PEN(1.5, .45)}/>`;
+    const tee = (col, extra = '') => {
+      const id = nid('o');
+      return P(BODY, col, { s: 2.6, hi: [26, 86, 7, 3] }) + (extra ? `<clipPath id="${id}"><path d="${BODY}"/></clipPath><g clip-path="url(#${id})">${extra}</g>` : '') +
+        `<path d="M41.6 76.4 Q50 85.6 58.4 76.4" ${PEN(3.2, .55, mix(col, '#5A4030', .35))}/>` + SLEEVE;
+    };
+    const button = (x, y, col) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${col}" stroke="${INK}" stroke-width="1"/>`;
+    const outfit = {
+      tee: { base: true, svg: () => tee('#8AA6BD') },
+      stripe: { base: true, svg: () => tee('#F3E7CF', [86, 93, 100].map((y) => `<path d="M0 ${y} Q50 ${y - 3} 100 ${y}" stroke="${TERRA}" stroke-width="3.2" fill="none" opacity=".85"/>`).join('')) },
+      hoodie: { base: true,
+        svg: () => tee('#A3B795') + P('M32.5 78.5 C35 72 41.5 74.5 42.4 76 Q50 84 57.6 76 C58.5 74.5 65 72 67.5 78.5 C66.5 87 58.5 91 50 91 C41.5 91 33.5 87 32.5 78.5Z', '#8FA683', { s: 1.4, lw: 1.8 }) +
+          `<path d="M46.3 87 Q45.6 92 46 97 M53.7 87 Q54.4 92 54 97" ${PEN(1.6, .85)}/>` + `<circle cx="46" cy="98" r="1.3" fill="#FCF7EC" stroke="${INK}" stroke-width="1"/><circle cx="54" cy="98" r="1.3" fill="#FCF7EC" stroke="${INK}" stroke-width="1"/>` },
+      overall: { base: true,
+        svg: () => tee('#E3B65C') + P('M37 88 Q50 86.5 63 88 L64 106 L36 106Z', '#6F8FAE', { s: 1.6, lw: 1.8, hi: [44, 92, 4, 1.6] }) +
+          P('M27.5 81 L33 79.5 L41.5 89 L37.5 90Z', '#6F8FAE', { s: .8, lw: 1.6 }) + P('M72.5 81 L67 79.5 L58.5 89 L62.5 90Z', '#6F8FAE', { s: .8, lw: 1.6 }) +
+          button(39.5, 90, '#F3E7CF') + button(60.5, 90, '#F3E7CF') + P('M45 93 h10 v6 h-10Z', '#7F9DBA', { s: .6, lw: 1.3 }) },
+      /* 보상으로 여는 옷 */
+      hanbok: { base: false,
+        svg: () => P(BODY_V, '#E2AC9B', { s: 2.6, hi: [26, 86, 7, 3] }) +
+          P('M42.4 76 L46 76 L54.5 86 L52 88.5Z', '#FCF7EC', { s: .6, lw: 1.4 }) + P('M57.6 76 L54.2 76 L49 84.5 L51 87.5Z', '#FCF7EC', { s: .6, lw: 1.4 }) + SLEEVE +
+          [0, 1, 2].map((i) => [1, -1].map((k) => `<path d="M${f1(50 - k * (34 - i * 3.4))} 104 Q${f1(50 - k * (33 - i * 3))} ${94 - i} ${f1(50 - k * (29 - i * 2.6))} ${f1(85 - i * 1.2)}" stroke="${['#DCA43C', '#A3B795', '#8AA6BD'][i]}" stroke-width="2.4" fill="none" opacity=".85"/>`).join('')).join('') +
+          P('M54 86 Q51.5 92 49.5 98 L52.5 98.5 Q55 92.5 56 87Z', '#8A4C5E', { s: .5, lw: 1.3 }) + P('M55.5 86 Q59.5 92 61.5 97.5 L58.5 98 Q56.5 92.5 54.5 87.5Z', '#8A4C5E', { s: .5, lw: 1.3 }) +
+          P(elp(55, 86, 3.4, 2.5), '#8A4C5E', { s: .5, lw: 1.4 }) },
+      raincoat: { base: false,
+        svg: () => tee('#DCA43C') + P('M42.4 76 L35 85.5 L47.5 83Z', '#E9C47E', { s: .8, lw: 1.6 }) + P('M57.6 76 L65 85.5 L52.5 83Z', '#E9C47E', { s: .8, lw: 1.6 }) +
+          `<path d="M50 84 V106" ${PEN(1.6, .6)}/>` + button(53.5, 89, '#5E6B2C') + button(53.5, 97, '#5E6B2C') },
+    };
+
+    /* ---- 장식: slot glasses / neck / pin / hat (칸마다 하나). 모두 보상으로 연다 ---- */
+    const flower = (x, y, col) => [0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; return `<circle cx="${f1(x + Math.cos(a) * 2.3)}" cy="${f1(y + Math.sin(a) * 2.3)}" r="1.9" fill="${col}" stroke="${INK}" stroke-width=".8" stroke-opacity=".7"/>`; }).join('') + `<circle cx="${x}" cy="${y}" r="1.3" fill="#DCA43C"/>`;
+    const acc = {
+      glasses: { slot: 'glasses', base: false,
+        svg: () => [G.eyeL, G.eyeR].map((x) => `<circle cx="${x}" cy="${ey}" r="6.8" fill="#FFFDF7" fill-opacity=".14"/><circle cx="${x}" cy="${ey}" r="6.8" ${PEN(1.8, .92, '#7A5A44')}/>`).join('') +
+          `<path d="M47.8 48 Q50 46.4 52.2 48 M34.2 47.5 L29 46.2 M65.8 47.5 L71 46.2" ${PEN(1.8, .92, '#7A5A44')}/>` },
+      starpin: { slot: 'pin', base: false, svg: () => P(star(65, 29.5, 4.6, 2.1), '#DCA43C', { s: .7, lw: 1.5 }) },
+      beanie: { slot: 'hat', base: false,
+        svg: () => P('M25 39 C24.5 21 36 12.5 50 12.5 C64 12.5 75.5 21 75 39Z', '#C97A5A', { s: 1.8, hi: [40, 20, 7, 3] }) +
+          P('M23.5 33.5 Q50 28.5 76.5 33.5 L76.5 40.5 Q50 35.8 23.5 40.5Z', '#A85E43', { s: .8, lw: 1.8 }) +
+          `<path d="M30 33 v6 M37 31.6 v5.8 M44 30.9 v5.7 M50 30.7 v5.6 M56 30.9 v5.7 M63 31.6 v5.8 M70 33 v6" ${PEN(1.1, .45)}/>` +
+          P(circ(50, 11.5, 5), '#F3E7CF', { s: 1, lw: 1.6 }) },
+      flowercrown: { slot: 'hat', base: false,
+        svg: () => {
+          const cols = ['#E7BBAC', '#FCF7EC', '#CCB3C8', '#FCF7EC', '#E7BBAC', '#CCB3C8'];
+          let s = `<path d="M28 37 Q50 18 72 37" ${PEN(1.8, .8, '#7C8F4A')}/>`;
+          [[31, 33], [72, 33]].forEach(([x, y], i) => { s += `<ellipse cx="${x + (i ? -3 : 3)}" cy="${y - 2}" rx="2.6" ry="1.3" fill="#A3B795" transform="rotate(${i ? 30 : -30} ${x} ${y})"/>`; });
+          [200, 228, 256, 284, 312, 340].forEach((a, i) => { const r = a * Math.PI / 180; s += flower(f1(50 + Math.cos(r) * 22), f1(46 + Math.sin(r) * 21), cols[i]); });
+          return s;
+        } },
+    };
+    const SLOT_ORDER = { glasses: 0, neck: 1, pin: 2, hat: 3 };
+
+    const PARTS = { hair, eyes, nose, mouth, outfit, acc };
+    const COLORS = { skin: AV_SKINS, hairColor: HAIR_COLORS, badge: BADGES };
+    const DEFAULT = { skin: 'honey', hair: 'short', hairColor: 'chestnut', eyes: 'dot', nose: 'dot', mouth: 'smile', outfit: 'tee', acc: [], badge: 'sky' };
+
+    /** 고르기 화면에 보여 줄 id 목록. cat: hair·eyes·nose·mouth·outfit·acc·skin·hairColor·badge.
+        unlocked: 보상으로 연 id 목록(2부부터). 1부는 비워 두면 기본 제공만 나온다. */
+    function list(cat, unlocked) {
+      const open = Array.isArray(unlocked) ? unlocked : [];
+      if (cat === 'skin' || cat === 'hairColor') return COLORS[cat].map((x) => x.id);
+      if (cat === 'badge') return BADGES.filter((x) => x.base || open.includes(x.id)).map((x) => x.id);
+      const P2 = PARTS[cat] || {};
+      return Object.keys(P2).filter((k) => P2[k].base || open.includes(k));
+    }
+    /** 기본 제공인지 (false = 보상으로 여는 것) */
+    function isBase(cat, id) {
+      if (cat === 'skin' || cat === 'hairColor') return COLORS[cat].some((x) => x.id === id);
+      if (cat === 'badge') return BADGES.some((x) => x.id === id && x.base);
+      return !!(PARTS[cat] && PARTS[cat][id] && PARTS[cat][id].base);
+    }
+    /** 저장 값 고치기: 모르는 id 는 기본값으로. 객체가 아니면 null (= 사람 캐릭터 없음) */
+    function clean(a) {
+      if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+      const out = {};
+      for (const k of ['skin', 'hairColor', 'badge']) out[k] = COLORS[k].some((x) => x.id === a[k]) ? a[k] : DEFAULT[k];
+      for (const k of ['hair', 'eyes', 'nose', 'mouth', 'outfit']) out[k] = typeof a[k] === 'string' && Object.prototype.hasOwnProperty.call(PARTS[k], a[k]) ? a[k] : DEFAULT[k];
+      const src = Array.isArray(a.acc) ? a.acc : typeof a.acc === 'string' && a.acc ? [a.acc] : [];
+      const used = {};
+      out.acc = [];
+      for (const id of src.slice(0, 8)) {
+        if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(acc, id) || used[acc[id].slot]) continue;
+        used[acc[id].slot] = true; out.acc.push(id);
+      }
+      return out;
+    }
+    const hexOf = (cat, v) => { const l = COLORS[cat], d = l.find((x) => x.id === DEFAULT[cat]); const f = l.find((x) => x.id === v); return (f || d).hex; };
+    /* 탭 그림용 부분 확대(키운 뒤 좌표): 눈 · 코 · 입 · 머리 · 옷 */
+    const CROPS = { eyes: '33 38 34 22', nose: '42 49.5 16 11', mouth: '42 57.5 16 11', hair: '17 6 66 50', outfit: '16 66 68 46' };
+    const FACE_KIND = { smile: '웃음', cheer: '웃음', 응원: '웃음', surprise: '놀람' };
+
+    /** 사람 캐릭터 SVG. a = 저장 값, o = {size, label, face:'기본'|'웃음'|'놀람', view:'face'(얼굴만 크게), texture:false(필터 없이 — 고르기 칸용)} */
+    function render(a, o = {}) {
+      const v = clean(a) || Object.assign({}, DEFAULT);
+      const skin = hexOf('skin', v.skin), hc = hexOf('hairColor', v.hairColor), bg = hexOf('badge', v.badge);
+      const fk = FACE_KIND[o.face] || o.face || '기본';
+      let eyeId = v.eyes, mouthId = v.mouth;
+      if (fk === '웃음') { eyeId = 'happy'; mouthId = 'grin'; }
+      else if (fk === '놀람') { if (eyeId === 'happy') eyeId = 'round'; mouthId = 'oh'; }
+      const H = hair[v.hair], A = v.acc.map((k) => acc[k]).sort((x, y) => SLOT_ORDER[x.slot] - SLOT_ORDER[y.slot]);
+      const ck = mix(skin, '#D9604A', .55);
+      const cheeks = [G.cheekL, G.cheekR].map((x) => `<ellipse cx="${x}" cy="${G.cheekY}" rx="4.4" ry="2.7" fill="${ck}" opacity=".42"/><ellipse cx="${x + .5}" cy="${G.cheekY + .3}" rx="2.6" ry="1.6" fill="${ck}" opacity=".4"/>`).join('');
+      const neck = P('M43.3 60 L43.3 86 L56.7 86 L56.7 60Z', skin, { s: 1, lw: 1.8 }) + `<path d="M43.3 64 Q50 73.5 56.7 64 L56.7 62 L43.3 62Z" fill="${mix(skin, '#5A4030', .3)}" opacity=".45"/>`;
+      const ears = P(elp(28.6, 51, 4.3, 5), skin, { s: 1, lw: 1.8 }) + P(elp(71.4, 51, 4.3, 5), skin, { s: 1, lw: 1.8 });
+      const isFace = o.view === 'face', clip = nid('b');
+      const person =
+        `<g class="av-hair-back">${H.back(hc)}</g>${ears}${neck}<g class="av-face">${P(FACE_D, skin, { s: 2.4, hi: [40, 37, 5.5, 3.2] })}</g>` +
+        `<g class="av-outfit">${outfit[v.outfit].svg()}</g>${cheeks}` +
+        `<g class="av-eyes">${eyes[eyeId].svg(skin)}</g><g class="av-nose">${nose[v.nose].svg(skin)}</g><g class="av-mouth">${mouth[mouthId].svg(skin)}</g>` +
+        `<g class="av-hair">${H.front(hc)}</g>` + A.map((x) => `<g class="av-acc" data-slot="${x.slot}">${x.svg()}</g>`).join('');
+      const inner = (isFace ? P(circ(50, 47, 30), '#EEE3CB', { s: 2, lw: 1.4, lo: .5 }) : P(circ(50, 50, 47), bg, { s: 4, lw: 1.6, lo: .6, hi: [32, 26, 14, 9] })) +
+        `<g clip-path="url(#${clip})"><g class="av-person" transform="translate(50 60) scale(1.1) translate(-50 -60)">${person}</g></g>`;
+      const defs = `<clipPath id="${clip}">${isFace ? '<circle cx="50" cy="47" r="29.4"/>' : '<circle cx="50" cy="50" r="46.2"/>'}</clipPath>`;
+      const vb = CROPS[o.view] || (isFace ? '19 16 62 62' : '0 0 100 100');
+      // 부분 확대 그림이 제 칸 밖으로 넘쳐 옆 단추를 덮지 않게 overflow:hidden
+      return svg(inner, { size: o.size, label: o.label == null ? '사람 친구' : o.label, vb, defs, tex: o.texture !== false, k: 100 / (+vb.split(' ')[2]) }).replace('style="overflow:visible"', 'style="overflow:hidden"');
+    }
+    /* 고르기 칸 모양(색 칸): 얼굴색·머리색은 동그란 물감 자국 */
+    function swatch(hex, o = {}) {
+      return svg(P(blob(50, 50, 40, 38, hex.length + parseInt(hex.slice(1, 3), 16), .07, 11), hex, { s: 4, hi: [36, 34, 10, 7] }), { size: o.size, label: o.label, tex: o.texture !== false });
+    }
+    return { render, swatch, clean, list, isBase, DEFAULT, PARTS, COLORS, CROPS, geometry: G,
+      CATS: ['skin', 'hair', 'hairColor', 'eyes', 'nose', 'mouth', 'outfit', 'acc', 'badge'] };
+  })();
+  /** 사람 아이 프로필. a = {skin, hair, hairColor, eyes, nose, mouth, outfit, acc:[], badge} (모두 id), o = {size, label, face, view, texture} */
+  function avatar(a, o = {}) { return AV.render(a, o); }
+
+  /* =========================================================
      4. 곤충 6종 · 꽃 3종 (벌찾기·다른그림용)
      구별 포인트: 벌 = 통통·줄 2개·더듬이 길게·날개 2쌍 / 꽃등에 = 날씬·큰 눈·더듬이 짧게·날개 1쌍 뒤로
      ========================================================= */
@@ -1117,5 +1353,7 @@
     // (2026-11-22 새로) 새 놀이 4개용
     POSES: Object.keys(POSE), PROPS: Object.keys(PROP), ACTIONS: Object.keys(ACTION), SAFETY: Object.keys(SAFETY), SKINS,
     pose, prop, action, crab, safety,
+    // (2026-12-03) 사람 아이 프로필: Art.avatar(값, {size, label, face, view, texture}) · Art.AVATAR(목록·기본값·값 고치기)
+    avatar, AVATAR: AV,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

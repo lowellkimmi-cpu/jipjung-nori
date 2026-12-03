@@ -24,7 +24,7 @@
     root.querySelectorAll("[data-owl]").forEach((el) => { const [face, pose] = el.dataset.owl.split(","); el.innerHTML = JN.Assets.owl(face, pose, OWL); });
     root.querySelectorAll("[data-snail]").forEach((el) => { const [face, pose] = el.dataset.snail.split(","); el.innerHTML = JN.Assets.snail(face, pose, SNAIL); });
   }
-  const SCREENS = ["scr-who", "scr-home", "scr-room", "scr-play", "scr-lock", "scr-profile", "scr-parent", "scr-records"];
+  const SCREENS = ["scr-who", "scr-home", "scr-room", "scr-play", "scr-lock", "scr-profile", "scr-avatar", "scr-parent", "scr-records"];
   function show(id) {
     for (const s of SCREENS) $(s).classList.toggle("on", s === id);
     A.screen = id;
@@ -70,7 +70,11 @@
     for (let i = 0; i < n; i++) d.appendChild(h("i", { class: i < idx ? "on" : i === idx ? "now" : null }));
     return d;
   }
-  function avatar(p, size) { return Art.profile(p.animal, { color: p.color, label: p.nick, size }); }
+  /* 아이 그림: 사람 캐릭터(avatar)가 있으면 사람, 없으면 예전처럼 동물 (2026-12-03) */
+  function avatar(p, size, face) {
+    return p.avatar && Art.avatar ? Art.avatar(p.avatar, { label: p.nick, size, face }) : Art.profile(p.animal, { color: p.color, label: p.nick, size, face });
+  }
+  A.avatar = avatar;
   function saveData() { if (A.kid) S.saveChild(A.kid.id, A.data); }
 
   /* ---------- 단계 ---------- */
@@ -697,13 +701,16 @@
   })();
 
   /* ---------- 아이 추가·고치기 ---------- */
-  const prof = { id: null, animal: Art.PROFILE_KINDS[0], color: CFG.PROFILE_COLORS[1], age: 5, from: "who" };
+  const prof = { id: null, animal: Art.PROFILE_KINDS[0], color: CFG.PROFILE_COLORS[1], age: 5, from: "who", look: "person", avatar: null };
+  const freshAvatar = () => Art.AVATAR.clean(Art.AVATAR.DEFAULT);
   function openProfile(id, from) {
     const p = id ? S.profiles().find((x) => x.id === id) : null;
     prof.id = p ? p.id : null; prof.from = from;
     prof.animal = p ? p.animal : Art.PROFILE_KINDS[S.profiles().length % 8];
     prof.color = p ? p.color : CFG.PROFILE_COLORS[(S.profiles().length + 1) % 8];
     prof.age = p ? p.age : 5;
+    prof.look = !p || p.avatar ? "person" : "animal";   // 새 아이는 사람 친구가 기본, 동물을 쓰던 아이는 그대로
+    prof.avatar = p && p.avatar ? Object.assign({}, p.avatar) : freshAvatar();
     $("profTitle").textContent = p ? T("prof.title.edit") : T("prof.title.add");
     $("profNick").value = p ? p.nick : "";
     $("profDelete").hidden = !p;
@@ -712,8 +719,10 @@
   }
   function paintProfile() {
     const ag = $("profAnimals"); ag.textContent = "";
-    for (const k of Art.PROFILE_KINDS) ag.appendChild(h("button", { type: "button", "aria-pressed": String(k === prof.animal), "aria-label": T("animal." + k),
-      svg: Art.profile(k, { color: prof.color }), onclick: () => { prof.animal = k; paintProfile(); } }));
+    for (const k of Art.PROFILE_KINDS) ag.appendChild(h("button", { type: "button", "aria-pressed": String(prof.look === "animal" && k === prof.animal), "aria-label": T("animal." + k),
+      svg: Art.profile(k, { color: prof.color }), onclick: () => { prof.animal = k; prof.look = "animal"; paintProfile(); } }));
+    $("profPerson").setAttribute("aria-pressed", String(prof.look === "person"));
+    $("profPersonAv").innerHTML = Art.avatar(prof.avatar, { label: "" });
     const cg = $("profColors"); cg.textContent = "";
     CFG.PROFILE_COLORS.forEach((c, i) => cg.appendChild(h("button", { type: "button", "aria-pressed": String(c === prof.color), "aria-label": CFG.PROFILE_COLOR_NAMES[i],   // 색 이름은 config.js 가 언어 파일에서 가져와요
       onclick: () => { prof.color = c; paintProfile(); } }, h("i", { style: "background:" + c }))));
@@ -722,20 +731,22 @@
   $("ageMinus").onclick = () => { prof.age = Math.max(CFG.AGE_MIN, prof.age - 1); paintProfile(); };
   $("agePlus").onclick = () => { prof.age = Math.min(CFG.AGE_MAX, prof.age + 1); paintProfile(); };
   $("profBack").onclick = () => (prof.from === "parent" ? renderParent() : renderWho());
+  $("profPerson").onclick = () => { prof.look = "person"; paintProfile(); };
+  $("profDress").onclick = () => openDress(prof.avatar, (av) => { prof.avatar = av; prof.look = "person"; show("scr-profile"); paintProfile(); }, () => show("scr-profile"));
   $("profSave").onclick = () => {
     const nick = $("profNick").value.trim();
     if (!nick) { $("profNick").focus(); $("profNick").classList.add("gentle"); setTimeout(() => $("profNick").classList.remove("gentle"), 450); return; }
     let p;
     if (prof.id) {
       const old = S.profiles().find((x) => x.id === prof.id);
-      p = S.updateProfile({ id: prof.id, nick, animal: prof.animal, color: prof.color, age: prof.age });
+      p = S.updateProfile({ id: prof.id, nick, animal: prof.animal, color: prof.color, age: prof.age, avatar: prof.look === "person" ? prof.avatar : null });
       if (p && old && old.age !== p.age) {   // 나이가 바뀌면 직접 고르지 않은 놀이는 새 추천 단계로
         const d = S.child(p.id);
         for (const gid of JN.GAME_ORDER) if (typeof gameSet(d, gid).start !== "number") gameState(d, gid).stage = startStage(p, d, gid);
         S.saveChild(p.id, d);
       }
     } else {
-      p = S.addProfile({ nick, animal: prof.animal, color: prof.color, age: prof.age });
+      p = S.addProfile({ nick, animal: prof.animal, color: prof.color, age: prof.age, avatar: prof.look === "person" ? prof.avatar : null });
       if (p) { const d = S.child(p.id); resetStages(p, d); S.saveChild(p.id, d); }
     }
     if (!p) return;
@@ -750,6 +761,70 @@
     A.parentKid = null;
     renderParent();
   };
+
+  /* ---------- 사람 캐릭터 꾸미기 (2026-12-03) ----------
+     위에 큰 미리보기, 아래 탭(얼굴색·머리·머리색·눈·코·입·옷)과 그림 칸. 칸 그림은 필터 없이(빠르게) 그려요.
+     1부: 기본 제공만 보여요(Art.AVATAR.list). 보상으로 여는 것(장식·한복 등)은 2·3부에서 unlocked 목록으로 열어요.
+     아이도 홈 화면의 꾸미기 단추로 바꿀 수 있어요(아이 정보·기록은 건드리지 않고 그림만 바꿔요). */
+  const DRESS_TABS = ["skin", "hair", "hairColor", "eyes", "nose", "mouth", "outfit"];
+  const FACE_TABS = ["skin", "eyes", "nose", "mouth"];   // 얼굴만 크게 보여 줘야 차이가 잘 보이는 탭
+  const dress = { av: null, tab: "hair", done: null, cancel: null };
+  function openDress(av, onDone, onCancel) {
+    dress.av = Art.AVATAR.clean(av) || freshAvatar();
+    dress.done = onDone; dress.cancel = onCancel; dress.tab = "hair";
+    paintDress(true);
+    show("scr-avatar");
+  }
+  function dressPic(tab, a, size) {   // 고르기 칸 그림 한 장
+    if (tab === "hairColor") return Art.avatar(a, { view: "hair", texture: false, label: "", size });
+    return Art.avatar(a, { view: FACE_TABS.includes(tab) ? "face" : null, texture: false, label: "", size });
+  }
+  function tabPic(tab, a) {   // 탭 위 작은 그림: 그 부분만 크게
+    if (tab === "skin") return Art.AVATAR.swatch(Art.AVATAR.COLORS.skin.find((x) => x.id === a.skin).hex, { texture: false });
+    if (tab === "hairColor") return Art.AVATAR.swatch(Art.AVATAR.COLORS.hairColor.find((x) => x.id === a.hairColor).hex, { texture: false });
+    return Art.avatar(a, { view: tab, texture: false, label: "" });
+  }
+  function paintDress(rebuild) {
+    const a = dress.av;
+    $("avPreview").innerHTML = Art.avatar(a, { label: T("av.preview") });
+    const tabs = $("avTabs");
+    if (rebuild) {
+      tabs.textContent = "";
+      for (const k of DRESS_TABS) tabs.appendChild(h("button", { type: "button", role: "tab", class: "dress-tab", id: "avtab-" + k, "data-avtab": k, "aria-controls": "avGrid",
+        onclick: () => { if (dress.tab !== k) { dress.tab = k; paintDress(true); } } }, h("i", { "aria-hidden": "true" }), h("span", { text: T("av.tab." + k) })));
+      const grid = $("avGrid"); grid.textContent = ""; grid.scrollTop = 0;
+      grid.setAttribute("aria-labelledby", "avtab-" + dress.tab);
+      for (const id of Art.AVATAR.list(dress.tab)) {
+        grid.appendChild(h("button", { type: "button", class: "dress-cell", "data-av": id, "aria-label": T("av." + dress.tab + "." + id),
+          svg: dressPic(dress.tab, Object.assign({}, a, { [dress.tab]: id })),
+          onclick: () => { dress.av[dress.tab] = id; paintDress(false); } }));
+      }
+    }
+    for (const b of tabs.children) {
+      const k = b.dataset.avtab, on = k === dress.tab;
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+      b.firstChild.innerHTML = tabPic(k, a);
+      if (on && rebuild && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    for (const c of $("avGrid").children) c.setAttribute("aria-pressed", String(a[dress.tab] === c.dataset.av));
+  }
+  $("avTabs").addEventListener("keydown", (e) => {   // 키보드: 좌우 화살표로 탭 옮기기
+    const i = DRESS_TABS.indexOf(dress.tab), d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault(); dress.tab = DRESS_TABS[(i + d + DRESS_TABS.length) % DRESS_TABS.length]; paintDress(true); $("avtab-" + dress.tab).focus();
+  });
+  $("avDone").onclick = () => { const f = dress.done; dress.done = null; f && f(Art.AVATAR.clean(dress.av)); };
+  $("avBack").onclick = () => { const f = dress.cancel; dress.done = null; f ? f() : renderWho(); };
+  $("homeDress").onclick = () => {
+    const kid = A.kid;
+    if (!kid) return renderWho();
+    openDress(kid.avatar, (av) => {
+      const p = S.updateProfile(Object.assign({}, kid, { avatar: av }));
+      if (p && A.kid && A.kid.id === p.id) A.kid = p;
+      renderHome();
+    }, () => renderHome());
+  };
+  A.openDress = openDress;
 
   /* ---------- 보호자 설정 ---------- */
   function openParent(fromGame) {
@@ -877,7 +952,7 @@
     const cols = h("div", { class: "set-cols" });
     panes.set.appendChild(cols);
     cols.appendChild(h("section", { class: "setcard jn-card" }, h("h2", null, h("i", { svg: Art.icon("설정") }), T("parent.way.title", { name: U.withI(kid.nick) })),
-      h("div", { class: "jn-row" }, h("span", { class: "lbl" }, h("b", { text: kid.nick }), h("small", { text: T("parent.kid.meta", { age: kid.age, animal: T("animal." + kid.animal) }) })),
+      h("div", { class: "jn-row" }, h("span", { class: "lbl" }, h("b", { text: kid.nick }), h("small", { text: T("parent.kid.meta", { age: kid.age, animal: kid.avatar ? T("animal.사람") : T("animal." + kid.animal) }) })),
         h("button", { class: "jn-btn", type: "button", id: "editKid", onclick: () => openProfile(kid.id, "parent") }, h("i", { svg: Art.icon("고치기") }), T("parent.edit"))),
       toggleRow(T("parent.from1"), T("parent.from1.sub"), s.from1, (v) => { s.from1 = v; resetStages(kid, data); save(); renderParent(); }, "set-from1"),
       toggleRow(T("parent.sound"), T("parent.sound.sub"), s.sound, (v) => { s.sound = v; save(); }, "set-sound"),
@@ -1130,6 +1205,7 @@
       case "scr-home": return click('#scr-home [data-act="who"]');
       case "scr-lock": return click("#lockBack");
       case "scr-profile": return click("#profBack");
+      case "scr-avatar": return click("#avBack");
       case "scr-parent": return click("#parentClose");
       case "scr-records": return click("#recBack");
       default: return false;

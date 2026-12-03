@@ -532,3 +532,60 @@ html.in-app .screen:not(#scr-play) { padding-bottom: calc(72px + env(safe-area-i
 #scr-play .how .jn-btn { min-width: 200px; }
 @media (max-height: 460px) { #scr-play .how-in { gap: 10px; padding: 14px 16px; } #scr-play .how-pic { width: 56px; height: 56px; } #scr-play .how-steps { gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { #scr-play .how-in { animation: none; } }
+
+/* ---------- 사람 캐릭터 (2026-12-03) — 아이 정보의 '사람 친구' 칸 + 꾸미기 화면 ---------- */
+.look-card, .dress-tab, .dress-cell { position: relative; isolation: isolate; }
+.look-card::before, .dress-tab::before, .dress-cell::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--paper), var(--paper-bg, var(--c-surface)); clip-path: var(--cut, var(--cut-a));
+}
+.look-person { display: flex; align-items: center; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+.look-card { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 96px; padding: 8px 18px 8px 8px; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: var(--fw-bold); font-size: 19px; color: var(--c-ink); text-align: left; --paper-bg: var(--c-surface-2); --cut: var(--cut-b); }
+.look-card i { width: 84px; height: 84px; flex: none; display: block; position: relative; }
+.look-card i svg { width: 100%; height: 100%; display: block; }
+.look-card[aria-pressed="true"] { --paper-bg: var(--c-olive-tint); filter: var(--sh-paper-down); }
+.look-card[aria-pressed="true"] i::after { content: ""; position: absolute; inset: -4px; border: 3px dashed var(--c-olive-deep); border-radius: 50%; pointer-events: none; }
+.look-dress { flex: none; min-height: var(--tap); }
+.look-dress i { width: 24px; height: 24px; display: inline-flex; }
+.look-dress i svg { width: 100%; height: 100%; }
+.look-or { color: var(--c-ink-soft); font-size: 16px; }
+
+#scr-avatar.on { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; box-sizing: border-box; }
+.dress-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--gutter) max(12px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.dress-stage { flex: none; display: flex; justify-content: center; align-items: center; }
+.dress-preview { width: min(220px, 27vh, 27dvh); aspect-ratio: 1; filter: var(--sh-paper); }
+.dress-preview svg { width: 100%; height: 100%; display: block; }
+.dress-side { flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.dress-tabs { flex: none; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 2px 6px; }
+.dress-tabs::-webkit-scrollbar { display: none; }
+.dress-tab { flex: 1 0 64px; max-width: 92px; min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: 15px; font-weight: var(--fw-bold); line-height: 1.1; color: var(--c-ink-soft); white-space: nowrap;
+  --paper-bg: var(--c-surface-2); --cut: var(--cut-c); }
+.dress-tab i { width: 44px; height: 30px; display: block; overflow: hidden; pointer-events: none; }
+.dress-tab i svg { width: 100%; height: 100%; display: block; }
+.dress-tab[aria-selected="true"] { color: var(--c-ink); --paper-bg: var(--c-honey-tint); --cut: var(--cut-b); filter: var(--sh-paper-down); }
+.dress-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 4px; border-radius: 4px; background: var(--c-mustard-deep); }
+.dress-grid { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; align-content: start; grid-auto-rows: max-content; padding: 6px 4px 8px; }
+.dress-cell { aspect-ratio: 1; min-width: 56px; min-height: 56px; padding: 8px; border: 0; background: none; cursor: pointer; --paper-bg: var(--c-surface-2); --cut: var(--cut-round); }
+.dress-cell svg { width: 100%; height: 100%; display: block; }
+.dress-cell[aria-pressed="true"] { --paper-bg: var(--c-olive-tint); filter: var(--sh-paper-down); }
+.dress-cell[aria-pressed="true"]::after { content: ""; position: absolute; inset: 2px; border: 3px dashed var(--c-olive-deep); border-radius: 50%; pointer-events: none; }
+.dress-done { flex: none; }
+/* 세로 화면에 자리가 넉넉하면 탭 7개를 두 줄(4+3)로 모두 보여 줘요. 좁고 낮은 화면은 한 줄로 밀어 보기 + 오른쪽 끝을 흐리게(더 있다는 표시) */
+@media (orientation: portrait) and (min-height: 720px) { .dress-tabs { display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; } .dress-tab { max-width: none; } }
+@media (orientation: portrait) and (max-height: 719.98px) { .dress-tabs { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 28px; } }
+@media (min-width: 640px) and (min-height: 700px) { .dress-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .dress-body { flex-direction: row; align-items: stretch; gap: 16px; }
+  .dress-stage { flex: 0 0 auto; width: min(40%, calc(100dvh - 96px)); }
+  .dress-preview { width: 100%; }
+  .dress-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+  .dress-tabs { gap: 6px; }
+  .dress-tab { min-height: 58px; flex: 1 0 58px; font-size: 14px; }
+  .dress-tab i { height: 26px; }
+}
+html.in-app #scr-avatar.on { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+/* 홈 위 막대에 꾸미기 단추가 들어가서(2026-12-03) 좁은 폰에서는 이름 글자를 조금 줄여 '○○의 놀이터'가 잘리지 않게 */
+.rooms .jn-topbar #homeDress { flex: none; }
+@media (max-width: 400px) { .rooms .jn-topbar { gap: 4px; } .rooms .me { font-size: 17px; gap: 8px; } .rooms .me i { width: 46px; height: 46px; } }
