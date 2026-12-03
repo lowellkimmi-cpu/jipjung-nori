@@ -782,7 +782,11 @@
 .pc-body { stroke: var(--c-pencil); stroke-width: 3; stroke-linejoin: round; }
 .mb-parcel[data-c="0"] .pc-body { fill: var(--c-terracotta); }
 .mb-parcel[data-c="1"] .pc-body { fill: var(--c-dustyblue); }
-.pc-rib { fill: none; stroke: var(--c-surface); stroke-width: 6; stroke-linecap: round; opacity: .9; }
+.pc-rib { fill: none; stroke: var(--c-pencil); stroke-width: 3; stroke-linecap: round; opacity: .55; stroke-dasharray: 6 4; }
+.pc-shade { fill: var(--c-pencil); opacity: .12; pointer-events: none; }
+.pc-hi { fill: var(--c-surface); opacity: .45; }
+.pc-tag { fill: var(--c-surface); stroke: var(--c-pencil); stroke-width: 2; }
+.pc-bow { fill: var(--c-mustard); stroke: var(--c-pencil); stroke-width: 2.2; stroke-linejoin: round; }
 .pc-dot, .bx-dot { fill: var(--c-surface); stroke: var(--c-pencil); stroke-width: 1.6; }
 .mb-box { position: absolute; bottom: 6px; width: var(--mb); height: calc(var(--mb) * 1.1); padding: 0; border: 0; background: none; font: inherit; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; transition: transform .35s ease-out; }
 .mb-box[data-side="0"] { left: 25%; transform: translateX(-50%); }
@@ -869,6 +873,10 @@
 .sc-knob { fill: var(--c-pencil); }
 .sc-rug { fill: var(--c-terracotta-tint); stroke: var(--c-pencil); stroke-width: .4; }
 .sc-wood { fill: var(--c-kraft); stroke: var(--c-pencil); stroke-width: .6; stroke-linejoin: round; }
+.sc-sh { fill: var(--c-pencil); opacity: .2; }
+.sc-grain { fill: none; stroke: var(--c-pencil); stroke-width: .35; stroke-linecap: round; opacity: .45; }
+.sc-rugin { fill: none; stroke: var(--c-terracotta); stroke-width: .5; stroke-dasharray: 1.4 1; opacity: .8; }
+.sc-floorsh { fill: var(--c-pencil); opacity: .1; }
 .sc-box { fill: var(--c-mustard-tint); stroke: var(--c-pencil); stroke-width: .7; stroke-linejoin: round; }
 .sc-boxin { fill: var(--c-kraft); stroke: var(--c-pencil); stroke-width: .5; }
 /* 물건 그림 (컵·책·꽃병·색깔 공) */

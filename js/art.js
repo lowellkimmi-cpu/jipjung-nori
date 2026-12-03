@@ -132,7 +132,7 @@
     const a11y = o.label ? ` role="img" aria-label="${esc(o.label)}"` : ' aria-hidden="true"';
     const par = o.par ? ` preserveAspectRatio="${o.par}"` : '';
     let defs = o.defs || '', body = inner;
-    if (OPT.texture && o.tex !== false) { const f = nid('f'); defs += paintFilter(f, k * (o.k || 1), o.grain !== false, (uid % 7) + 1, o.amt || (k > 1.5 ? .55 : 1)); body = `<g filter="url(#${f})">${inner}</g>`; }
+    if (OPT.texture && o.tex !== false) { const f = nid('f'); defs += paintFilter(f, k * (o.k || 1), o.grain !== false, (uid % 7) + 1, o.amt || (k > 1.5 ? .3 : .45)); body = `<g filter="url(#${f})">${inner}</g>`; }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"${size}${par}${a11y} style="overflow:visible">` +
       (defs ? `<defs>${defs}</defs>` : '') + body + '</svg>';
   }
@@ -622,7 +622,7 @@
   }
   function fruit(kind = '사과', o = {}) {
     const ctx = {}; const g = fruitG(kind, o, ctx);
-    return svg(g, { size: o.size, label: o.label || `${kind}${o.count > 1 ? ' ' + o.count + '개' : ''}${o.shadow ? ' 그림자' : ''}`, defs: ctx.defs });
+    return svg(g, { size: o.size, label: o.label || `${kind}${o.count > 1 ? ' ' + o.count + '개' : ''}${o.shadow ? ' 그림자' : ''}`, defs: ctx.defs, grain: !o.shadow });
   }
 
   // 동물 6종 (옆모습, 기본은 왼쪽을 봄)
@@ -694,7 +694,7 @@
   /** 동물(옆모습). kind: 강아지|고양이|토끼|곰|오리|코끼리. 옵션: color, face, dir('left' 기본|'right'), pattern, baby, shadow, count */
   function animal(kind = '강아지', o = {}) {
     const ctx = {}; const g = animalG(kind, o, ctx);
-    return svg(g, { size: o.size, label: o.label || `${o.baby ? '아기 ' : ''}${kind}${o.shadow ? ' 그림자' : ''}`, defs: ctx.defs });
+    return svg(g, { size: o.size, label: o.label || `${o.baby ? '아기 ' : ''}${kind}${o.shadow ? ' 그림자' : ''}`, defs: ctx.defs, grain: !o.shadow });
   }
 
   const GLASS = '#DCE7EB';
@@ -743,7 +743,7 @@
   function silhouette(type, kind, o = {}) {
     const f = { fruit, animal, vehicle }[type];
     if (f) return f(kind, Object.assign({}, o, { shadow: true }));
-    if (type === 'insect') return svg(withShadow(true, () => toShadow((INSECT[kind] || INSECT.벌)(SHADOW))), { size: o.size, label: `${kind} 그림자` });
+    if (type === 'insect') return svg(withShadow(true, () => toShadow((INSECT[kind] || INSECT.벌)(SHADOW))), { size: o.size, label: `${kind} 그림자`, grain: false });
     return '';
   }
 

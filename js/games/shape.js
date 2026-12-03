@@ -18,7 +18,7 @@
     bodies: ["circle", "square", "triangle", "diamond", "pentagon", "hexagon"],
     farBodies: { circle: ["triangle", "square", "diamond"], square: ["circle", "triangle"], triangle: ["circle", "square", "hexagon"],
       diamond: ["circle", "hexagon", "square"], pentagon: ["triangle", "square", "diamond"], hexagon: ["triangle", "diamond"] },
-    dots: [[-10, -5], [10, -5], [0, -16], [0, 2]], lineYs: [10, 16, 22], tab: [[4, -10], [40, -38], [14, -2]],
+    dots: [[-10, -5], [10, -5], [0, -16], [0, 2]], lineYs: [10, 16, 22], tab: [22, -22], tabR: 11,   // 귀(동그라미): 가는 세모가 삐져나와 부러진 뿔처럼 보이던 것 바꿈 (2026-12-03 디자인 점검)
     questionsPerGame: 10, passScore: 8, timing: { okMs: 1100, showAnswerMs: 2200 },
   };
   /* 조각 이불 12조각 (정해진 순서): 무늬 4가지 × 바탕색 3가지 + 번호. 색만으로 구별하지 않게 무늬와 번호가 함께 바뀌어요.
@@ -47,10 +47,10 @@
   function xf(d, [x, y]) { if (d.mirror) x = -x; for (let k = 0; k < d.rot; k++) [x, y] = [-y, x]; return [x, y]; }
   function build(d) {
     const P = (pts) => pts.map((p) => xf(d, p));
-    const prims = [{ t: "poly", fill: d.tabColor, pts: P(DATA.tab) }];
+    const prims = [{ t: "circ", fill: d.tabColor, c: xf(d, DATA.tab), r: DATA.tabR }];
     if (d.body === "circle") prims.push({ t: "circ", fill: d.color, c: xf(d, [0, 0]), r: 31 });
     else prims.push({ t: "poly", fill: d.color, pts: P(BODY[d.body]) });
-    for (let k = 0; k < d.lines; k++) { const y = DATA.lineYs[k]; prims.push({ t: "line", pts: P([[-11, y], [11, y]]) }); }
+    for (let k = 0; k < d.lines; k++) { const y = DATA.lineYs[k]; prims.push({ t: "line", pts: P([[-12, y], [12, y]]) }); }
     prims.push({ t: "circ", fill: INK, c: xf(d, DATA.dots[d.dot]), r: 5.5 });
     return prims;
   }
@@ -64,12 +64,12 @@
     const parts = build(d).map((p) => {
       if (p.t === "circ") {
         if (p.fill === INK) return `<circle cx="${r1(p.c[0])}" cy="${r1(p.c[1])}" r="${p.r}" fill="${PEN()}"/>`;
-        const o = JN.rough.paths("circle", [p.c[0], p.c[1], p.r * 2], { stroke: PEN(), strokeWidth: 2.6, roughness: 1, seed: 3 });
+        const o = JN.rough.paths("circle", [p.c[0], p.c[1], p.r * 2], { stroke: PEN(), strokeWidth: 2.6, roughness: 0.45, bowing: 0.3, seed: 3 });
         return `<circle cx="${r1(p.c[0])}" cy="${r1(p.c[1])}" r="${p.r}" fill="${p.fill}"/>` + (o || `<circle cx="${r1(p.c[0])}" cy="${r1(p.c[1])}" r="${p.r}" fill="none" stroke="${PEN()}" stroke-width="3"/>`);
       }
       const pts = p.pts.map((q) => r1(q[0]) + "," + r1(q[1])).join(" ");
-      if (p.t === "line") return `<polyline points="${pts}" stroke="${PEN()}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
-      const o = JN.rough.paths("polygon", [p.pts], { stroke: PEN(), strokeWidth: 2.6, roughness: 1, seed: 3 });
+      if (p.t === "line") return `<polyline points="${pts}" stroke="${PEN()}" stroke-width="4.2" stroke-linecap="round" fill="none"/>`;
+      const o = JN.rough.paths("polygon", [p.pts], { stroke: PEN(), strokeWidth: 2.6, roughness: 0.45, bowing: 0.3, seed: 3 });
       return `<polygon points="${pts}" fill="${p.fill}"/>` + (o || `<polygon points="${pts}" fill="none" stroke="${PEN()}" stroke-width="3" stroke-linejoin="round"/>`);
     });
     return `<svg viewBox="-50 -50 100 100" aria-hidden="true">${parts.join("")}</svg>`;

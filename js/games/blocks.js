@@ -21,7 +21,7 @@
     { id: "fish", name: "물고기", parts: [P("circ", 44, 50, 50, 34), P("tri", 80, 50, 30, 24, 270)] },
     { id: "rocket", name: "로켓", parts: [P("tri", 50, 22, 26, 20), P("rect", 50, 54, 26, 44), P("tri", 50, 82, 14, 12, 180)] },
     { id: "snowman", name: "눈사람", parts: [P("circ", 50, 70, 40), P("circ", 50, 36, 28), P("rect", 50, 17, 22, 10)] },
-    { id: "pencil", name: "연필", parts: [P("rect", 44, 50, 52, 16), P("tri", 78, 50, 16, 16, 90), P("rect", 14, 50, 8, 16)] },
+    { id: "pencil", name: "연필", parts: [P("rect", 44, 50, 52, 24), P("tri", 80, 50, 24, 20, 90), P("rect", 14, 50, 8, 24)] },
     { id: "car", name: "자동차", parts: [P("rect", 50, 56, 64, 20), P("semi", 48, 38, 36, 16), P("circ", 30, 70, 16), P("circ", 70, 70, 16)] },
     { id: "train", name: "기차", parts: [P("rect", 38, 56, 44, 28), P("rect", 71, 52, 22, 36), P("circ", 28, 78, 16), P("circ", 62, 78, 16)] },
     { id: "castle", name: "성", parts: [P("sq", 50, 64, 40), P("rect", 20, 58, 20, 52), P("rect", 80, 58, 20, 52), P("tri", 20, 24, 24, 16), P("tri", 80, 24, 24, 16)] },

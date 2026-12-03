@@ -77,7 +77,8 @@
     else if (form === "dot") {
       /* 점은 돌 안쪽(가로 22~78, 세로 34~74)에 들어가게 줄여 그려요 */
       if (v > 6) {   // 7~10: 위 5개 + 아래 나머지, 점 사이를 넉넉히(가운데 간격 14) 띄워 하나씩 셀 수 있게
-        for (let i = 0; i < v; i++) b += `<circle cx="${22 + (i % 5) * 14}" cy="${i < 5 ? 45 : 63}" r="4.4" fill="${INK}"/>`;
+        for (let i = 0; i < 10; i++) b += `<rect x="${15 + (i % 5) * 14}" y="${i < 5 ? 38 : 56}" width="14" height="14" rx="2" fill="none" stroke="${INK}" stroke-width="1" opacity=".28"/>`;   // 열 칸 틀: 다섯 칸 두 줄로 세는 틀이 보이게 (2026-12-03 디자인 점검)
+        for (let i = 0; i < v; i++) b += `<circle cx="${22 + (i % 5) * 14}" cy="${i < 5 ? 45 : 63}" r="4.8" fill="${INK}"/>`;
       } else for (const [x, y] of dotPos(v)) b += `<circle cx="${(22 + x * 0.56).toFixed(1)}" cy="${(33 + y * 0.42).toFixed(1)}" r="5.6" fill="${INK}"/>`;
     } else b += `<text x="50" y="${v >= 10 ? 66 : 67}" text-anchor="middle" font-size="${v >= 10 ? 30 : 34}" font-weight="800" fill="${INK}">${v}</text>`;
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${b}</svg>`;

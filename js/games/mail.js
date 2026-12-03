@@ -34,9 +34,15 @@
   /* ---- 그림 (색은 CSS 변수로만) ---- */
   const dotsSvg = (n, x0, y, gap, cls) => { let s = ""; for (let i = 0; i < n; i++) s += '<circle class="' + cls + '" cx="' + (x0 + i * gap) + '" cy="' + y + '" r="4"/>'; return s; };
   /* 소포: s 0 = 동그란 보따리, 1 = 네모 상자. c 0 = 붉은 주황색(점 1개), 1 = 파란색(점 2개) */
-  const parcelSvg = (c, s) => '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    (s === 0 ? '<circle class="pc-body" cx="50" cy="50" r="40"/>' : '<rect class="pc-body" x="10" y="10" width="80" height="80" rx="12"/>') +
-    '<path class="pc-rib" d="M50 12 V88 M12 50 H88"/>' + dotsSvg(c + 1, 28, 34, 12, "pc-dot") + '</svg>';
+  const parcelSvg = (c, s) => '<svg viewBox="0 0 100 100" aria-hidden="true">' +   /* 2026-12-03 디자인 점검: 공처럼 보이던 것 → 둥근 모자상자·네모 선물 상자 + 이름표 */
+    (s === 0
+      ? '<path class="pc-body" d="M14 34 V76 A36 12 0 0 0 86 76 V34 Z"/><path class="pc-shade" d="M62 44 V86 A36 12 0 0 0 86 76 V34 Z"/>' +
+        '<path class="pc-body" d="M10 24 V34 A40 12 0 0 0 90 34 V24 Z"/><ellipse class="pc-body" cx="50" cy="24" rx="40" ry="12"/><ellipse class="pc-hi" cx="40" cy="22" rx="18" ry="4"/>' +
+        '<path class="pc-rib" d="M50 36 V88"/><rect class="pc-tag" x="18" y="50" width="36" height="20" rx="5"/>' + dotsSvg(c + 1, 28, 60, 12, "pc-dot")
+      : '<rect class="pc-body" x="12" y="26" width="76" height="62" rx="6"/><path class="pc-shade" d="M62 26 H82 Q88 26 88 32 V82 Q88 88 82 88 H62 Z"/>' +
+        '<rect class="pc-body" x="8" y="16" width="84" height="18" rx="5"/><rect class="pc-hi" x="14" y="20" width="34" height="4" rx="2"/>' +
+        '<path class="pc-rib" d="M50 16 V88"/><path class="pc-bow" d="M50 16 C40 4 30 10 38 16 Z M50 16 C60 4 70 10 62 16 Z"/>' +
+        '<rect class="pc-tag" x="16" y="46" width="36" height="20" rx="5"/>' + dotsSvg(c + 1, 26, 56, 12, "pc-dot")) + '</svg>';
   /* 우체통: side 0 = 동그라미 표시 · 점 1개, side 1 = 네모 표시 · 점 2개 */
   const boxSvg = (side, sized) => '<svg viewBox="0 0 100 112" aria-hidden="true"><rect class="bx-post" x="43" y="76" width="14" height="32" rx="3"/>' +
     '<path class="bx-flag" d="M86 52 V28 H98 V40 H92 V52Z"/>' +

@@ -139,7 +139,12 @@
       '<rect class="sc-wood" x="42" y="46" width="26" height="3.5" rx="1"/><rect class="sc-wood" x="44" y="49.5" width="2.6" height="20"/><rect class="sc-wood" x="63.4" y="49.5" width="2.6" height="20"/>' +   // 탁자
       '<rect class="sc-wood" x="71" y="35" width="2.4" height="19"/><rect class="sc-wood" x="80.6" y="35" width="2.4" height="19"/><rect class="sc-wood" x="71" y="35" width="12" height="3"/><rect class="sc-wood" x="71" y="54" width="12" height="3"/>' +
       '<rect class="sc-wood" x="71.5" y="57" width="2.2" height="12.5"/><rect class="sc-wood" x="80.3" y="57" width="2.2" height="12.5"/>' +                    // 의자
-      '<path class="sc-box" d="M4 56 H24 L22.6 70 H5.4Z"/><path class="sc-boxin" d="M4 56 H24 L23.6 58.6 H4.4Z"/><path class="sc-edge" d="M10 63 H18"/></svg>';   // 상자
+      '<path class="sc-box" d="M4 56 H24 L22.6 70 H5.4Z"/><path class="sc-boxin" d="M4 56 H24 L23.6 58.6 H4.4Z"/><path class="sc-edge" d="M10 63 H18"/>' +   // 상자
+      /* 2026-12-03 디자인 점검: 막대 도형뿐이던 가구에 그늘·나뭇결·러그 무늬 (자리·크기는 그대로) */
+      '<path class="sc-sh" d="M3 31.8 H33 V33 H3Z M42 48.3 H68 V49.5 H42Z M71 56 H83 V57 H71Z M18.5 58.6 L23.6 58.6 L22.6 70 H18Z"/>' +
+      '<path class="sc-sh" d="M45 49.5 H46.6 V69.5 H45Z M64.6 49.5 H66 V69.5 H64.6Z M72.4 35 H73.4 V54 H72.4Z M82 35 H83 V54 H82Z"/>' +
+      '<path class="sc-grain" d="M6 30.9 H15 M20 30.9 H29 M45 47 H54 M57 47 H65 M73 36.5 H81 M73 55.5 H78"/>' +
+      '<ellipse class="sc-rugin" cx="55" cy="71.5" rx="15.5" ry="1.6"/><ellipse class="sc-floorsh" cx="55" cy="70" rx="14" ry="1.1"/><ellipse class="sc-floorsh" cx="77" cy="70" rx="7" ry=".9"/><ellipse class="sc-floorsh" cx="14" cy="70.4" rx="11" ry=".9"/></svg>';
     return s;
   }
 

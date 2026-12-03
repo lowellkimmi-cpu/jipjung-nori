@@ -205,12 +205,12 @@
       `<rect x="-36" y="-34" width="72" height="68" fill="url(#shade-${sid})" opacity="${soft ? .35 : .5}" mask="url(#${mid})"/>`;
     const shine = `<ellipse cx="-6" cy="-8" rx="5.5" ry="3.2" fill="#FFFDF4" opacity=".42" transform="rotate(-25 -6 -8)" stroke="none"/>`;
     const hasShine = !dark && SHINY.has(it.type) && it.c !== W;
-    return out + `<g transform="translate(${it.x} ${it.y}) scale(${sx} ${it.s})">${outline}${wash}${fill}${hasShine ? shine : ""}</g>`;
+    return out + `<g transform="translate(${it.x} ${it.y}) scale(${sx} ${it.s})">${outline}${wash}${fill}${hasShine && false ? shine : ""}</g>`;   // 흰 광택 뺌: 다른 놀이의 크레용 그림체와 맞춤 (2026-12-03 디자인 점검)
   }
   /* 모든 그림 단계 공통: 붓 가장자리(아주 살짝 흔들림) + 크레용 종이결 */
   function brushDefs(id) {
     return `<filter id="br-${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.3 1.12" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>` +
-      `<linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FCDF5"/><stop offset="1" stop-color="#DDF3FC"/></linearGradient>` +
+      `<linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9CDE3"/><stop offset="1" stop-color="#EAF2F2"/></linearGradient>` +
       `<linearGradient id="shade-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBF0" stop-opacity=".55"/><stop offset=".45" stop-color="#FFFBF0" stop-opacity="0"/><stop offset="1" stop-color="#4A3428" stop-opacity=".16"/></linearGradient>`;
   }
   function styleDefs(id, style) {
@@ -226,6 +226,7 @@
   }
   function renderScene(svg, scene, items, style) {
     const id = svg.id, fx = style === "water" || style === "sketch";
+    svg.style.filter = scene.dark ? "" : "saturate(.74)";   // 쨍한 색을 다른 놀이처럼 맑고 차분하게 (2026-12-03 디자인 점검)
     const bgExtra = (style === "flat2" ? `<rect width="400" height="300" fill="url(#pt-${id})" opacity=".35"/>` : "")
       + (fx ? `<rect width="400" height="300" filter="url(#paper-${id})"/>` : "");
     sid = id;
