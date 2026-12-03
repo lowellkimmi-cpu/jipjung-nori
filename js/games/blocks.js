@@ -60,6 +60,23 @@
     { id: "forest", name: "숲", parts: [P("tri", 20, 40, 28, 36), P("rect", 20, 70, 8, 22), P("tri", 50, 32, 30, 40), P("rect", 50, 66, 8, 26), P("tri", 80, 40, 28, 36), P("rect", 80, 70, 8, 22)] },
     { id: "flowers3", name: "꽃 세 송이", parts: [P("circ", 20, 30, 20), P("circ", 50, 24, 20), P("circ", 80, 30, 20), P("rect", 20, 56, 6, 32), P("rect", 50, 52, 6, 36), P("rect", 80, 56, 6, 32), P("rect", 50, 82, 88, 12)] },
     { id: "longtrain", name: "긴 기차", parts: [P("rect", 24, 56, 26, 22), P("rect", 52, 56, 26, 22), P("rect", 80, 52, 22, 30), P("rect", 86, 30, 6, 12), P("circ", 18, 74, 10), P("circ", 32, 74, 10), P("circ", 52, 74, 10), P("circ", 80, 74, 12)] },
+    /* 2026-12-03 "계속 같은 모양 반복" 지적: 조각이 늘 네모·세모·동그라미·반달뿐이던 것 → 하트·별·마름모·사다리꼴·육각형 조각과 그 그림을 더해요 */
+    { id: "heartballoon", name: "하트 풍선", parts: [P("heart", 50, 36, 46, 42), P("rect", 50, 74, 6, 30)] },
+    { id: "kite", name: "연", parts: [P("dia", 50, 34, 40, 54), P("rect", 50, 77, 6, 28)] },
+    { id: "wand", name: "요술봉", parts: [P("star", 50, 28, 42, 40), P("rect", 50, 68, 8, 40)] },
+    { id: "bucket", name: "양동이", parts: [P("semi", 50, 30, 40, 16), P("trap", 50, 62, 52, 40, 180)] },
+    { id: "lamp", name: "스탠드", parts: [P("trap", 50, 26, 44, 26), P("rect", 50, 56, 6, 34), P("rect", 50, 79, 38, 10)] },
+    { id: "xmastree", name: "별 나무", parts: [P("star", 50, 13, 20, 18), P("tri", 50, 46, 56, 46), P("rect", 50, 80, 12, 20)] },
+    { id: "hotair", name: "열기구", parts: [P("circ", 50, 30, 50), P("trap", 50, 64, 28, 14, 180), P("sq", 50, 82, 18)] },
+    { id: "diafish", name: "마름모 물고기", parts: [P("dia", 42, 52, 52, 36), P("tri", 80, 52, 20, 24, 270), P("circ", 16, 22, 10)] },
+    { id: "hives", name: "벌집", parts: [P("hex", 35, 38, 30, 26), P("hex", 65, 38, 30, 26), P("hex", 50, 64, 30, 26)] },
+    { id: "nightsky", name: "밤하늘", parts: [P("circ", 30, 64, 32), P("star", 24, 22, 18, 17), P("star", 70, 20, 14, 13), P("star", 76, 54, 22, 21)] },
+    { id: "hearttree", name: "하트 나무", parts: [P("heart", 50, 34, 58, 50), P("rect", 50, 72, 12, 24), P("rect", 50, 88, 50, 6), P("heart", 88, 14, 14, 13)] },
+    { id: "crown", name: "왕관", parts: [P("rect", 50, 72, 60, 18), P("tri", 28, 52, 18, 22), P("tri", 50, 52, 18, 22), P("tri", 72, 52, 18, 22), P("star", 50, 30, 16, 15)] },
+    { id: "jewelbox", name: "보석 상자", parts: [P("trap", 50, 36, 60, 18), P("rect", 50, 62, 60, 32), P("dia", 30, 14, 14, 18), P("dia", 50, 12, 14, 18), P("dia", 70, 14, 14, 18)] },
+    { id: "beehive", name: "큰 벌집", parts: [P("hex", 26, 36, 24, 20), P("hex", 50, 36, 24, 20), P("hex", 74, 36, 24, 20), P("hex", 38, 58, 24, 20), P("hex", 62, 58, 24, 20), P("star", 84, 82, 16, 15)] },
+    { id: "nighttown", name: "밤 마을", parts: [P("tri", 28, 50, 36, 20), P("sq", 28, 74, 28), P("trap", 70, 52, 30, 16), P("sq", 70, 74, 28), P("star", 46, 14, 14, 13), P("circ", 82, 18, 18), P("rect", 50, 93, 90, 6)] },
+    { id: "kites", name: "연 날리기", parts: [P("dia", 24, 30, 26, 36), P("dia", 70, 22, 22, 30), P("rect", 24, 60, 5, 22), P("rect", 70, 48, 5, 20), P("heart", 50, 74, 18, 16), P("rect", 50, 92, 88, 6)] },
   ];
   /* 칠교 그림 (2026-12-01, 칠교놀이와 합침): 꼭짓점을 칸 좌표로 적으면 tanParts 가 조각(P)으로 바꿔요.
      조각: 세모 3점(직각 세모 rt — 큰·중간·작은), 네모 4점(칠교 네모 sqr, 45도로 돌 수 있음), 기울어진 네모 4점(par) */
@@ -76,6 +93,8 @@
     { id: "t-hometree", name: "칠교 집과 나무", polys: [[[0,2],[2,0],[4,2]], [[0,2],[2,2],[2,4],[0,4]], [[2,2],[4,2],[4,4],[2,4]], [[5,1],[7,1],[6,0]], [[5,2],[7,2],[6,1]], [[5.5,2],[6.5,2],[6.5,3],[5.5,3]], [[5.5,3],[6.5,3],[6.5,4],[5.5,4]]] },
     { id: "t-sailboat", name: "칠교 돛배", polys: [[[2,0],[2,2],[0,2]], [[2,0],[4,2],[2,2]], [[1,2],[2,2],[2,3],[1,3]], [[2,2],[3,2],[3,3],[2,3]], [[0,2],[1,2],[1,3]], [[3,2],[4,2],[3,3]]] },
     { id: "t-butterfly", name: "칠교 나비", polys: [[[2,2],[0,0],[0,4]], [[2,2],[4,0],[4,4]], [[2,2],[1,3],[3,3]], [[2,2],[1,1],[3,1]]] },
+    { id: "t-arrow", name: "칠교 화살표", polys: [[[0,2],[4,2],[2,0]], [[1,2],[3,2],[3,4],[1,4]], [[1,4],[2,4],[1,5]], [[3,4],[2,4],[3,5]]] },
+    { id: "t-icecream", name: "칠교 아이스크림", polys: [[[0,0],[4,0],[2,2]], [[2,-2],[3,-1],[2,0],[1,-1]], [[1.5,-2.5],[2.5,-2.5],[2,-2]]] },
     { id: "t-square", name: "칠교 네모", polys: [[[0,0],[4,0],[2,2]], [[0,0],[2,2],[0,4]], [[4,2],[4,4],[2,4]], [[3,1],[4,0],[4,2]], [[2,2],[3,1],[4,2],[3,3]], [[2,2],[3,3],[1,3]], [[1,3],[3,3],[2,4],[0,4]]] },
   ];
   function tanParts(polys) {
@@ -155,6 +174,7 @@
     if (p.s === "sqr") { r %= 90; return r ? { s: "sqr", w, h: w, r } : { s: "sq", w, h: w, r: 0 }; }   // 안 돌린 칠교 네모 = 네모
     if (p.s === "par") return { s: "par", w, h: hh, r: r % 180, m: p.m ? 1 : 0 };
     if (p.s === "rt") return { s: "rt", w, h: hh, r };
+    if (p.s === "dia" || p.s === "hex") { r %= 180; if (p.s === "dia" && r === 90) { const t = w; w = hh; hh = t; r = 0; } return { s: p.s, w, h: hh, r }; }
     if (p.s === "rect" && w === hh) return { s: "sq", w, h: w, r: 0 };   // 정사각형인 긴 네모 = 네모
     if (p.s === "sq" || p.s === "circ") { r = 0; if (p.s === "sq") hh = w; }
     if (p.s === "rect" && r % 180 === 90) { const t = w; w = hh; hh = t; r = 0; }
@@ -170,6 +190,11 @@
     if (p.s === "rt") return `M${-w} ${-hh} L${-w} ${hh} L${w} ${hh} Z`;   // 직각이 왼쪽 아래 (가운데 = 긴 변 가운데)
     if (p.s === "par") { const u = p.h, f = p.m ? -1 : 1; return `M${-1.5 * u * f} ${0.5 * u} L${0.5 * u * f} ${0.5 * u} L${1.5 * u * f} ${-0.5 * u} L${-0.5 * u * f} ${-0.5 * u} Z`; }
     if (p.s === "semi") return `M${-w} ${hh} A${w} ${p.h} 0 0 1 ${w} ${hh} Z`;
+    if (p.s === "dia") return `M0 ${-hh} L${w} 0 L0 ${hh} L${-w} 0 Z`;
+    if (p.s === "trap") return `M${-w * 0.5} ${-hh} L${w * 0.5} ${-hh} L${w} ${hh} L${-w} ${hh} Z`;   // 0도는 좁은 쪽이 위
+    if (p.s === "hex") return `M${-w} 0 L${-w / 2} ${-hh} L${w / 2} ${-hh} L${w} 0 L${w / 2} ${hh} L${-w / 2} ${hh} Z`;
+    if (p.s === "heart") { const y0 = (-hh * 0.5).toFixed(2), f = (v) => v.toFixed(2); return `M0 ${hh} C${f(-w * 0.15)} ${f(hh * 0.7)} ${-w} ${f(hh * 0.2)} ${-w} ${y0} A${w / 2} ${f(hh * 0.5)} 0 0 1 0 ${y0} A${w / 2} ${f(hh * 0.5)} 0 0 1 ${w} ${y0} C${w} ${f(hh * 0.2)} ${f(w * 0.15)} ${f(hh * 0.7)} 0 ${hh} Z`; }   // 0도는 뾰족한 쪽이 아래, 칸이 정확히 w×h
+    if (p.s === "star") { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? 0.45 : 1, x = Math.cos(a) * R / 0.951 * w, y = ((Math.sin(a) * R + 1) / 1.809 * 2 - 1) * hh; d += (i ? " L" : "M") + x.toFixed(2) + " " + y.toFixed(2); } return d + " Z"; }   // 별 칸이 정확히 w×h
     if (p.s === "circ") return `M${-w} 0 A${w} ${hh} 0 1 0 ${w} 0 A${w} ${hh} 0 1 0 ${-w} 0 Z`;
     const rr = Math.min(2.5, w / 3);
     return `M${-w + rr} ${-hh} H${w - rr} Q${w} ${-hh} ${w} ${-hh + rr} V${hh - rr} Q${w} ${hh} ${w - rr} ${hh} H${-w + rr} Q${-w} ${hh} ${-w} ${hh - rr} V${-hh + rr} Q${-w} ${-hh} ${-w + rr} ${-hh} Z`;
@@ -203,14 +228,15 @@
         d = P(b.s, 0, 0, Math.round(b.w * f), Math.round(b.h * f), b.r); if (b.m) d.m = b.m;
         if (Math.max(d.w, d.h) > 66) d = null;
       } else if (kind === "turn") {
-        const turnable = parts.filter((p) => p.s === "tri" || p.s === "semi" || p.s === "rt" || p.s === "par" || p.s === "sqr" || (p.s === "rect" && Math.abs(p.w - p.h) >= 8));
+        const turnable = parts.filter((p) => p.s === "tri" || p.s === "semi" || p.s === "trap" || p.s === "heart" || p.s === "rt" || p.s === "par" || p.s === "sqr" || (p.s === "rect" && Math.abs(p.w - p.h) >= 8));
         const b = turnable.length ? pick(turnable) : null;
         if (!b) return decoyFrom("shape", parts, used, picked);
         d = P(b.s, 0, 0, b.w, b.h, b.r + (b.s === "rect" ? 90 : b.s === "sqr" ? 45 : b.s === "par" ? pick([45, 90, 135]) : pick([90, 180, 270])));
         if (b.s === "par") d.m = Math.random() < 0.5 ? 1 - (b.m || 0) : b.m || 0;
       } else {
-        const others = ["sq", "tri", "semi", "circ"].filter((s) => !parts.some((p) => p.s === s));
-        const s = others.length ? pick(others) : pick(["sq", "tri", "semi", "circ"]);
+        const KINDS = ["sq", "tri", "semi", "circ", "dia", "heart", "star", "trap", "hex"];   // 2026-12-03 새 모양도 섞어요
+        const others = KINDS.filter((s) => !parts.some((p) => p.s === s));
+        const s = others.length ? pick(others) : pick(KINDS);
         const sz = Math.max(18, Math.min(40, Math.round((base.w + base.h) / 2)));
         d = P(s, 0, 0, sz, s === "semi" ? Math.round(sz / 2) : sz, 0);
       }
@@ -226,7 +252,7 @@
     const span = stage.max - stage.min, all = stage.tan ? TANS : FIGS, cnt = (a, b) => all.filter((g) => g.parts.length >= a && g.parts.length <= b).length;
     let min = stage.min + Math.round(f * span * 0.75);
     const max = Math.min(stage.max, Math.max(min, stage.min + Math.round((0.25 + 0.75 * f) * span)));
-    while (min > stage.min && cnt(min, max) < 4) min--;
+    while (min > stage.min && cnt(min, max) < 6) min--;   // 한 판 5문제 안에서 같은 그림이 두 번 안 나오게 그림 6개 이상 (2026-12-03)
     const extra = f >= 0.75 ? 2 : f >= 0.4 ? 1 : 0;
     const more = ["shape", stage.decoys.includes("turn") ? "turn" : "size"].slice(0, extra);
     return Object.assign(stage, { min, max, decoys: stage.decoys.concat(more), outline: stage.outline || (stage.tan && f >= 0.9) });
@@ -268,6 +294,7 @@
     return `<svg viewBox="${(cx - vw / 2).toFixed(2)} ${(cy - vh / 2).toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" aria-hidden="true"><path d="${shapeD(it.p)}" ${at(it.p, 0, 0)} fill="${it.col}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
   }
   const shapeName = (p) => T("g.blocks.shape." + p.s);
+  JN.blocksArt = { pool: (st) => (st.tan ? TANS : FIGS).filter((f) => f.parts.length >= st.min && f.parts.length <= st.max).length, ids: () => FIGS.map((f) => f.id), svg: (id) => { const f = FIGS.concat(TANS).find((g) => g.id === id), cols = COLORS(); return figSvg({ slots: f.parts.map((p, i) => ({ p, col: cols[i % cols.length], filled: true })) }, false); } };   // 그림 모아 보기(시험·캡처)용
   /* 모양 조각 아이콘 (방 카드·새 소식에 쓰는 GAME_ICON 은 art.js 에 있어요) */
 
   JN.registerGame({
