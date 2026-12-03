@@ -928,7 +928,7 @@ window.JN_LANGS.ko = {
   "g.path.reset.confirm": "깃발 줄을 비울까요? 걸어 둔 깃발이 모두 사라져요. 놀이 기록은 지워지지 않아요.",
   "g.path.reset.done": "깃발 줄을 비웠어요. 지금 깃발 0개예요.",
   "g.path.reset.now": "지금 깃발 줄: {n} / {max}",
-  "g.blocks.s1": "조각 2개 · 딱 맞게",
+  "g.blocks.s1": "조각 2~3개 · 딱 맞게",
   "g.blocks.s2": "다른 모양 조각도",
   "g.blocks.s3": "크기가 다른 조각도",
   "g.blocks.s4": "방향이 다른 조각도",

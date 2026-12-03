@@ -1,6 +1,6 @@
 /* 모양 조각 맞추기 (비교 놀이 방, 2026-12-01) — 그림 테두리 안 빈자리에 맞는 도형 조각을 골라 채워요
    - 보충 기획 '공간 지각: 도형 조립'의 키즈판. 그림은 모두 코드로 그린 단순 도형(네모·긴 네모·세모·동그라미·반달)뿐이에요. 새 그림 파일 없음.
-   - 단계: 조각 2개 딱 맞게 → 3개 + 다른 모양 1개 → 크기만 다른 조각 섞기 → 방향만 다른 조각 섞기 → 안쪽 선 없이 테두리만
+   - 단계: 조각 2~3개 딱 맞게 → 다른 모양 섞기 → 크기만 다른 조각 섞기 → 방향만 다른 조각 섞기 → 안쪽 선 없이 테두리만 → 칠교. 걸음마다 조각 수가 늘어요(2026-12-03)
    - 벌 없음: 자리가 없는 조각을 누르면 그 조각만 잠깐 흐려지고 "다른 조각을 찾아봐요". 그림을 다 채우면 다음 그림.
    - 첫 판 손짓 도우미: 처음 하는 아이에게만, 두 번 막히거나 한참 가만있으면 손 그림이 맞는 조각을 가리켜요.
    - 단추 카드(수집, 2026-12-01): 한 판(그림 5개)을 끝까지 하면 몇 개를 한 번에 채웠든 단추가 정해진 순서대로 하나씩 달려요(무작위 아님, 12개).
@@ -39,6 +39,27 @@
     { id: "lighthouse", name: "등대", parts: [P("tri", 50, 14, 26, 14), P("rect", 50, 30, 18, 14), P("rect", 50, 58, 26, 36), P("rect", 50, 85, 46, 12)] },
     { id: "plane", name: "비행기", parts: [P("rect", 48, 50, 56, 14), P("tri", 83, 50, 14, 14, 90), P("tri", 46, 34, 28, 16), P("tri", 46, 66, 28, 16, 180), P("tri", 23, 36, 12, 14)] },
     { id: "robot", name: "로봇", parts: [P("sq", 50, 20, 22), P("rect", 50, 50, 34, 30), P("rect", 26, 49, 9, 24), P("rect", 74, 49, 9, 24), P("rect", 42, 79, 10, 22), P("rect", 58, 79, 10, 22)] },
+    /* 2026-12-03 더한 그림 (같은 그림만 되풀이되지 않게, 단계가 오를수록 복잡한 그림으로): 조각 3~8개짜리 그림을 늘려요 */
+    { id: "sailboat", name: "돛단배", parts: [P("semi", 50, 76, 70, 20, 180), P("tri", 40, 46, 30, 40), P("tri", 66, 50, 20, 30)] },
+    { id: "duck", name: "오리", parts: [P("semi", 46, 66, 56, 28, 180), P("circ", 70, 41, 22), P("tri", 86, 41, 10, 8, 90)] },
+    { id: "rabbit", name: "토끼", parts: [P("circ", 50, 48, 32), P("rect", 42, 20, 8, 22), P("rect", 58, 20, 8, 22), P("circ", 50, 80, 30, 22)] },
+    { id: "cake", name: "케이크", parts: [P("rect", 50, 76, 64, 24), P("rect", 50, 52, 44, 20), P("rect", 50, 31, 6, 18), P("tri", 50, 16, 8, 10)] },
+    { id: "chimneyhouse", name: "굴뚝 집", parts: [P("tri", 46, 32, 56, 28), P("sq", 46, 66, 36), P("rect", 70, 22, 8, 14), P("rect", 82, 74, 16, 20)] },
+    { id: "bird", name: "새", parts: [P("circ", 46, 58, 40, 32), P("circ", 68, 40, 20), P("tri", 83, 40, 8, 10, 90), P("tri", 18, 52, 14, 16, 270)] },
+    { id: "pot", name: "화분", parts: [P("circ", 50, 24, 26), P("rect", 50, 47, 6, 20), P("rect", 50, 61, 44, 6), P("rect", 50, 77, 36, 24)] },
+    { id: "ship", name: "큰 배", parts: [P("semi", 50, 74, 80, 20, 180), P("rect", 44, 54, 36, 16), P("rect", 62, 37, 10, 16), P("tri", 32, 40, 12, 12)] },
+    { id: "tractor", name: "트랙터", parts: [P("rect", 38, 56, 36, 20), P("sq", 66, 46, 20), P("circ", 34, 78, 24), P("circ", 70, 80, 16)] },
+    { id: "cat", name: "고양이", parts: [P("circ", 50, 40, 36), P("tri", 38, 18, 12, 12), P("tri", 62, 18, 12, 12), P("semi", 50, 78, 48, 24), P("rect", 84, 86, 20, 6)] },
+    { id: "caterpillar", name: "애벌레", parts: [P("circ", 14, 62, 18), P("circ", 32, 62, 18), P("circ", 50, 62, 18), P("circ", 68, 62, 18), P("circ", 88, 56, 20)] },
+    { id: "rocket2", name: "날개 로켓", parts: [P("tri", 50, 16, 24, 16), P("rect", 50, 46, 24, 44), P("tri", 32, 62, 12, 16), P("tri", 68, 62, 12, 16), P("tri", 50, 76, 12, 14, 180)] },
+    { id: "garden", name: "꽃밭", parts: [P("circ", 30, 28, 22), P("circ", 70, 34, 22), P("rect", 30, 54, 6, 30), P("rect", 70, 58, 6, 26), P("rect", 50, 82, 84, 14)] },
+    { id: "butterfly", name: "나비", parts: [P("circ", 32, 36, 26), P("circ", 68, 36, 26), P("circ", 37, 62, 18), P("circ", 63, 62, 18), P("rect", 50, 50, 8, 44)] },
+    { id: "village", name: "마을", parts: [P("tri", 28, 36, 36, 20), P("sq", 28, 62, 28), P("tri", 70, 30, 40, 24), P("sq", 70, 60, 32), P("circ", 12, 12, 12), P("rect", 50, 86, 84, 8)] },
+    { id: "sunnyday", name: "맑은 날", parts: [P("tri", 36, 40, 48, 24), P("sq", 36, 70, 32), P("circ", 84, 16, 18), P("tri", 78, 48, 24, 28), P("rect", 78, 74, 8, 22), P("circ", 18, 14, 16), P("rect", 50, 92, 90, 6)] },
+    { id: "snowfriend", name: "눈사람 친구", parts: [P("circ", 50, 72, 36), P("circ", 50, 40, 26), P("rect", 50, 25, 30, 4), P("rect", 50, 16, 18, 14), P("rect", 25, 64, 16, 4), P("rect", 75, 64, 16, 4)] },
+    { id: "forest", name: "숲", parts: [P("tri", 20, 40, 28, 36), P("rect", 20, 70, 8, 22), P("tri", 50, 32, 30, 40), P("rect", 50, 66, 8, 26), P("tri", 80, 40, 28, 36), P("rect", 80, 70, 8, 22)] },
+    { id: "flowers3", name: "꽃 세 송이", parts: [P("circ", 20, 30, 20), P("circ", 50, 24, 20), P("circ", 80, 30, 20), P("rect", 20, 56, 6, 32), P("rect", 50, 52, 6, 36), P("rect", 80, 56, 6, 32), P("rect", 50, 82, 88, 12)] },
+    { id: "longtrain", name: "긴 기차", parts: [P("rect", 24, 56, 26, 22), P("rect", 52, 56, 26, 22), P("rect", 80, 52, 22, 30), P("rect", 86, 30, 6, 12), P("circ", 18, 74, 10), P("circ", 32, 74, 10), P("circ", 52, 74, 10), P("circ", 80, 74, 12)] },
   ];
   /* 칠교 그림 (2026-12-01, 칠교놀이와 합침): 꼭짓점을 칸 좌표로 적으면 tanParts 가 조각(P)으로 바꿔요.
      조각: 세모 3점(직각 세모 rt — 큰·중간·작은), 네모 4점(칠교 네모 sqr, 45도로 돌 수 있음), 기울어진 네모 4점(par) */
@@ -48,6 +69,13 @@
     { id: "t-house", name: "칠교 집", polys: [[[0,2],[4,2],[2,0]], [[1,2],[3,2],[1,4]], [[3,2],[3,4],[2,3]], [[3,4],[1,4],[2,3]]] },
     { id: "t-boat", name: "칠교 배", polys: [[[2,-1],[2,3],[0,1]], [[2,1],[2,3],[4,3]], [[0,3],[2,3],[3,4],[1,4]], [[2,3],[4,3],[3,4]]] },
     { id: "t-fish", name: "칠교 물고기", polys: [[[0,2],[4,2],[2,0]], [[0,2],[4,2],[2,4]], [[4,2],[5,1],[5,3]], [[2,0],[1,-1],[3,-1]], [[2,4],[1,5],[3,5]]] },
+    /* 2026-12-03 더한 칠교 그림 */
+    { id: "t-bird", name: "칠교 새", polys: [[[1,1],[3,1],[3,3]], [[1,1],[1,3],[3,3]], [[3,1],[4,0],[4,2]], [[4,0],[5,1],[4,2]], [[1,1],[0,0],[0,2]]] },
+    { id: "t-rocket", name: "칠교 로켓", polys: [[[1,1],[3,1],[2,0]], [[1,1],[3,1],[3,3],[1,3]], [[1,3],[3,3],[3,5],[1,5]], [[1,4],[1,5],[0,5]], [[3,4],[3,5],[4,5]], [[1,5],[3,5],[2,6]]] },
+    { id: "t-cat", name: "칠교 고양이", polys: [[[1,1],[3,1],[1,3]], [[3,1],[3,3],[1,3]], [[1,1],[2,1],[1,0]], [[2,1],[3,1],[3,0]], [[1,3],[5,3],[3,5]], [[5,3],[6,2],[6,4]]] },
+    { id: "t-hometree", name: "칠교 집과 나무", polys: [[[0,2],[2,0],[4,2]], [[0,2],[2,2],[2,4],[0,4]], [[2,2],[4,2],[4,4],[2,4]], [[5,1],[7,1],[6,0]], [[5,2],[7,2],[6,1]], [[5.5,2],[6.5,2],[6.5,3],[5.5,3]], [[5.5,3],[6.5,3],[6.5,4],[5.5,4]]] },
+    { id: "t-sailboat", name: "칠교 돛배", polys: [[[2,0],[2,2],[0,2]], [[2,0],[4,2],[2,2]], [[1,2],[2,2],[2,3],[1,3]], [[2,2],[3,2],[3,3],[2,3]], [[0,2],[1,2],[1,3]], [[3,2],[4,2],[3,3]]] },
+    { id: "t-butterfly", name: "칠교 나비", polys: [[[2,2],[0,0],[0,4]], [[2,2],[4,0],[4,4]], [[2,2],[1,3],[3,3]], [[2,2],[1,1],[3,1]]] },
     { id: "t-square", name: "칠교 네모", polys: [[[0,0],[4,0],[2,2]], [[0,0],[2,2],[0,4]], [[4,2],[4,4],[2,4]], [[3,1],[4,0],[4,2]], [[2,2],[3,1],[4,2],[3,3]], [[2,2],[3,3],[1,3]], [[1,3],[3,3],[2,4],[0,4]]] },
   ];
   function tanParts(polys) {
@@ -79,11 +107,11 @@
   const COLORS = () => { const C = Art.COLORS || {}; return [C.honey || "#F0AE45", C.sky || "#82ADD3", C.apricot || "#EB9468", C.lilac || "#BC93CC", C.mint || "#7DC0A8", C.pink || "#EF9D8D", C.sprout || "#A8C870"]; };
   const DATA = {
     stages: [
-      { id: "b2", name: T("g.blocks.s1"), min: 2, max: 2, decoys: [], outline: false, tip: T("g.blocks.tip.shape") },
-      { id: "b3", name: T("g.blocks.s2"), min: 2, max: 3, decoys: ["shape"], outline: false, tip: T("g.blocks.tip.shape") },
-      { id: "bs", name: T("g.blocks.s3"), min: 3, max: 4, decoys: ["size", "size"], outline: false, tip: T("g.blocks.tip.size") },
-      { id: "br", name: T("g.blocks.s4"), min: 3, max: 5, decoys: ["turn", "turn", "size"], outline: false, tip: T("g.blocks.tip.turn") },
-      { id: "bo", name: T("g.blocks.s5"), min: 4, max: 6, decoys: ["turn", "size", "shape"], outline: true, tip: T("g.blocks.tip.outline") },
+      { id: "b2", name: T("g.blocks.s1"), min: 2, max: 3, decoys: [], outline: false, tip: T("g.blocks.tip.shape") },
+      { id: "b3", name: T("g.blocks.s2"), min: 2, max: 4, decoys: ["shape"], outline: false, tip: T("g.blocks.tip.shape") },
+      { id: "bs", name: T("g.blocks.s3"), min: 3, max: 5, decoys: ["size", "size"], outline: false, tip: T("g.blocks.tip.size") },
+      { id: "br", name: T("g.blocks.s4"), min: 3, max: 6, decoys: ["turn", "turn", "size"], outline: false, tip: T("g.blocks.tip.turn") },
+      { id: "bo", name: T("g.blocks.s5"), min: 4, max: 8, decoys: ["turn", "size", "shape"], outline: true, tip: T("g.blocks.tip.outline") },
       { id: "bt", name: T("g.blocks.s6"), min: 3, max: 7, decoys: ["turn", "size"], outline: false, tan: true, tip: T("g.blocks.tip.tan") },
     ],
     questionsPerGame: 5, passScore: 4, timing: { okMs: 1300, missMs: 900 },
@@ -191,18 +219,25 @@
     return null;
   }
   /* 작은 걸음마다 조금씩 어렵게 (2026-12-01): 뒤 걸음일수록 조각 많은 그림 쪽 + 섞는 조각 하나·둘 더 (조각 카드는 많아야 9장) */
+  /* 2026-12-03: 걸음이 오를수록 '조각 수 창'이 위로 옮겨 가요 (1걸음은 그 단계에서 조각 적은 그림, 5걸음은 조각 많은 그림).
+     창 안 그림이 4개보다 적으면 아래로 넓혀서 같은 그림만 되풀이되지 않게 해요 */
   function tuneStage(stage, f) {
     f = Math.max(0, Math.min(1, f || 0));
-    const min = f >= 0.6 && stage.max > stage.min ? stage.min + 1 : stage.min;
+    const span = stage.max - stage.min, all = stage.tan ? TANS : FIGS, cnt = (a, b) => all.filter((g) => g.parts.length >= a && g.parts.length <= b).length;
+    let min = stage.min + Math.round(f * span * 0.75);
+    const max = Math.min(stage.max, Math.max(min, stage.min + Math.round((0.25 + 0.75 * f) * span)));
+    while (min > stage.min && cnt(min, max) < 4) min--;
     const extra = f >= 0.75 ? 2 : f >= 0.4 ? 1 : 0;
     const more = ["shape", stage.decoys.includes("turn") ? "turn" : "size"].slice(0, extra);
-    return Object.assign(stage, { min, decoys: stage.decoys.concat(more), outline: stage.outline || (stage.tan && f >= 0.9) });
+    return Object.assign(stage, { min, max, decoys: stage.decoys.concat(more), outline: stage.outline || (stage.tan && f >= 0.9) });
   }
   function makeProblem(st, avoid) {
     const pool = (st.tan ? TANS : FIGS).filter((f) => f.parts.length >= st.min && f.parts.length <= st.max);
     const av = Array.isArray(avoid) ? avoid : [avoid];
     const fresh = pool.filter((f) => !av.includes(f.id));
-    const fig = pick(fresh.length ? fresh : pool.filter((f) => f.id !== av[av.length - 1]).length ? pool.filter((f) => f.id !== av[av.length - 1]) : pool);
+    /* 다 최근에 나왔으면 가장 오래전에 나온 그림부터 (바로 앞 그림은 빼고) */
+    const old = () => { const c = pool.filter((f) => f.id !== av[av.length - 1]); if (!c.length) return pool; const oi = Math.min(...c.map((f) => av.indexOf(f.id))); return c.filter((f) => av.indexOf(f.id) === oi); };
+    const fig = pick(fresh.length ? fresh : old());
     const cols = shuffle(COLORS());
     const slots = fig.parts.map((p, i) => ({ p, col: cols[i % cols.length], filled: false }));
     const used = new Set(fig.parts.map(key));
@@ -278,7 +313,8 @@
         let fSize = Math.max(140, Math.min(side ? H * 0.86 : H * 0.5, side ? W * 0.5 : W * 0.86, 340));
         for (let t = 0; t < 14; t++) {
           fig.style.width = fig.style.height = fSize + "px";
-          const k = fSize * 0.9 / 100;   // 그림판 안쪽(5% 여백 빼고) 1칸 = k px
+          const fcs = getComputedStyle(fig), fw = fig.clientWidth - (parseFloat(fcs.paddingLeft) || 0) - (parseFloat(fcs.paddingRight) || 0);
+          const k = (fw > 10 ? fw : fSize * 0.9) / 100;   // 그림판 1칸 = k px (2026-12-03: 그림판 안쪽 실제 너비로 재요 — 기기마다 여백이 달라도, 다 채운 뒤 살짝 커지는 움직임 중에도 조각과 빈자리가 똑같은 크기)
           const leftH = left.offsetHeight || fSize + 30;
           const cw = side ? W - fSize - 30 : W, ch = side ? H : H - leftH - 12;
           tray.style.maxWidth = cw + "px";
@@ -288,6 +324,8 @@
             const bw = Math.max(60, pw * k + 18), bh = Math.max(60, ph * k + 18);
             b.style.width = bw + "px"; b.style.height = bh + "px";
             b.innerHTML = pieceSvg(it, bw / k, bh / k);
+            const cw2 = b.clientWidth, ch2 = b.clientHeight;   // 단추 안쪽이 정한 크기와 다르면(테두리·최소 크기) 안쪽 크기로 다시 맞춰요
+            if (cw2 > 10 && ch2 > 10 && (Math.abs(cw2 - bw) > 0.5 || Math.abs(ch2 - bh) > 0.5)) b.innerHTML = pieceSvg(it, cw2 / k, ch2 / k);
           });
           if (tray.scrollHeight <= ch + 1 && tray.scrollWidth <= cw + 1) break;
           if (fSize <= 140) break;
@@ -298,10 +336,10 @@
       function next() {
         if (!ctx.alive()) return;
         if (qNo >= DATA.questionsPerGame) return end();
-        /* 지난 판들에 나온 그림(mem.bkRecent, 최근 8개)은 뒤로 미뤄요 — 같은 그림만 되풀이되지 않게 */
+        /* 지난 판들에 나온 그림(mem.bkRecent, 최근 12개)은 뒤로 미뤄요 — 같은 그림만 되풀이되지 않게 */
         const recent = Array.isArray(mem.bkRecent) ? mem.bkRecent.filter((x) => typeof x === "string") : [];
         prob = makeProblem(st, recent.concat(lastFig ? [lastFig] : [])); lastFig = prob.fig.id; busy = false;
-        mem.bkRecent = recent.filter((x) => x !== lastFig).concat(lastFig).slice(-8); ctx.saveMem(); hinted = false; figMiss = 0;
+        mem.bkRecent = recent.filter((x) => x !== lastFig).concat(lastFig).slice(-12); ctx.saveMem(); hinted = false; figMiss = 0;
         prog.textContent = (qNo + 1) + " / " + DATA.questionsPerGame;
         fig.classList.remove("done");
         paintFig();
