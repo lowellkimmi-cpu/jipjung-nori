@@ -30,6 +30,16 @@
 
 잠금은 "지금 `status:in-progress` 라벨이 붙은 열린 이슈"로 판단해요. 상태 전이(4장)와 따로, 시작·종료 때 아래 절차를 꼭 거쳐요.
 
+**전제와 한계 (V1·V2 수동 운영)**
+- 지금은 **Claude 실행 주체가 1개뿐**이고, 사람이 작업을 하나씩 수동으로 시작해요. 아래 절차는 이 전제에서만 안전해요.
+- 아래 "확인 → 라벨 붙이기"는 **원자적이지 않아요.** 실행 주체 2개가 거의 동시에 확인하면 둘 다 0개를 보고 각자 잠금을 얻을 수 있어요. 그래서 이 절차는 **여러 실행 주체를 막는 기술적 잠금이 아니라 운영 규칙**이에요.
+- 그러므로 Claude 실행 주체(세션, 서버, 워크플로)를 2개 이상 동시에 띄우지 않아요.
+
+**V3 자동 실행 전 필수 조건**
+- 자동 실행을 켜기 전에 **원자적 잠금**을 먼저 구현하고 검수받아요. 예: 저장소 단위 mutex/lease(획득·갱신·만료 시각을 한 번의 조건부 쓰기로 처리), 또는 큐에서 작업을 꺼내는 소비자를 하나만 두는 구조.
+- GitHub Actions `concurrency` 는 대기 작업을 하나만 남기고 나머지를 취소하므로 잠금이나 대기열로 믿지 않아요. 써도 보조 수단이에요.
+- 원자적 잠금이 검수 통과하기 전에는 자동 실행을 켜지 않아요.
+
 **잠금 얻기 (작업 시작 전, Claude)**
 1. 저장소의 열린 이슈 중 `status:in-progress` 가 **0개**인지 확인해요. 1개 이상이면 시작하지 않고 멈춰요.
 2. 시작할 이슈에 `ai-approved` 와 `status:ready`(또는 `status:changes-requested`)가 둘 다 있는지 확인해요.
@@ -38,9 +48,16 @@
 **잠금 풀기 (작업 종료, Claude)**
 - `status:review` 또는 `status:blocked` 로 바꾸면서 `<!-- ai-lock v1 --> LOCK RELEASED <작업 ID>` 댓글을 남겨요.
 
-**잠금이 남아 있을 때**
-- `status:in-progress` 가 24시간 넘게 진행 보고 없이 남아 있으면, 저장소 소유자 또는 ChatGPT가 `status:blocked` 로 바꾸고 사유를 댓글로 남겨요.
-- `status:in-progress` 가 2개 이상 발견되면 모든 Claude 작업을 멈추고 저장소 소유자에게 알려요.
+- 잠금은 **실행이 실제로 끝난 뒤에만** 풀어요. 라벨을 바꾸는 것만으로는 실행 중인 Claude가 멈추지 않아요.
+
+**잠금이 오래 남아 있을 때 (수동 개입)**
+1. `status:in-progress` 가 24시간 넘게 진행 보고 없이 남아 있으면, ChatGPT 또는 저장소 소유자가 이슈에 `<!-- ai-lock v1 --> LOCK STALE? <작업 ID>` 댓글을 남겨요. **이 단계에서는 라벨을 바꾸지 않아요.**
+2. **저장소 소유자**가 그 작업을 실행한 Claude 세션·프로세스가 끝났거나 멈췄는지 직접 확인해요(세션 화면, 실행 기록 등). 필요하면 소유자가 실행을 직접 중단해요.
+3. 종료·중단이 **확인된 경우에만** 소유자가 `status:blocked` 로 바꾸고 `<!-- ai-lock v1 --> LOCK RELEASED BY OWNER <작업 ID>` 댓글에 확인 근거를 남겨요. 브랜치에 남은 미완성 변경은 다음 작업에서 이어 쓰거나 버릴지 따로 정해요.
+4. 실행 상태를 **확인할 수 없으면 잠금을 그대로 유지**하고 소유자 확인을 기다려요. 그동안 새 Claude 작업은 시작하지 않아요. ChatGPT는 시간 경과만으로 잠금을 풀지 않아요.
+
+**잠금이 2개 이상 발견되면**
+- 모든 Claude 작업을 멈추고 저장소 소유자에게 알려요. 소유자가 각 실행의 상태를 확인한 뒤 하나만 남기고 위 수동 개입 절차로 정리해요.
 
 ## 4. 상태 전이
 
@@ -52,7 +69,8 @@
 | `status:review` | `status:done` | ChatGPT | 완료 조건 전부 통과 |
 | `status:review` | `status:changes-requested` | ChatGPT | 실패 항목과 수정 조건을 댓글로 남김 |
 | `status:changes-requested` | `status:in-progress` | Claude | 3장 잠금 얻기 다시 통과 |
-| `ready` / `in-progress` / `review` / `changes-requested` | `status:blocked` | 누구나 | 외부 정보·권한·사용자 결정이 필요함, 사유 댓글 필수 |
+| `status:ready` / `status:review` / `status:changes-requested` | `status:blocked` | 누구나 | 외부 정보·권한·사용자 결정이 필요함, 사유 댓글 필수 |
+| `status:in-progress` | `status:blocked` | Claude(실행 중 스스로 중단할 때) 또는 저장소 소유자(3장 수동 개입으로 종료 확인 후) | 사유 댓글 필수, 잠금 풀기 댓글 함께 남김 |
 | `status:blocked` | `status:ready` | 저장소 소유자 | 막힌 이유가 해결됨 |
 
 표에 없는 전이는 하지 않아요. `status:done` 이슈는 닫아요(병합은 별도로 소유자가 해요).
